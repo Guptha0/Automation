@@ -1,0 +1,6 @@
+* Added option to choose between Global, System and Secure for set settings
+* Fixed: Crash when opening the application through the running service's notification
+* Fixed: Crash when starting service and show service icon was deactivated in app settings
+* Fixed: "Bluetooth connect" permission was not requested for turning Bluetooth on or off.
+* Fixed: Another app started/stopped couldn't be added when UI language was Dutch.
+* Fixed: Check for non-decimal number in some input fields

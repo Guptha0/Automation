@@ -1,0 +1,3 @@
+* Corregido: Condición de calendario ahora es oculto en la versión Play
+* Corregido: Los parámetros no se suministran correctamente al iniciar otras aplicaciones
+* Corregido: Bloqueo al salir de la configuración mientras el servicio se está ejecutando

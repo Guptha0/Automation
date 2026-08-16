@@ -1,0 +1,2 @@
+* Wijziging: pictogram gewijzigd in Play Store-versie
+* Wijziging: Werd gedwongen om targetSdk te verhogen naar 32 voor de Google Play-versie. Als dat iets kapot zou maken, overweeg dan om over te schakelen naar de F-Droid- of APK-versie.

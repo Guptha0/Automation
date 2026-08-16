@@ -1,0 +1,6 @@
+* Aggiunta l'opzione per scegliere tra Globale, Sistema e Sicuro per impostazioni prestabilite
+* Corretto: crash all'apertura dell'applicazione tramite la notifica del servizio in esecuzione
+* Corretto: crash all'avvio del servizio e l'icona di mostra il servizio sono state disattivate nelle impostazioni dell'app
+* Corretto: non è stato richiesto il permesso di "Bluetooth connect" per attivare o disattivare il Bluetooth.
+* Correto: Un'altra app avviata/fermata non poteva essere aggiunta quando la lingua dell'interfaccia era olandese.
+* Fisso: Verifica la presenza di numeri non decimali in alcuni campi di input

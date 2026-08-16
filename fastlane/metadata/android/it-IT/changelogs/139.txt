@@ -1,0 +1,14 @@
+* Risolto: l'autorizzazione di sovrapposizione per l'avvio di un'altra azione del programma è richiesta solo se è selezionato startByActivity()
+* Risolto: il trigger del ricevitore di trasmissione non attivava nulla, ma si bloccava
+* Risolto: un bug in Android 14 (non in Automazione!!) richiedeva una modifica durante la composizione dei codici MMI contenenti un carattere #.
+* Risolto: l'autorizzazione di archiviazione poteva essere visualizzata come non concessa anche se lo era
+* Risolto: Applicato un bug molto vecchio anche alle edizioni F-Droid e Google-Play che per errore era stato implementato solo nell'edizione APK (trigger timeFrame con ripetizioni)
+* Risolto: raro crash durante l'avvio del servizio
+* Risolto: compensato per le modifiche di Android, i trigger basati sul tempo ora sono di nuovo precisi
+* Aggiunto: nuova azione -> fai screenshot
+* Aggiunto: il servizio di localizzazione (GPS) può essere commutato tra gli stati se WRITE_SECURE_SETTINGS è stato concesso da un computer
+* Aggiunto: l'azione triggerUrl può ora essere utilizzata con POST e parametri
+* Aggiunto: il risultato dell'azione triggerUrl è ora memorizzato in una variabile se si desidera controllarlo
+* Aggiunto: Nuovo trigger: Eventi del calendario
+* Aggiunto: il risultato dell'azione runExecutable è ora memorizzato in una variabile se si desidera controllarlo
+* Aggiunto: il trigger di ricarica ora può distinguere tra i tipi (AC, USB, wireless)

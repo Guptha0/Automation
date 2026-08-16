@@ -1,0 +1,15 @@
+* Behoben: Absturz beim Auslösen einer URL ohne Parameterpaare
+* Behoben: Bei der Überprüfung des Akkuladetyps "beliebig" löste der Auslöser nicht aus.
+* Behoben: Warnungen in Protokollen für formatierte Benachrichtigungen behoben
+* Behoben: Die Ortsberechtigung wird nun beim Anlegen eines neuen Ortsobjekts abgefragt.
+* Behoben: Die Berechtigung "Über andere Apps anzeigen" wurde für Aktionen zum Starten einer anderen App nicht mehr angefordert.
+* Behoben: Der Wert der Bildschirmhelligkeit sollte jetzt etwas besser funktionieren
+* Behoben: Kalenderereignisse wurden nicht berücksichtigt, wenn sie nach dem Start des Automatisierungsdienstes erstellt wurden
+* Behoben: Fehler im NFC-Trigger, der nur die Google Play-Version betraf
+* Behoben: Beispiele-URL korrigiert
+* Behoben: Das Service-Symbol konnte in Android 7 und darunter nicht ausgeblendet werden
+* Behoben: Kopfhörerauslöser wurde nicht korrekt verarbeitet
+* Hinzugefügt: Variablenprüfungen können nun invertiert werden. Auch reguläre Ausdrücke werden nun unterstützt.
+* Hinzugefügt: Einstellung zum Ein-/Ausschalten der Konsolenprotokollierung (Logcat)
+* Hinzugefügt: Regeln können jetzt über das Kontextmenü auf dem Regelbildschirm aktiviert/deaktiviert werden
+* Hinzugefügt: Ab Android 14 können die Lautstärken für Klingeltöne und Benachrichtigungen separat gesteuert werden (entsprechend dem Betriebssystemwechsel).

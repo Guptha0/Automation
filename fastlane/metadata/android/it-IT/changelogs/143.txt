@@ -1,0 +1,4 @@
+* Risolto: Avvia altre azioni del programma riviste, potrebbe essere necessaria la modifica delle tue azioni per continuare a lavorare
+* Risolto: il menu del tipo di azione in alcuni casi riprendeva un'azione diversa da quella selezionata
+* Risolto: risolto il problema durante l'attivazione della connessione dati con root su dispositivi meno recenti
+* Aggiunto: giorno della settimana e mese aggiunti come variabili di testo

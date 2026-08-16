@@ -1,0 +1,2 @@
+* Changement : Icône modifiée dans la version Play Store
+* Changement : Été forcé d'augmenter targetSdk à 32 pour la version Google Play. Si cela devait casser quelque chose, envisagez de passer à la version F-Droid ou APK.

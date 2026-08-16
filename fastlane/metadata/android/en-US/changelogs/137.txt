@@ -1,0 +1,1 @@
+* Fixed: Corrected multiple code points that caused crashes when targetApk > 31 (affected only Google Play version)

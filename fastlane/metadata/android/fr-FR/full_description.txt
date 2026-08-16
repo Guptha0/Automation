@@ -1,0 +1,54 @@
+Ce programme peut vous aider à automatiser votre téléphone. Spécifiez des règles qui déclenchent des événements sous certaines conditions. Il existe d'autres applications qui le font déjà, mais celui-ci a des caractéristiques différentes.
+
+Si vous avez des demandes de fonctionnalités, des problèmes ou des questions, veuillez m'envoyer un e-mail. Si vous trouvez un bogue, veuillez utiliser la fonction de rapport d'erreurs et me donner la possibilité de corriger le bogue avant de publier une mauvaise critique.
+
+Déclencheurs :
+* Emplacement (supprimé des appareils plus récents en raison des restrictions Google)
+* Heure
+* Vitesse (supprimé des appareils plus récents en raison des restrictions Google)
+* Niveau de bruit (à quel point votre environnement est bruyant) (supprimé des appareils plus récents en raison des restrictions Google)
+* État de charge de l'appareil
+* Connexion USB à un ordinateur
+* Connexion Wifi connectée / déconnectée
+* Autre application démarrée/arrêtée
+* Mode avion
+* Itinérance
+* Niveau de la batterie
+* Balises NFC
+* Détection d'activité (par exemple, conduire une voiture, marcher)
+* Événements Bluetooth
+* Connexion casque
+* Notifications d'autres applications
+* Orientation de l'appareil
+* Profils de sonnerie
+* État de l'écran
+* Musique en cours de lecture ou non
+* Appareil démarré
+* Service démarré
+* Variables qui ont été définies
+...et bien plus encore
+
+Actions :
+* Basculer Wifi (supprimé des appareils plus récents en raison des restrictions Google)
+* Basculer Bluetooth
+* Basculer le partage de connexion Wifi ou le partage de connexion USB
+* URL de déclenchement (n'ouvre pas le navigateur, mais émet une opération d'obtention sur un serveur Web; je l'utilise pour la maison automatisation)
+* Modifier les paramètres audio
+* Basculer la rotation de l'écran
+* Démarrer une autre application (et éventuellement fournir des intentions)
+* Réveil
+* Attendre (a du sens avant certaines autres actions)
+* Basculer en mode avion (uniquement jusqu'à Android 4.1)
+* Démarrer le lecteur de musique
+* Synthèse vocale
+* Changer la luminosité de l'écran
+* Contrôler la lecture multimédia
+* Lire le fichier audio
+* Créer une notification
+* Fermer les notifications
+* Définir des variables
+* Initier des appels téléphoniques
+...et bien plus encore
+
+Explications sur l'utilisation des autorisations :
+https://server47.de/automation/permissions.php

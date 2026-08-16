@@ -1,0 +1,1 @@
+* Geändert: MinSdk auf 19 erhöht, benötigt mindestens Android 4.4

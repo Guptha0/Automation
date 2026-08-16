@@ -1,0 +1,6 @@
+* Dodano opcję wyboru między Global, System i Secure dla ustawień określonych
+* Naprawione: Awaria przy otwieraniu aplikacji przez powiadomienie działającej usługi
+* Naprawione: Awaria przy uruchamianiu serwisu i wyświetlanie ikony serwisu została dezaktywowana w ustawieniach aplikacji
+* Naprawiono: Nie proszono o pozwolenie na "połączenie z Bluetooth" przy włączaniu lub wyłączaniu Bluetooth.
+* Naprawione: Inna aplikacja, która została uruchomiona/zatrzymana, nie mogła zostać dodana, gdy język użytkownika był niderlandzki.
+* Stałe: Sprawdź liczbę nieprzecinkową w niektórych polach wejściowych

@@ -1,0 +1,3 @@
+* Fixed: Calendar trigger hidden from Play version
+* Fixed: Parameters not correctly supplied when starting other apps
+* Fixed: Crash when exiting settings while service is running

@@ -1,0 +1,14 @@
+* Corregido: Bloqueo al activar una URL sin pares de parámetros
+* Corregido: Al verificar el tipo de carga de la batería "cualquiera", el gatillo no se disparó.
+* Corregido: Se han corregido las advertencias en los registros para las notificaciones formateadas
+* Corregido: Permiso de ubicación solicitado ahora al crear un nuevo objeto de ubicación.
+* Corregido: Ya no se solicitaba el permiso de visualización sobre otras aplicaciones para iniciar otras acciones de aplicación.
+* Corregido: el valor de brillo de la pantalla debería funcionar un poco mejor ahora
+* Corregido: Los eventos del calendario no se consideraban si se creaban después del inicio del servicio de automatización
+* Corregido: Error en el disparador NFC que afectaba solo a la versión de Google Play
+* Corregido: Ejemplos URL corregidos * Corregido: el icono de servicio no se podía ocultar en Android 7 y versiones anteriores
+* Corregido: el disparador de los auriculares no se procesaba correctamente
+* Añadido: Las comprobaciones de variables ahora se pueden invertir. También se admiten expresiones regulares.
+* Añadido: Configuración para activar/desactivar el registro de la consola (logcat)
+* Añadido: Las reglas ahora se pueden activar/desactivar desde el menú contextual de la pantalla de reglas
+* Añadido: A partir de Android 14 los volúmenes de los tonos de llamada y las notificaciones se pueden controlar por separado (según el cambio del sistema operativo).

@@ -1,0 +1,6 @@
+* Optie toegevoegd om te kiezen tussen Global, System en Secure voor ingestelde instellingen
+* Opgelost: Crash bij het openen van de applicatie via de melding van de lopende service
+* Opgelost: Crash bij het starten van de service en het service-icoon tonen was gedeactiveerd in de app-instellingen
+* Opgelost: "Bluetooth-verbinding" toestemming werd niet gevraagd om Bluetooth aan of uit te zetten.
+* Opgelost: Een andere app die was gestart/gestopt kon niet worden toegevoegd toen de UI-taal Nederlands was.
+* Vastgelegd: Controleer op niet-decimale getallen in sommige invoervelden

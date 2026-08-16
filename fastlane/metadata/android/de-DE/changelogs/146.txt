@@ -1,0 +1,5 @@
+* Behoben: Die Set-WiFi-Aktion war beim Bearbeiten der Aktion nicht korrekt vorausgefüllt.
+* Behoben: Die Startprüfungen des Dienstes verbesserten sich, wenn keine Regeln mit vollständigen Berechtigungen vorhanden waren.
+* Behoben: Bluetooth-Berechtigung android.permission.BLUETOOTH_CONNECT ebenfalls zum Bearbeiten des Bluetooth-Triggers angefordert.
+* Behoben: URLs aus Benachrichtigungen öffneten sich nicht, wenn sie in einer Regel als Variable verwendet wurden.
+* Hinzugefügt: Aktion zur Änderung von Systemeinstellungen

@@ -1,0 +1,15 @@
+* Corretto: crash nella versione Play Store all'avvio del servizio
+* Corretto: il risultato dell'URL di trigger non è stato memorizzato correttamente in una variabile
+* Corretto: In caso di errori HTTP durante le azioni dell'URL di trigger, il valore di ritorno nella variabile non è stato impostato secondo la documentazione.
+* Corretto: crash quando clicca +/- quando si crea/modifica il trigger TimeFrame
+* Corretto: Richiesta BLUETOOTH_CONNECT permesso per l'editor di trigger Bluetooth nella versione di Google Play
+* Corretto: il trigger della modalità aereo non funzionava se non erano definite le località.
+* Corretto: l'azione vibratoria non funzionava su alcuni dispositivi
+* Corretto: Il grilletto variabile non sempre si confrontava correttamente.
+* Corretto: Controllo dei permessi per la possibilità di programmare timer esatti
+* Corretto: crash nella versione Google Play
+* Corretto: Periodo di attesa aggiunto per le vibrazioni e thread separato per provare una sequenza.
+* Corretto: I pulsanti nello schermo NFC non erano attivati.
+* Corretto: i trigger dei tag NFC non causavano una seconda esecuzione se un tag veniva rimosso e presentato di nuovo.
+* Correto: Il nome del pacchetto nell'azione startActivity era impostato erroneamente come una stringa vuota invece di lasciarla come null. Questo a volte causava che startActivity non avesse alcun effetto.
+* Aggiunta la possibilità di selezionare il tema UI, permettendo così design moderni di UI

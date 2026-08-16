@@ -1,0 +1,15 @@
+* Naprawiono: Awaria podczas wyzwalania adresu URL bez par parametrów
+* Naprawiono: Podczas sprawdzania naładowania baterii wpisz "any" spust nie został uruchomiony.
+* Naprawiono: Naprawiono ostrzeżenia w dziennikach dla sformatowanych powiadomień
+* Naprawiono: Wymagane jest teraz uprawnienie do lokalizacji podczas tworzenia nowego obiektu lokalizacji.
+* Naprawiono: Uprawnienie do wyświetlania nad innymi aplikacjami nie było już wymagane do uruchamiania innych działań aplikacji.
+* Naprawiono: Wartość jasności ekranu powinna teraz działać nieco lepiej
+* Naprawiono: Wydarzenia w kalendarzu nie były brane pod uwagę, jeśli zostały utworzone po uruchomieniu usługi automatyzacji
+* Naprawiono: Błąd w wyzwalaczu NFC, który dotyczył tylko wersji Google Play
+* Naprawiono: Naprawiono przykładowy adres URL
+* Naprawiono: ikona usługi nie mogła być ukryta w systemie Android 7 i starszych
+* Naprawiono: Wyzwalacz słuchawek nie był poprawnie przetwarzany
+* Dodano: Sprawdzanie zmiennych można teraz odwrócić. Obsługiwane są również wyrażenia regularne.
+* Dodano: Ustawienie włączania/wyłączania logowania konsoli (logcat)
+* Dodano: Reguły można teraz włączać/wyłączać z menu kontekstowego na ekranie zasad
+* Dodano: Od Androida 14 głośności dzwonków i powiadomień można sterować osobno (zgodnie ze zmianą systemu operacyjnego).

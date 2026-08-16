@@ -1,0 +1,4 @@
+* Corrigé : Démarrer d'autres actions du programme révisées, l'édition de vos actions peut être nécessaire pour continuer à travailler
+* Correction : Dans certains cas, le menu de type d'action récupérait une autre action que celle sélectionnée
+* Correction : Correction lors du basculement de la connexion de données avec root sur les appareils plus anciens
+* Ajouté : le jour de la semaine et le mois ajoutés en tant que variables de texte

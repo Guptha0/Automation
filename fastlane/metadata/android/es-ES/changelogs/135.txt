@@ -1,0 +1,2 @@
+* Cambio: Icono cambiado en la versión de Play Store
+* Cambio: Se ha forzado a subir targetSdk a 32 para la versión de Google Play. Si eso rompe algo, considere cambiar a la versión F-Droid o APK.

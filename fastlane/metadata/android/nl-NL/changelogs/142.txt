@@ -1,0 +1,3 @@
+* Opgelost: kalendertrigger verborgen voor Play-versie
+* Opgelost: parameters worden niet correct opgegeven bij het starten van andere apps
+* Opgelost: crash bij het afsluiten van instellingen terwijl de service actief is

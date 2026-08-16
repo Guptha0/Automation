@@ -1,0 +1,15 @@
+* Naprawiono: Awaria w wersji ze sklepu Play podczas uruchamiania usługi
+* Naprawione: wynik URL wyzwalacza nie został poprawnie zapisany w zmiennej
+* Naprawione: W przypadku błędów HTTP podczas akcji trigger url, wartość zwrotu w zmiennej nie była ustalana zgodnie z dokumentacją.
+* Naprawione: Crash po kliknięciu +/- podczas tworzenia/edytowania wyzwalacza TimeFrame
+* Naprawiono: Wymagano BLUETOOTH_CONNECT zgody na edytor wyzwalaczy Bluetooth w wersji Google Play
+* Naprawione: Wyzwalacz trybu samolotowego nie działał, jeśli nie były zdefiniowane żadne lokalizacje.
+* Naprawione: Wibracja nie działała na niektórych urządzeniach
+* Naprawione: Zmienny spust nie zawsze się poprawnie porównywał.
+* Naprawione: Sprawdzenie zgody na możliwość dokładnego harmonogramowania timerów
+* Naprawiono: Awaria w wersji Google Play
+* Naprawione: Dodano okres oczekiwania na wibracje i osobny wątek do próby sekwencji.
+* Naprawione: Przyciski na ekranie NFC nie były włączone.
+* Naprawiono: wyzwalacze tagów NFC nie powodowały drugiego uruchomienia, jeśli tag został usunięty i ponownie wyświetlony.
+* Naprawione: Nazwa pakietu w akcji startActivity została błędnie ustawiona na pusty ciąg znaków zamiast pozostawić go jako null. Czasami powodowało to, że startActivity nie miało żadnego wpływu.
+* Dodana możliwość wyboru motywu UI, co umożliwia nowoczesne projekty UI

@@ -1,0 +1,5 @@
+* Corregido: La acción set-wifi no estaba correctamente pre-rellenada al editar la acción.
+* Corregido: Las comprobaciones de inicio de servicio mejoraron cuando no había reglas con permisos completos.
+* Corregido: se solicita permiso Bluetooth android.permission.BLUETOOTH_CONNECT también para editar el disparador Bluetooth.
+* Corregido: Las URLs de notificaciones no se abrían cuando se usaban en una regla como variable.
+* Añadido: Acción para cambiar la configuración del sistema

@@ -1,0 +1,15 @@
+* Fixed: Crash when triggering a URL without parameter pairs
+* Fixed: When checking for battery charging type "any" the trigger didn't fire.
+* Fixed: Fixed warnings in logs for formatted notifications
+* Fixed: Location permission requested now when creating a new location object.
+* Fixed: Display-over-other-apps permission was not requested anymore for start another app actions.
+* Fixed: Screen brightness value should work a bit better now
+* Fixed: Calendar events were not regarded if created after Automation service start
+* Fixed: Bug in NFC trigger that affected only the Google Play version
+* Fixed: Examples URL fixed
+* Fixed: Service icon could not be hidden in Android 7 and below
+* Fixed: Headphone trigger was not correctly processed
+* Added: Variable checks can now be inverted. Also regular expressions are now supported.
+* Added: Setting to turn on/off console logging (logcat)
+* Added: Rules can now be enabled/disabled from the context menu on the rules screen
+* Added: From Android 14 on volumes for ringtones and notifications can be controlled separately (according to the operating system change).

@@ -1,0 +1,5 @@
+* Naprawiono: Akcja set-wifi nie była poprawnie wypełniona podczas edycji.
+* Naprawiono: Poprawiono kontrole uruchamiania usług, gdy nie było reguł z pełnymi uprawnieniami.
+* Naprawiono: żądanie android.permission.BLUETOOTH_CONNECT uprawnień do Bluetooth również do edycji wyzwalacza Bluetooth.
+* Naprawiono: adresy URL z powiadomień nie otwierały się, gdy były używane w regułzie jako zmienna.
+* Dodano: Akcja zmiany ustawień systemu

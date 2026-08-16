@@ -1,0 +1,4 @@
+* Fixed: Start other program action revised, editing of your actions may be necessary to continue working
+* Fixed: Action type menu would in some cases pick up another action than selected
+* Fixed: Fix while toggling data connection with root on older devices
+* Added: Day of week and month added as text variables

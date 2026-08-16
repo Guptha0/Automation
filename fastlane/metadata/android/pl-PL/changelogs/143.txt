@@ -1,0 +1,4 @@
+* Naprawiono: Poprawiono uruchamianie innych akcji programu, może być konieczna edycja twoich działań do kontynuowania pracy
+* Poprawka: Menu typu akcji w niektórych przypadkach wybierało inną akcję niż wybrana
+* Naprawiono: Napraw podczas przełączania połączenia danych z rootem na starszych urządzeniach
+* Dodano: Dzień tygodnia i miesiąc dodane jako zmienne tekstowe

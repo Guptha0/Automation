@@ -1,0 +1,2 @@
+* Geändert: Symbol in Play store Version
+* Geändert: targetSdk mußte in Google Play Version auf 32 erhöht werden. Falls das Fehler verursacht, denken Sie darüber nach zur F-Droid oder APK version zu wechseln.

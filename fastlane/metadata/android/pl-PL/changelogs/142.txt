@@ -1,0 +1,3 @@
+* Naprawiono: Wyzwalacz kalendarza ukryty w wersji Play
+* Naprawiono: Parametry nie są poprawnie dostarczane podczas uruchamiania innych aplikacji
+* Naprawiono: Awaria podczas wychodzenia z ustawień, gdy usługa jest uruchomiona

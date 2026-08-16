@@ -1,0 +1,14 @@
+* Corregido: El permiso de superposición para iniciar otra acción del programa solo se requiere si se selecciona startByActivity()
+* Corregido: El disparador del receptor de transmisión no activaba nada, pero se bloqueaba
+* Corregido: El error en Android 14 (no en Automatización!!) requería un cambio al marcar códigos MMI que contenían un carácter #.
+* Corregido: El permiso de almacenamiento podía mostrarse como no concedido incluso si se
+* Corregido: Se aplicó una corrección de errores muy antigua también a las ediciones F-Droid y Google-Play que por error se había implementado solo en la edición APK (disparador de timeFrame con repeticiones)
+* Corregido: Raro bloqueo al iniciar el servicio
+* Corregido: Compensado por los cambios de Android, los disparadores basados en el tiempo ahora son precisos nuevamente
+* Añadido: nueva acción -> tomar captura de pantalla
+* Agregado: El servicio de ubicación (GPS) se puede alternar entre estados si WRITE_SECURE_SETTINGS se ha otorgado desde una computadora
+* Añadido: la acción triggerUrl ahora se puede usar con POST y parámetros
+* Añadido: El resultado de la acción triggerUrl ahora se almacena en una variable si desea verificarlo
+* Añadido: Nuevo activador: Eventos de calendario
+* Añadido: El resultado de la acción runExecutable ahora se almacena en una variable si desea comprobarlo
+* Añadido: El gatillo de carga ahora puede diferenciar entre tipos (CA, USB, de forma inalámbrica)

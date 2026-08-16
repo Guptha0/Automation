@@ -1,0 +1,2 @@
+* Añadido: Se añadieron más opciones a la acción de disparar URL.
+* Añadido: Gradle y bibliotecas actualizadas.

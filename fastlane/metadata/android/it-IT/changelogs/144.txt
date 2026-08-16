@@ -1,0 +1,14 @@
+* Risolto: arresto anomalo durante l'attivazione di un URL senza coppie di parametri
+* Risolto: durante il controllo del tipo di carica della batteria "qualsiasi", il grilletto non si è attivato.
+* Risolto: corretti gli avvisi nei registri per le notifiche formattate
+* Risolto: l'autorizzazione alla posizione richiesta ora durante la creazione di un nuovo oggetto posizione.
+* Risolto: l'autorizzazione Display-over-other-apps non veniva più richiesta per avviare un'altra azione dell'app.
+* Risolto: il valore della luminosità dello schermo dovrebbe funzionare un po' meglio ora
+* Risolto: gli eventi del calendario non venivano considerati se creati dopo l'avvio del servizio di automazione
+* Risolto: bug nel trigger NFC che interessava solo la versione di Google Play
+* Risolto: URL di esempi corretto * Risolto: l'icona del servizio non poteva essere nascosta in Android 7 e versioni precedenti
+* Risolto: il trigger delle cuffie non veniva elaborato correttamente
+* Aggiunto: i controlli delle variabili ora possono essere invertiti. Anche le espressioni regolari sono ora supportate.
+* Aggiunto: impostazione per attivare/disattivare la registrazione della console (logcat)
+* Aggiunto: le regole possono ora essere abilitate/disabilitate dal menu contestuale nella schermata delle regole
+* Aggiunto: Da Android 14 in poi i volumi per suonerie e notifiche possono essere controllati separatamente (in base al cambio di sistema operativo).

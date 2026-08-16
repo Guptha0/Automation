@@ -1,0 +1,1 @@
+* Fixed: Crashes at service start that only affected the Google Play version because of a higher targetSdk

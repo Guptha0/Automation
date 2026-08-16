@@ -1,0 +1,15 @@
+* Corrigé : plantage dans la version Play Store lors du lancement du service
+* Corrigé : le résultat de l'URL de déclenchement n'a pas été correctement stocké dans une variable
+* Corrigé : En cas d'erreurs HTTP lors des actions d'URL de déclenchement, la valeur de retour dans la variable n'a pas été définie selon la documentation.
+* Corrigé : Plantage lors du clic +/- lors de la création/modification du déclencheur TimeFrame
+* Corrigé : Permission BLUETOOTH_CONNECT demandée pour l'éditeur de déclencheurs Bluetooth dans la version Google Play
+* Corrigé : Le déclencheur en mode avion ne fonctionnait pas si aucun emplacement n'était défini.
+* Corrigé : L'action vibrante ne fonctionnait pas sur certains appareils
+* Corrigé : Le déclencheur variable ne correspondait pas toujours correctement.
+* Corrigé : Vérification des permissions pour la possibilité de programmer des minuteurs exacts
+* Corrigé : plantage dans la version Google Play
+* Corrigé : Délai d'attente ajouté pour les vibrations et fil séparé pour essayer une séquence.
+* Corrigé : Les boutons de l'écran NFC n'étaient pas activés.
+* Corrigé : Les déclencheurs de balises NFC ne provoquaient pas une seconde exécution si une balise était retirée et présentée à nouveau.
+* Corrigé : Le nom du paquet dans l'action startActivity a été incorrectement défini sur une chaîne vide au lieu de la laisser nulle. Cela empêchait parfois startActivity d'avoir aucun effet.
+* Possibilité supplémentaire de sélectionner le thème de l'interface utilisateur, permettant ainsi des conceptions modernes d'interfaces utilisateur

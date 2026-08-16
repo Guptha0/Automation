@@ -1,0 +1,4 @@
+* Behoben: AndereProgramme-Starten-Aktion wurde überarbeitet, eine Bearbeitung Ihrer Aktionen kann erforderlich sein, um weiterarbeiten zu können
+* Behoben: Die Aktionsauswahl öffnetein einigen Fällen eine andere Aktion als die Ausgewählte
+* Behoben: Aktivieren/deaktivieren der Datenverbindung mit root auf älteren Geräten
+* Hinzugefügt: Wochentag und Monat als Textvariablen hinzugefügt

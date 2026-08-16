@@ -1,0 +1,9 @@
+<resources>
+
+    <style name="AppTheme" parent="android:Theme.Light" />
+    <style name="AppThemeMaterial" parent="Theme.MaterialComponents.DayNight" />    <!-- very dark -->
+    <style name="AppThemeMaterial3" parent="Theme.Material3.DayNight" />        <!-- very dark -->
+    <style name="AppThemeCompat" parent="Theme.AppCompat.DayNight" />       <!-- greyish -->
+    <style name="AppThemeCompatLight" parent="Theme.AppCompat.Light" />       <!-- greyish -->
+
+</resources>

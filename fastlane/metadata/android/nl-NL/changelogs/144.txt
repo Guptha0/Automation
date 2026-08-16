@@ -1,0 +1,15 @@
+* Opgelost: crash bij het activeren van een URL zonder parameterparen
+* Opgelost: bij het controleren op het opladen van de batterij type "any" ging de trekker niet af.
+* Opgelost: waarschuwingen in logboeken voor opgemaakte meldingen opgelost
+* Opgelost: Locatietoestemming die nu wordt gevraagd bij het maken van een nieuw locatieobject.
+* Opgelost: Display-over-other-apps toestemming werd niet meer gevraagd voor het starten van een andere app-actie.
+* Opgelost: de helderheidswaarde van het scherm zou nu iets beter moeten werken
+* Opgelost: Agenda-afspraken werden niet in aanmerking genomen als ze werden gemaakt na het opstarten van de Automation-service
+* Opgelost: bug in NFC-trigger die alleen de Google Play-versie beïnvloedde
+* Opgelost: Voorbeelden URL opgelost
+* Opgelost: servicepictogram kon niet worden verborgen in Android 7 en lager
+* Opgelost: hoofdtelefoontrigger is niet correct verwerkt
+* Toegevoegd: Variabele controles kunnen nu worden omgekeerd. Ook reguliere expressies worden nu ondersteund.
+* Toegevoegd: instelling om console-logboekregistratie in of uit te schakelen (logcat)
+* Toegevoegd: Regels kunnen nu worden in-/uitgeschakeld via het contextmenu op het regelscherm
+* Toegevoegd: Vanaf Android 14 kunnen volumes voor beltonen en meldingen afzonderlijk worden geregeld (afhankelijk van de wijziging van het besturingssysteem).

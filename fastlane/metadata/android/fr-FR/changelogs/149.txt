@@ -1,0 +1,6 @@
+* Ajout d'une option pour choisir entre Global, Système et Sécurisé pour définir des paramètres
+* Corrigé : Plantage lors de l'ouverture de l'application via la notification du service en cours d'exécution
+* Corrigé : plantage au démarrage du service et l'icône d'affichage du service ont été désactivées dans les paramètres de l'application
+* Corrigé : l'autorisation « Bluetooth connect » n'a pas été demandée pour activer ou désactiver le Bluetooth.
+* Corrigé : Une autre application qui a démarré/arrêté n'a pas pu être ajoutée lorsque la langue de l'interface utilisateur était néerlandaise.
+* Corrigé : Vérifier la présence de nombre non décimal dans certains champs d'entrée

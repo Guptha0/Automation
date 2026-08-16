@@ -1,0 +1,5 @@
+* Opgelost: De set-wifi-actie was niet correct vooraf ingevuld bij het bewerken.
+* Opgelost: Service-opstartcontroles verbeterden wanneer er geen regels met volledige rechten aanwezig waren.
+* Opgelost: Bluetooth-toestemming android.permission.BLUETOOTH_CONNECT aangevraagd, ook voor het bewerken van de Bluetooth-trigger.
+* Opgelost: URL's van meldingen openden niet wanneer ze als variabele in een regel werden gebruikt.
+* Toegevoegd: Actie om systeeminstellingen te wijzigen

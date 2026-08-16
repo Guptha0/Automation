@@ -1,0 +1,15 @@
+* Corregido: Fallo en la versión de Play Store al iniciar el servicio
+* Corregido: el resultado de la URL de disparo no se almacenó correctamente en una variable
+* Corregido: En caso de errores HTTP durante las acciones de la URL de disparo, el valor de retorno en la variable no se estableció según la documentación.
+* Corregido: Se cierra al hacer clic +/- al crear/editar el disparador TimeFrame
+* Corregido: Se solicita permiso BLUETOOTH_CONNECT para el editor de disparos Bluetooth en la versión de Google Play
+* Corregido: El disparador en modo avión no funcionaba si no se definían ubicaciones.
+* Corregido: La acción vibratoria no funcionó en algunos dispositivos
+* Corregido: El disparador variable no siempre se comparaba correctamente.
+* Corregido: Comprobación de permisos para la capacidad de programar temporizadores exactos
+* Corregido: Bloqueo en la versión de Google Play
+* Corregido: Se añadió el periodo de espera para vibraciones y un hilo separado para probar una secuencia.
+* Corregido: Los botones en la pantalla NFC no estaban activados.
+* Corregido: Los disparadores de etiquetas NFC no provocaban una segunda ejecución si una etiqueta se eliminaba y se mostraba de nuevo.
+* Corregido: El nombre del paquete en la acción startActivity se estableció incorrectamente como una cadena vacía en lugar de dejarla como nula. Eso a veces hacía que startActivity no tuviera ningún efecto.
+* Se añadió la posibilidad de seleccionar el tema de la interfaz, permitiendo así diseños modernos de interfazes

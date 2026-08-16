@@ -1,0 +1,5 @@
+* Fixed: Set-wifi action wasn't correctly pre-filled-out when editing action.
+* Fixed: Service startup checks improved when no rules with full permissions were present.
+* Fixed: Bluetooth permission android.permission.BLUETOOTH_CONNECT requested, also for editing Bluetooth trigger.
+* Fixed: URLs from notifications wouldn't open when used in a rule as a variable.
+* Added: Action to change system settings

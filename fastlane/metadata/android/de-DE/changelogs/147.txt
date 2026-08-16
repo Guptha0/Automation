@@ -1,0 +1,2 @@
+* Hinzugefügt: Weitere Optionen für die Trigger-URL-Aktion hinzugefügt.
+* Hinzugefügt: Gradle und Bibliotheken aktualisiert.

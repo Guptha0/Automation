@@ -1,0 +1,15 @@
+* Opgelost: Crash in Play Store-versie bij het starten van de dienst
+* Opgelost: trigger-urlresultaat werd niet correct opgeslagen in een variabele
+* Opgelost: In geval van HTTP-fouten tijdens trigger-url-acties werd de returnwaarde in de variabele niet ingesteld volgens de documentatie.
+* Opgelost: Crash bij het klikken op +/- bij het maken/bewerken van de TimeFrame-trigger
+* Opgelost: Toestemming BLUETOOTH_CONNECT gevraagd voor Bluetooth trigger-editor in de Google Play-versie
+* Opgelost: De vliegtuigmodus-trigger werkte niet als er geen locaties werden gedefinieerd.
+* Vast: Vibratieactie werkte niet op sommige apparaten
+* Opgelost: Variabele trigger vergeleken niet altijd correct.
+* Opgelost: Toestemmingscontrole voor de mogelijkheid om exacte timers te plannen
+* Opgelost: Crash in de Google Play-versie
+* Opgelost: Wachttijd toegevoegd voor trillingen en aparte draad voor het proberen van een sequentie.
+* Opgelost: Knoppen in het NFC-scherm waren niet ingeschakeld.
+* Opgelost: NFC-tag-triggers veroorzaakten geen tweede uitvoering als een tag werd verwijderd en opnieuw werd weergegeven.
+* Opgelost: Pakketnaam in de startActivity-actie werd verkeerd ingesteld op een lege string in plaats van deze als null te laten. Dat zorgde er soms voor dat startActivity geen effect had.
+* Mogelijkheid toegevoegd om UI-thema te selecteren, waardoor moderne UI-ontwerpen mogelijk zijn

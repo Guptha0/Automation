@@ -1,0 +1,5 @@
+* Corretto: l'azione set-wifi non era correttamente pre-compilata durante l'azione di montaggio.
+* Corretto: I controlli di avvio del servizio sono migliorati quando non erano presenti regole con permessi completi.
+* Corretto: android.permission.BLUETOOTH_CONNECT richiesto il permesso Bluetooth, anche per modificare il trigger Bluetooth.
+* Corretto: gli URL delle notifiche non si aprivano quando venivano usati in una regola come variabile.
+* Aggiunto: Azione per modificare le impostazioni di sistema

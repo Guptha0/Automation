@@ -1,0 +1,3 @@
+* Risolto: trigger del calendario nascosto dalla versione Play
+* Risolto: parametri non forniti correttamente all'avvio di altre app
+* Risolto: arresto anomalo quando si esce dalle impostazioni mentre il servizio è in esecuzione

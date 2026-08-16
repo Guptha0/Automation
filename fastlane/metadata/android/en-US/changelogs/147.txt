@@ -1,0 +1,2 @@
+* Added: Added further options to the trigger url action.
+* Added: Gradle and libraries updated.

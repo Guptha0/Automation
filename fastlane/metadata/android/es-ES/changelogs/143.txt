@@ -1,0 +1,4 @@
+* Corregido: Iniciar otra acción del programa revisada, puede ser necesario editar sus acciones para continuar trabajando
+* Corregido: El menú de tipo de acción en algunos casos recogía otra acción que la seleccionada
+* Solucionado: Solucionado al alternar la conexión de datos con root en dispositivos más antiguos
+* Añadido: Día de la semana y mes añadidos como variables de texto

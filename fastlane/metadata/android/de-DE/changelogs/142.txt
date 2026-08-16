@@ -1,0 +1,3 @@
+* Behoben: Kalender Auslöser wird jetzt in Play Version verborgen
+* Behoben: Parameter wurde beim Starten anderer Apps nicht korrekt übergeben
+* Behoben: Absturz beim Verlassen der Einstellungen

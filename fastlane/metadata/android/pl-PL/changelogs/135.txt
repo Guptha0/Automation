@@ -1,0 +1,2 @@
+* Zmiana: Ikona zmieniona w wersji sklepu Play
+* Zmiana: Został zmuszony do podniesienia targetSdk do 32 dla wersji Google Play. Jeśli to powinno coś zepsuć, rozważ przejście na wersję F-Droid lub APK.

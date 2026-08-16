@@ -1,0 +1,15 @@
+* Correction : Crash lors du déclenchement d'une URL sans paires de paramètres
+* Correction : Lors de la vérification de la charge de la batterie de type « any », la gâchette ne se déclenchait pas.
+* Correction : Correction des avertissements dans les journaux pour les notifications formatées
+* Correction : L'autorisation de localisation est désormais demandée lors de la création d'un nouvel objet de localisation.
+* Correction : L'autorisation d'affichage sur d'autres applications n'était plus demandée pour démarrer d'autres actions d'application.
+* Correction : La valeur de luminosité de l'écran devrait fonctionner un peu mieux maintenant
+* Correction : Les événements de calendrier n'étaient pas pris en compte s'ils étaient créés après le démarrage du service d'automatisation
+* Correction : Bug dans le déclencheur NFC qui n'affectait que la version Google Play
+* Corrigé : Exemples d'URL corrigés
+* Correction : L'icône du service ne pouvait pas être masquée dans Android 7 et versions antérieures
+* Correction : La gâchette du casque n'était pas correctement traitée
+* Ajouté : Les vérifications des variables peuvent désormais être inversées. De plus, les expressions régulières sont désormais prises en charge.
+* Ajouté : Paramètre pour activer/désactiver la journalisation de la console (logcat)
+* Ajouté : Les règles peuvent désormais être activées/désactivées à partir du menu contextuel de l'écran des règles
+* Ajouté : À partir d'Android 14, les volumes pour les sonneries et les notifications peuvent être contrôlés séparément (en fonction du changement de système d'exploitation).

@@ -1,0 +1,6 @@
+* Se añadió la opción de elegir entre Global, Sistema y Seguro para establecer configuraciones
+* Solucionado: Bloqueo al abrir la aplicación mediante la notificación del servicio en ejecución
+* Solucionado: Fallo al iniciar el servicio y el icono de mostrar servicio se desactivó en la configuración de la app
+* Solucionado: no se solicitó permiso de "conexión Bluetooth" para activar o apagar el Bluetooth.
+* Solucionado: No se pudo añadir otra app que se inició o detuvo cuando el idioma de la interfaz era neerlandés.
+* Solucionado: Comprueba si hay un número no decimal en algunos campos de entrada

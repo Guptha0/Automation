@@ -1,0 +1,1 @@
+* Eliminado el activador de calendario de la versión de Google

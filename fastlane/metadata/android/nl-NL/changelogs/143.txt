@@ -1,0 +1,4 @@
+* Opgelost: start andere programma-actie herzien, het bewerken van uw acties kan nodig zijn om door te gaan met werken
+* Opgelost: het menu van het actietype zou in sommige gevallen een andere actie oppikken dan geselecteerd
+* Opgelost: oplossing tijdens het schakelen tussen gegevensverbinding met root op oudere apparaten
+* Toegevoegd: Dag van de week en maand toegevoegd als tekstvariabelen

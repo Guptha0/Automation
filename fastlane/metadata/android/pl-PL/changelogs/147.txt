@@ -1,0 +1,2 @@
+* Dodano: Dodano dodatkowe opcje akcji trigger url.
+* Dodano: Zaktualizowano Gradle i biblioteki.

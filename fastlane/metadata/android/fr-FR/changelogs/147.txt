@@ -1,0 +1,2 @@
+* Ajouté : Ajout d'options supplémentaires à l'action de déclenchement de l'URL.
+* Ajouté : Gradle et bibliothèques mises à jour.

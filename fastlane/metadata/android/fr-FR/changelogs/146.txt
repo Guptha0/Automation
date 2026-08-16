@@ -1,0 +1,5 @@
+* Corrigé : L'action set-wifi n'était pas correctement préremplie lors de l'édition de l'action.
+* Corrigé : Les vérifications de démarrage de service se sont améliorées lorsqu'aucune règle avec des autorisations complètes n'était présente.
+* Corrigé : autorisation Bluetooth android.permission.BLUETOOTH_CONNECT demandée, également pour modifier le déclencheur Bluetooth.
+* Corrigé : Les URL issues des notifications ne s'ouvraient pas lorsqu'elles étaient utilisées dans une règle comme variable.
+* Ajouté : Action pour modifier les paramètres système

@@ -1,0 +1,2 @@
+* Change: Icon changed in Play store version
+* Change: Was forced to raise targetSdk to 32 for Google Play version. If that should break something, consider switching to the F-Droid or APK version.

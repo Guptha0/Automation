@@ -1,0 +1,3 @@
+* Correction : Déclencheur de calendrier caché dans la version Play
+* Correction : Les paramètres n'étaient pas correctement fournis lors du démarrage d'autres applications
+* Correction : Plantage lors de la fermeture des paramètres pendant l'exécution du service
