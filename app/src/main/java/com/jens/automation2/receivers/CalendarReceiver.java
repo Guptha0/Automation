@@ -451,7 +451,8 @@ public class CalendarReceiver extends BroadcastReceiver implements AutomationLis
             {
                 Intent intent = new Intent(Miscellaneous.getAnyContext(), CalendarReceiver.class);
                 intent.setAction(calendarAlarmAction);
-                pi = PendingIntent.getBroadcast(AutomationService.getInstance(), 0, intent, 0);
+                int piFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0;
+                pi = PendingIntent.getBroadcast(AutomationService.getInstance(), 0, intent, piFlags);
             }
         }
         else

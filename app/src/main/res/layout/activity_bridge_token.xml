@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/opsBackground"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/opsSurface"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/ops_space_12"
+        android:paddingEnd="@dimen/ops_space_16">
+
+        <ImageButton
+            android:id="@+id/bBridgeTokenBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/opsBack"
+            android:rotation="180"
+            android:src="@drawable/ic_ops_play"
+            android:tint="?attr/opsTextPrimary" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ops_space_8"
+            android:layout_weight="1"
+            android:text="@string/manageBridgeToken"
+            android:textAppearance="@style/TextAppearance.Ops.Title" />
+
+        <com.jens.automation2.ui.OpsStatusChipView
+            android:id="@+id/chipTokenGateStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ops_border_width"
+        android:background="?attr/opsBorder" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/ops_space_16">
+
+            <TextView
+                android:id="@+id/tvTokenAuthState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tokenAuthPrompting"
+                android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                android:textColor="?attr/opsWarning" />
+
+            <LinearLayout
+                android:id="@+id/llTokenUnlockedArea"
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvTokenBackingInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                    android:textColor="?attr/opsSuccess" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_12"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etBridgeTokenValue"
+                        style="@style/Widget.Ops.Input"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:contentDescription="@string/cdBridgeTokenInput"
+                        android:fontFamily="monospace"
+                        android:importantForAutofill="no"
+                        android:inputType="textPassword|textNoSuggestions"
+                        android:singleLine="true" />
+
+                    <Button
+                        android:id="@+id/bToggleTokenMask"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ops_space_8"
+                        android:text="@string/opsReveal" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/bCopyBridgeToken"
+                        style="@style/Widget.Ops.Button.Primary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:filterTouchesWhenObscured="true"
+                        android:text="@string/copySensitive" />
+
+                    <Button
+                        android:id="@+id/bRotateBridgeToken"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ops_space_4"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:filterTouchesWhenObscured="true"
+                        android:text="@string/rotate" />
+
+                    <Button
+                        android:id="@+id/bSaveBridgeToken"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:filterTouchesWhenObscured="true"
+                        android:text="@string/save" />
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/cbLegacyBridgeHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_12"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/allowLegacyBridgeHeaderLabel"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <com.jens.automation2.ui.OpsBannerView
+                    android:id="@+id/bannerLegacyBridgeWarning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvLegacyBridgeWarning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/legacyBridgeHeaderWarning"
+                    android:textColor="?attr/opsDanger"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <!-- Copyable Monospace Pairing Instructions Code Block -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_16"
+                    android:layout_marginBottom="@dimen/ops_space_4"
+                    android:text="@string/opsPairingCodeHeader"
+                    android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+                <LinearLayout
+                    style="@style/Widget.Ops.SurfaceRaised"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvPairingSnippet"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Ops.MonoLog"
+                        android:textColor="?attr/opsTextPrimary" />
+
+                    <Button
+                        android:id="@+id/bCopyPairingSnippet"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ops_space_8"
+                        android:text="@string/opsCopyPairingCommand" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/bRetryTokenAuth"
+                style="@style/Widget.Ops.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:text="@string/unlockWithBiometrics"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -61,9 +61,10 @@ public class ActivityPermissions extends Activity
     protected String[] specificPermissionsToRequest = null;
 
     public static String intentExtraName = "permissionsToBeRequested";
+    public static String intentExtraForceShowChecklist = "forceShowChecklist";
 
-    Button bCancelPermissions, bRequestPermissions;
-    TextView tvPermissionsExplanation, tvPermissionsExplanationSystemSettings, tvPermissionsExplanationLong, tvRestrictionPermissionsNotice;
+    Button bCancelPermissions, bRequestPermissions, bGrantCallScreeningPerms;
+    TextView tvPermissionsExplanation, tvPermissionsExplanationSystemSettings, tvPermissionsExplanationLong, tvRestrictionPermissionsNotice, tvCallScreeningPermsChecklist;
     static ActivityPermissions instance = null;
 
     public final static String permissionNameWireguard = "com.wireguard.android.permission.CONTROL_TUNNELS";
@@ -93,17 +94,37 @@ public class ActivityPermissions extends Activity
 
             bCancelPermissions = (Button)findViewById(R.id.bCancelPermissions);
             bRequestPermissions = (Button)findViewById(R.id.bRequestPermissions);
+            bGrantCallScreeningPerms = (Button)findViewById(R.id.bGrantCallScreeningPerms);
             tvPermissionsExplanation = (TextView)findViewById(R.id.tvPermissionsExplanation);
             tvPermissionsExplanationSystemSettings = (TextView)findViewById(R.id.tvPermissionsExplanationSystemSettings);
             tvPermissionsExplanationLong = (TextView)findViewById(R.id.tvPermissionsExplanationLong);
             tvRestrictionPermissionsNotice = (TextView)findViewById(R.id.tvRestrictionPermissionsNotice);
+            tvCallScreeningPermsChecklist = (TextView)findViewById(R.id.tvCallScreeningPermsChecklist);
 
+            if (bGrantCallScreeningPerms != null)
+            {
+                bGrantCallScreeningPerms.setOnClickListener(new View.OnClickListener()
+                {
+                    @Override
+                    public void onClick(View v)
+                    {
+                        ArrayList<String> missing = getMissingCallScreeningPermissions(ActivityPermissions.this);
+                        if (!missing.isEmpty())
+                        {
+                            requestPermissions(missing.toArray(new String[0]), requestCodeForPermissions);
+                        }
+                    }
+                });
+            }
+            refreshCallScreeningChecklist();
+
+            bCancelPermissions.setText("App Info / Revoke");
             bCancelPermissions.setOnClickListener(new View.OnClickListener()
             {
                 @Override
                 public void onClick(View v)
                 {
-                    finish();
+                    RestrictedSettingsHelper.openAppDetailsSettings(ActivityPermissions.this);
                 }
             });
 
@@ -140,8 +161,9 @@ public class ActivityPermissions extends Activity
                 }
             }
 
+            boolean forceChecklist = getIntent() != null && getIntent().getBooleanExtra(intentExtraForceShowChecklist, false);
             // Don't have to request specific permissions, so search for generally remaining ones.
-            if(needMorePermissions(ActivityPermissions.this))
+            if(forceChecklist || needMorePermissions(ActivityPermissions.this))
             {
                 fillExplanationText();
             }
@@ -265,11 +287,12 @@ public class ActivityPermissions extends Activity
                 }
                 else if((s.equalsIgnoreCase(Manifest.permission.CALL_PHONE) || s.equalsIgnoreCase(Manifest.permission.ANSWER_PHONE_CALLS)) && BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_googleplay))
                 {
-                    return false;
+                    continue;
                 }
                 else if(s.equalsIgnoreCase(Manifest.permission.ACTIVITY_RECOGNITION) || s.equalsIgnoreCase(permissionNameGoogleActivityDetection))
                 {
-                    if(!BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_fdroid))
+                    if (!BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_fdroid)
+                            && !BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_lite))
                         if (!havePermission(s, context))
                             return true;
                 }
@@ -458,16 +481,13 @@ public class ActivityPermissions extends Activity
                 addToArrayListUnique(Manifest.permission.FOREGROUND_SERVICE_SPECIAL_USE, requiredPermissions);
             }
 
-            if(!havePermission(Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, workingContext))
-                addToArrayListUnique(Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, requiredPermissions);
-
-            if(Build.VERSION.SDK_INT >= 33 && BuildConfig.FLAVOR.equals(AutomationService.flavor_name_googleplay))
+            if(Build.VERSION.SDK_INT >= 33)
             {
                 if (!havePermission(android.Manifest.permission.POST_NOTIFICATIONS, workingContext))
                     addToArrayListUnique(android.Manifest.permission.POST_NOTIFICATIONS, requiredPermissions);
             }
 
-            if(!havePermission(Manifest.permission.READ_EXTERNAL_STORAGE, workingContext))
+            if(Build.VERSION.SDK_INT <= 32 && !havePermission(Manifest.permission.READ_EXTERNAL_STORAGE, workingContext))
             {
                 for (Profile p : Profile.getProfileCollection())
                 {
@@ -498,7 +518,8 @@ public class ActivityPermissions extends Activity
                             }
                             else if (singlePermission.equalsIgnoreCase(Manifest.permission.ACTIVITY_RECOGNITION) || singlePermission.equalsIgnoreCase(permissionNameGoogleActivityDetection))
                             {
-                                if (!BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_fdroid))
+                                if (!BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_fdroid)
+                                        && !BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_lite))
                                     addToArrayListUnique(singlePermission, requiredPermissions);
                             }
                             else
@@ -546,29 +567,29 @@ public class ActivityPermissions extends Activity
 //                        addToArrayListUnique(Manifest.permission.BATTERY_STATS, requiredPermissions);
                         break;
                     case bluetoothConnection:
-                        addToArrayListUnique(Manifest.permission.BLUETOOTH_ADMIN, requiredPermissions);
-                        addToArrayListUnique(Manifest.permission.BLUETOOTH, requiredPermissions);
+                        if (Build.VERSION.SDK_INT <= 30)
+                        {
+                            addToArrayListUnique(Manifest.permission.BLUETOOTH_ADMIN, requiredPermissions);
+                            addToArrayListUnique(Manifest.permission.BLUETOOTH, requiredPermissions);
+                        }
                         addToArrayListUnique(Manifest.permission.ACCESS_NETWORK_STATE, requiredPermissions);
                         if(Build.VERSION.SDK_INT >= 31)
                             addToArrayListUnique(Manifest.permission.BLUETOOTH_CONNECT, requiredPermissions);
                         break;
                     case charging:
-//                        addToArrayListUnique(Manifest.permission.READ_PHONE_STATE, requiredPermissions);
-//                        addToArrayListUnique("android.permission.BATTERY_STATS", requiredPermissions);
                         break;
                     case headsetPlugged:
-//                        addToArrayListUnique(Manifest.permission.READ_PHONE_STATE, requiredPermissions);
                         break;
                     case nfcTag:
                         addToArrayListUnique(Manifest.permission.NFC, requiredPermissions);
                         break;
                     case noiseLevel:
-                        addToArrayListUnique(Manifest.permission.RECORD_AUDIO, requiredPermissions);
                         break;
                     case phoneCall:
                         addToArrayListUnique(Manifest.permission.READ_PHONE_STATE, requiredPermissions);
-                        addToArrayListUnique(Manifest.permission.PROCESS_OUTGOING_CALLS, requiredPermissions);
                         addToArrayListUnique(Manifest.permission.READ_CALL_LOG, requiredPermissions);
+                        if (trigger.getTriggerParameter2() != null && trigger.getTriggerParameter2().contains(Trigger.triggerPhoneCallNumberUnknown))
+                            addToArrayListUnique(Manifest.permission.READ_CONTACTS, requiredPermissions);
                         break;
                     case pointOfInterest:
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
@@ -587,7 +608,6 @@ public class ActivityPermissions extends Activity
                         addToArrayListUnique(Manifest.permission.ACCESS_WIFI_STATE, requiredPermissions);
                         break;
                     case process_started_stopped:
-                        addToArrayListUnique(Manifest.permission.GET_TASKS, requiredPermissions);
                         break;
                     case roaming:
                         addToArrayListUnique(Manifest.permission.ACCESS_NETWORK_STATE, requiredPermissions);
@@ -651,7 +671,7 @@ public class ActivityPermissions extends Activity
                         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
                             addToArrayListUnique(Manifest.permission.ACCESS_NOTIFICATION_POLICY, requiredPermissions);
                         Profile targetProfile = Profile.getByName(action.getParameter2());
-                        if(targetProfile.changeIncomingCallsRingtone || targetProfile.changeNotificationRingtone)
+                        if(targetProfile != null && (targetProfile.changeIncomingCallsRingtone || targetProfile.changeNotificationRingtone) && Build.VERSION.SDK_INT <= 32)
                             addToArrayListUnique(Manifest.permission.READ_EXTERNAL_STORAGE, requiredPermissions);
                         break;
                     case playMusic:
@@ -726,15 +746,6 @@ public class ActivityPermissions extends Activity
                         getPermissionsForVariablesInUse(action.getParameter2(), requiredPermissions);
                         break;
                     case startOtherActivity:
-                        if(
-                                action.getParameter2().contains(Actions.wireguard_tunnel_up)
-                                        ||
-                                action.getParameter2().contains(Actions.wireguard_tunnel_down)
-                                        ||
-                                action.getParameter2().contains(Actions.wireguard_tunnel_refresh)
-                        )
-                            addToArrayListUnique(ActivityPermissions.permissionNameWireguard, requiredPermissions);
-
                         if(Miscellaneous.getTargetSDK(Miscellaneous.getAnyContext()) >= 34)
                         {
                             if(action.getParameter2().contains(Actions.alarm_set))
@@ -778,7 +789,8 @@ public class ActivityPermissions extends Activity
                     case waitBeforeNextAction:
                         break;
                     case playSound:
-                        addToArrayListUnique(Manifest.permission.READ_EXTERNAL_STORAGE, requiredPermissions);
+                        if (Build.VERSION.SDK_INT <= 32)
+                            addToArrayListUnique(Manifest.permission.READ_EXTERNAL_STORAGE, requiredPermissions);
                         break;
                     case closeNotification:
                         addToArrayListUnique(Manifest.permission.BIND_NOTIFICATION_LISTENER_SERVICE, requiredPermissions);
@@ -794,7 +806,18 @@ public class ActivityPermissions extends Activity
                         addToArrayListUnique(Manifest.permission.SYSTEM_ALERT_WINDOW, requiredPermissions);
                         break;
                     case stopPhoneCall:
-                        addToArrayListUnique(Manifest.permission.ANSWER_PHONE_CALLS, requiredPermissions);
+                    case answerPhoneCall:
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                            addToArrayListUnique(Manifest.permission.ANSWER_PHONE_CALLS, requiredPermissions);
+                        break;
+                    case setSpeakerphone:
+                        addToArrayListUnique(Manifest.permission.MODIFY_AUDIO_SETTINGS, requiredPermissions);
+                        break;
+                    case localBridge:
+                        addToArrayListUnique(Manifest.permission.INTERNET, requiredPermissions);
+                        break;
+                    case termuxCommand:
+                        addToArrayListUnique(TermuxCommandAction.PERMISSION_RUN_COMMAND, requiredPermissions);
                         break;
                     case takeScreenshot:
                         addToArrayListUnique(Manifest.permission.BIND_ACCESSIBILITY_SERVICE, requiredPermissions);
@@ -1042,6 +1065,23 @@ public class ActivityPermissions extends Activity
             case Manifest.permission.ANSWER_PHONE_CALLS:
                 for(String ruleName : getRulesAsStringUsing(Action.Action_Enum.stopPhoneCall))
                     usingElements.add(String.format(getResources().getString(R.string.ruleXrequiresThis), ruleName));
+                for(String ruleName : getRulesAsStringUsing(Action.Action_Enum.answerPhoneCall))
+                    usingElements.add(String.format(getResources().getString(R.string.ruleXrequiresThis), ruleName));
+                break;
+            case Manifest.permission.MODIFY_AUDIO_SETTINGS:
+                for(String ruleName : getRulesAsStringUsing(Action.Action_Enum.setSpeakerphone))
+                    usingElements.add(String.format(getResources().getString(R.string.ruleXrequiresThis), ruleName));
+                break;
+            case Manifest.permission.READ_CONTACTS:
+                for(String ruleName : getRulesAsStringUsing(Trigger.Trigger_Enum.phoneCall))
+                    usingElements.add(String.format(getResources().getString(R.string.ruleXrequiresThis), ruleName));
+                break;
+            case TermuxCommandAction.PERMISSION_RUN_COMMAND:
+                for(String ruleName : getRulesAsStringUsing(Action.Action_Enum.termuxCommand))
+                    usingElements.add(String.format(getResources().getString(R.string.ruleXrequiresThis), ruleName));
+                break;
+            case Manifest.permission.POST_NOTIFICATIONS:
+                usingElements.add(getResources().getString(R.string.startAutomationAsService));
                 break;
             case Manifest.permission.FOREGROUND_SERVICE:
                 usingElements.add(getResources().getString(R.string.startAutomationAsService));
@@ -1458,6 +1498,7 @@ public class ActivityPermissions extends Activity
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults)
     {
         Miscellaneous.logEvent("i", "onRequestPermissionsResult()", "onRequestPermissionsResult()", 3);
+        refreshCallScreeningChecklist();
 
         ArrayList<String> deniedPermissions = new ArrayList<String>();
 
@@ -1589,7 +1630,6 @@ public class ActivityPermissions extends Activity
         else if(text.contains("[phonenr]"))
         {
             addToArrayListUnique(Manifest.permission.READ_PHONE_STATE, permsList);
-            addToArrayListUnique(Manifest.permission.PROCESS_OUTGOING_CALLS, permsList);
         }
         else if(text.contains("[notificationTitle]") || text.contains("[notificationTitle]"))
         {
@@ -1694,9 +1734,7 @@ public class ActivityPermissions extends Activity
         mapTriggerPermissions.put("charging", Manifest.permission.BATTERY_STATS);
         mapTriggerPermissions.put("headsetPlugged", Manifest.permission.READ_PHONE_STATE);
         mapTriggerPermissions.put("nfcTag", Manifest.permission.NFC);
-        mapTriggerPermissions.put("noiseLevel", Manifest.permission.RECORD_AUDIO);
         mapTriggerPermissions.put("phoneCall", Manifest.permission.READ_PHONE_STATE);
-        mapTriggerPermissions.put("phoneCall", Manifest.permission.PROCESS_OUTGOING_CALLS);
         mapTriggerPermissions.put("pointOfInterest", Manifest.permission.ACCESS_FINE_LOCATION);
         mapTriggerPermissions.put("pointOfInterest", Manifest.permission.ACCESS_COARSE_LOCATION);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
@@ -1867,10 +1905,65 @@ public class ActivityPermissions extends Activity
         }
     }
 
+    public static String[] getCallScreeningPermissionList()
+    {
+        ArrayList<String> list = new ArrayList<>();
+        list.add(Manifest.permission.READ_PHONE_STATE);
+        if (isPermissionDeclaredInManifest(Miscellaneous.getAnyContext(), Manifest.permission.READ_CALL_LOG))
+            list.add(Manifest.permission.READ_CALL_LOG);
+        list.add(Manifest.permission.READ_CONTACTS);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isPermissionDeclaredInManifest(Miscellaneous.getAnyContext(), Manifest.permission.ANSWER_PHONE_CALLS))
+            list.add(Manifest.permission.ANSWER_PHONE_CALLS);
+        list.add(Manifest.permission.MODIFY_AUDIO_SETTINGS);
+        list.add(TermuxCommandAction.PERMISSION_RUN_COMMAND);
+        if (Build.VERSION.SDK_INT >= 33)
+            list.add(Manifest.permission.POST_NOTIFICATIONS);
+        return list.toArray(new String[0]);
+    }
+
+    public static ArrayList<String> getMissingCallScreeningPermissions(Context context)
+    {
+        ArrayList<String> missing = new ArrayList<>();
+        if (context == null) return missing;
+        for (String perm : getCallScreeningPermissionList())
+        {
+            if (!havePermission(perm, context))
+                missing.add(perm);
+        }
+        return missing;
+    }
+
+    private void refreshCallScreeningChecklist()
+    {
+        if (tvCallScreeningPermsChecklist == null)
+            return;
+
+        StringBuilder sb = new StringBuilder();
+        for (String perm : getCallScreeningPermissionList())
+        {
+            boolean ok = havePermission(perm, this);
+            String shortName = perm.replace("android.permission.", "").replace("com.termux.permission.", "TERMUX.");
+            String color = ok ? "#00FF41" : "#FF4444";
+            String label = ok ? "GRANTED" : "MISSING";
+            sb.append("<font color='").append(color).append("'>[").append(label).append("]</font> ")
+              .append(shortName).append("<br/>");
+        }
+        tvCallScreeningPermsChecklist.setText(Html.fromHtml(sb.toString()));
+        if (bGrantCallScreeningPerms != null)
+        {
+            boolean hasMissing = !getMissingCallScreeningPermissions(this).isEmpty();
+            bGrantCallScreeningPerms.setEnabled(hasMissing);
+            bGrantCallScreeningPerms.setText(hasMissing ? R.string.grantMissingPermissions : R.string.overview);
+            if (!hasMissing)
+                bGrantCallScreeningPerms.setText("All Call Screening Permissions Granted");
+        }
+    }
+
     @Override
     protected void onResume()
     {
         super.onResume();
+        refreshCallScreeningChecklist();
 
         if(Build.VERSION.SDK_INT >= 33 && BuildConfig.FLAVOR.equals(AutomationService.flavor_name_apk))
         {
@@ -1879,26 +1972,14 @@ public class ActivityPermissions extends Activity
                 if (p.equals(Manifest.permission.BIND_NOTIFICATION_LISTENER_SERVICE) || p.equals(Manifest.permission.BIND_ACCESSIBILITY_SERVICE))
                 {
                     tvRestrictionPermissionsNotice.setText(getResources().getString(R.string.noticeRestrictedPermissions));
-
-                    /*
-                        Opening the app's settings directly does not work because the
-                        mentioned 3 dots are only displayed when you went there the hard way.
-                     */
-                    /*
-                    tvRestrictionPermissionsNotice.setOnClickListener(new View.OnClickListener()
-                    {
-                        @Override
-                        public void onClick(View view)
-                        {
-                            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                            intent.setData(Uri.parse("package:" + getPackageName()));
-                            startActivity(intent);
-                        }
-                    })*/;
                     break;
                 }
             }
         }
+
+        boolean forceChecklist = getIntent() != null && getIntent().getBooleanExtra(intentExtraForceShowChecklist, false);
+        if (forceChecklist)
+            return;
 
         for(String p : getRequiredPermissions(false))
         {

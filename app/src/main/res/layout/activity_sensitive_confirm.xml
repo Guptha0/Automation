@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/opsBackground"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/ops_space_16">
+
+        <TextView
+            android:id="@+id/tvConfirmTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Ops.Title"
+            android:textColor="?attr/opsWarning" />
+
+        <LinearLayout
+            style="@style/Widget.Ops.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ops_space_12"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="SENSITIVE ACTION REVIEW"
+                android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+            <TextView
+                android:id="@+id/tvConfirmSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_8"
+                android:fontFamily="monospace"
+                android:textAppearance="@style/TextAppearance.Ops.Body" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvConfirmStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ops_space_12"
+            android:textAppearance="@style/TextAppearance.Ops.Caption"
+            android:textColor="?attr/opsDanger" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ops_space_16"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/bConfirmCancel"
+                style="@style/Widget.Ops.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/ops_space_8"
+                android:layout_weight="1"
+                android:filterTouchesWhenObscured="true"
+                android:minHeight="48dp"
+                android:text="@string/cancel" />
+
+            <Button
+                android:id="@+id/bConfirmApprove"
+                style="@style/Widget.Ops.Button.Primary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:filterTouchesWhenObscured="true"
+                android:minHeight="48dp"
+                android:text="Approve" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

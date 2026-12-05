@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/ops_space_8"
+    android:background="@drawable/bg_ops_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:padding="?attr/opsCardPadding">
+
+    <!-- Monospace Compact Header Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.jens.automation2.ui.OpsPulseDotView
+            android:id="@+id/dotLogOutcome"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_marginEnd="@dimen/ops_space_8" />
+
+        <ImageView
+            android:id="@+id/ivLogOutcomeIcon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="@dimen/ops_space_8"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_ops_info" />
+
+        <TextView
+            android:id="@+id/tvLogCaller"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Ops.MonoValue"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvLogTimestampShort"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ops_space_8"
+            android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+            android:textColor="?attr/opsTextSecondary" />
+    </LinearLayout>
+
+    <!-- Outcome / Intent / Urgency Chips Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvLogOutcome"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="monospace"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvLogIntentChip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ops_space_8"
+            android:background="@drawable/bg_ops_pill"
+            android:fontFamily="monospace"
+            android:paddingStart="7dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="2dp"
+            android:textColor="?attr/opsAccent"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvLogUrgencyBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ops_space_4"
+            android:background="@drawable/bg_ops_pill"
+            android:fontFamily="monospace"
+            android:paddingStart="7dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="2dp"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvLogMeta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+        android:textColor="?attr/opsTextSecondary" />
+
+    <TextView
+        android:id="@+id/tvLogDetails"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textAppearance="@style/TextAppearance.Ops.MonoLog"
+        android:textColor="?attr/opsTextPrimary" />
+
+    <!-- Expandable Drawer -->
+    <LinearLayout
+        android:id="@+id/llLogExpandedSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ops_space_8"
+        android:background="@drawable/bg_ops_surface_raised"
+        android:orientation="vertical"
+        android:padding="@dimen/ops_space_12"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvLogExpandedBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Ops.MonoLog"
+            android:textColor="?attr/opsTextPrimary" />
+
+        <Button
+            android:id="@+id/bLogOpenDetail"
+            style="@style/Widget.Ops.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ops_space_8"
+            android:text="@string/opsOpenFullSession" />
+    </LinearLayout>
+</LinearLayout>

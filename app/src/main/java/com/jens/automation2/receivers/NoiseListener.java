@@ -198,7 +198,7 @@ public class NoiseListener implements AutomationListenerInterface
 
 	public static boolean haveAllPermission()
 	{
-		return ActivityPermissions.havePermission("android.permission.RECORD_AUDIO", Miscellaneous.getAnyContext());
+		return false;
 	}
 
 	@Override

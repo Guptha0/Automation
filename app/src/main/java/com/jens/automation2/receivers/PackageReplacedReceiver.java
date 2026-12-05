@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
+import com.jens.automation2.AppUpdateManager;
 import com.jens.automation2.AutomationService;
 import com.jens.automation2.Miscellaneous;
 import com.jens.automation2.R;
@@ -14,7 +15,10 @@ public class PackageReplacedReceiver extends BroadcastReceiver
 	@Override
 	public void onReceive(Context context, Intent intent)
 	{
+		if (intent == null || !Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction()))
+			return;
 		Settings.readFromPersistentStorage(context);
+		AppUpdateManager.ensureMigrated(context);
 
 		Miscellaneous.logEvent("i", context.getResources().getString(R.string.applicationHasBeenUpdated), context.getResources().getString(R.string.applicationHasBeenUpdated), 2);
 		if(hasServiceBeenRunning() && Settings.startServiceAfterAppUpdate)

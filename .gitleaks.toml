@@ -1,0 +1,23 @@
+title = "Automation Call Screener Gitleaks Policy"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[allowlist]
+description = "Tight allowlist strictly for documented upstream XmlFileInterface legacy XML compatibility constant and superseded dummy test fixture."
+paths = [
+  '''^app/src/main/java/com/jens/automation2/XmlFileInterface\.java$''',
+]
+commits = [
+  "d3bcf33",
+]
+regexes = [
+  '''0123456789abcdef0123456789abcdef0123456789abcdef''',
+  '''signing_cert_anchor_v1''',
+  '''abcdef0123456789''',
+  '''4061f3a7115a1c86b21164e55eb41bf58a0c67b66cf9b73a6f7af9ca5bcd8286''',
+  '''ef63846beb1cbbc62f9d1c7d271b725a905653a77a1a899b04c919e779eb49f4''',
+]

@@ -2,6 +2,7 @@ package com.jens.automation2;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
+import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
@@ -11,14 +12,14 @@ import androidx.annotation.Nullable;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.security.Provider;
+import java.io.IOException;
 
 public class FileShareProvider extends ContentProvider
 {
     @Override
     public boolean onCreate()
     {
-        return false;
+        return true;
     }
 
     @Nullable
@@ -32,7 +33,12 @@ public class FileShareProvider extends ContentProvider
     @Override
     public String getType(@NonNull Uri uri)
     {
-        return null;
+        String name = uri != null ? uri.getLastPathSegment() : null;
+        if ("call_screening_export.csv".equals(name))
+            return "text/csv";
+        if ("call_screening_export.json".equals(name))
+            return "application/json";
+        return "application/zip";
     }
 
     @Nullable
@@ -55,10 +61,37 @@ public class FileShareProvider extends ContentProvider
     }
 
     @Override
-    public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException
+    public ParcelFileDescriptor openFile(@NonNull Uri uri, @NonNull String mode) throws FileNotFoundException
     {
-        File cacheDir = getContext().getCacheDir();
-        File privateFile = new File(cacheDir, Settings.zipFileName);
+        if (!"r".equals(mode))
+            throw new SecurityException("Read-only access permitted");
+
+        Context ctx = getContext();
+        if (ctx == null)
+            throw new FileNotFoundException("Context unavailable");
+
+        File cacheDir = ctx.getCacheDir();
+        String requested = (uri != null) ? uri.getLastPathSegment() : null;
+        String safeFileName;
+        if ("call_screening_export.csv".equals(requested))
+            safeFileName = "call_screening_export.csv";
+        else if ("call_screening_export.json".equals(requested))
+            safeFileName = "call_screening_export.json";
+        else
+            safeFileName = Settings.zipFileName;
+
+        File privateFile = new File(cacheDir, safeFileName);
+        try
+        {
+            String cacheCanonical = cacheDir.getCanonicalPath();
+            String fileCanonical = privateFile.getCanonicalPath();
+            if (!fileCanonical.startsWith(cacheCanonical + File.separator))
+                throw new SecurityException("Path traversal blocked");
+        }
+        catch (IOException e)
+        {
+            throw new FileNotFoundException("Invalid file path");
+        }
 
         return ParcelFileDescriptor.open(privateFile, ParcelFileDescriptor.MODE_READ_ONLY);
     }

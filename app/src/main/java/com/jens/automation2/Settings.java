@@ -64,6 +64,8 @@ public class Settings implements SharedPreferences
 	public static int activityDetectionRequiredProbability;
 	public static boolean privacyLocationing;
 	public static int uiTheme;	
+	public static int reduceMotionMode;
+	public static int uiDensity;
 	public static int startScreen;
 	public static int tabsPlacement;
 	public static boolean executeRulesAndProfilesWithSingleClick;
@@ -78,6 +80,24 @@ public class Settings implements SharedPreferences
 	public static boolean noticeAndroid10WifiShown;
 	public static long lastNewsPolltime;
 	public static long lastUpdateCheck;
+
+	public static int callScreeningFailsafeTimeoutSeconds;
+	public static String callScreeningBridgeUrl;
+	public static boolean allowLegacyBridgeTokenHeader;
+	public static int callScreeningLogRetentionDays;
+	public static boolean callScreeningConsentAccepted;
+	public static boolean callScreeningDisclosureEnabled;
+	public static String callScreeningDisclosureText;
+
+	public static String hardeningMode;
+	public static boolean allowExternalBroadcastTriggers;
+	public static String allowedExternalBroadcastPackages;
+	public static boolean allowExternalHttp;
+	public static String allowedExternalDomains;
+	public static boolean accessibilityFeatureEnabled;
+	public static boolean preferBridgeV2Compat;
+	public static boolean allowOpenUrlAction;
+	public static String allowedLaunchPackages;
 
 	public static ArrayList<String> whatHasBeenDone;
 
@@ -132,9 +152,11 @@ public class Settings implements SharedPreferences
 	public static final int default_activityDetectionFrequency = 60;
 	public static final int default_activityDetectionRequiredProbability = 75;
 	public static final boolean default_privacyLocationing = false;
-	public static final int default_uiTheme = 0;	
+	public static final int default_uiTheme = 1;
+	public static final int default_reduceMotionMode = 0; // 0 = follow system, 1 = always reduce, 2 = off
+	public static final int default_uiDensity = 0; // 0 = comfortable, 1 = compact
 	public static final int default_startScreen = 0;
-	public static final int default_tabsPlacement = 0;
+	public static final int default_tabsPlacement = 1;
 	public static final boolean default_executeRulesAndProfilesWithSingleClick = false;
 	public static final boolean default_displayNewsOnMainScreen = false;
 
@@ -145,6 +167,23 @@ public class Settings implements SharedPreferences
 	public static final long default_lastUpdateCheck = -1;
 	public static final long default_musicCheckFrequency = 2500;
 	public static final String default_displayLanguage = "systemDefaultLanguage";
+	public static final int default_callScreeningFailsafeTimeoutSeconds = 30;
+	public static final String default_callScreeningBridgeUrl = "http://127.0.0.1:5001";
+	public static final boolean default_allowLegacyBridgeTokenHeader = false;
+	public static final int default_callScreeningLogRetentionDays = 30;
+	public static final boolean default_callScreeningConsentAccepted = false;
+	public static final boolean default_callScreeningDisclosureEnabled = true;
+	public static final String default_callScreeningDisclosureText = "This call is being screened by an automated assistant.";
+
+	public static final String default_hardeningMode = "HARDENED";
+	public static final boolean default_allowExternalBroadcastTriggers = false;
+	public static final String default_allowedExternalBroadcastPackages = "";
+	public static final boolean default_allowExternalHttp = false;
+	public static final String default_allowedExternalDomains = "";
+	public static final boolean default_accessibilityFeatureEnabled = false;
+	public static final boolean default_preferBridgeV2Compat = false;
+	public static final boolean default_allowOpenUrlAction = false;
+	public static final String default_allowedLaunchPackages = "";
 
     @Override
 	public boolean contains(String arg0)
@@ -267,6 +306,8 @@ public class Settings implements SharedPreferences
 
 			privacyLocationing = prefs.getBoolean("privacyLocationing", default_privacyLocationing);
 			uiTheme = Integer.parseInt(prefs.getString("uiTheme", String.valueOf(default_uiTheme)));			
+			reduceMotionMode = Integer.parseInt(prefs.getString("reduceMotionMode", String.valueOf(default_reduceMotionMode)));
+			uiDensity = Integer.parseInt(prefs.getString("uiDensity", String.valueOf(default_uiDensity)));
 			startScreen = Integer.parseInt(prefs.getString("startScreen", String.valueOf(default_startScreen)));
 			tabsPlacement = Integer.parseInt(prefs.getString("tabsPlacement", String.valueOf(default_tabsPlacement)));
 
@@ -287,6 +328,23 @@ public class Settings implements SharedPreferences
 
 			lastNewsPolltime = prefs.getLong("lastNewsPolltime", default_lastNewsPolltime);
 			lastUpdateCheck = prefs.getLong("lastUpdateCheck", default_lastUpdateCheck);
+			callScreeningFailsafeTimeoutSeconds = prefs.getInt("callScreeningFailsafeTimeoutSeconds", default_callScreeningFailsafeTimeoutSeconds);
+			callScreeningBridgeUrl = prefs.getString("callScreeningBridgeUrl", default_callScreeningBridgeUrl);
+			allowLegacyBridgeTokenHeader = prefs.getBoolean("allowLegacyBridgeTokenHeader", default_allowLegacyBridgeTokenHeader);
+			callScreeningLogRetentionDays = prefs.getInt("callScreeningLogRetentionDays", default_callScreeningLogRetentionDays);
+			callScreeningConsentAccepted = prefs.getBoolean("callScreeningConsentAccepted", default_callScreeningConsentAccepted);
+			callScreeningDisclosureEnabled = prefs.getBoolean("callScreeningDisclosureEnabled", default_callScreeningDisclosureEnabled);
+			callScreeningDisclosureText = prefs.getString("callScreeningDisclosureText", default_callScreeningDisclosureText);
+
+			hardeningMode = prefs.getString("hardeningMode", default_hardeningMode);
+			allowExternalBroadcastTriggers = prefs.getBoolean("allowExternalBroadcastTriggers", default_allowExternalBroadcastTriggers);
+			allowedExternalBroadcastPackages = prefs.getString("allowedExternalBroadcastPackages", default_allowedExternalBroadcastPackages);
+			allowExternalHttp = prefs.getBoolean("allowExternalHttp", default_allowExternalHttp);
+			allowedExternalDomains = prefs.getString("allowedExternalDomains", default_allowedExternalDomains);
+			accessibilityFeatureEnabled = prefs.getBoolean("accessibilityFeatureEnabled", default_accessibilityFeatureEnabled);
+			preferBridgeV2Compat = prefs.getBoolean("preferBridgeV2Compat", default_preferBridgeV2Compat);
+			allowOpenUrlAction = prefs.getBoolean("allowOpenUrlAction", default_allowOpenUrlAction);
+			allowedLaunchPackages = prefs.getString("allowedLaunchPackages", default_allowedLaunchPackages);
 
 			String whbdString = prefs.getString("whatHasBeenDone", "");
 			if(whbdString != null && whbdString.length() > 0)
@@ -466,6 +524,12 @@ public class Settings implements SharedPreferences
 			if(!prefs.contains("uiTheme") || force)
 				editor.putString("uiTheme", String.valueOf(default_uiTheme));			
 
+			if(!prefs.contains("reduceMotionMode") || force)
+				editor.putString("reduceMotionMode", String.valueOf(default_reduceMotionMode));
+
+			if(!prefs.contains("uiDensity") || force)
+				editor.putString("uiDensity", String.valueOf(default_uiDensity));
+
 			if(!prefs.contains("startScreen") || force)
 				editor.putString("startScreen", String.valueOf(default_startScreen));
 
@@ -504,6 +568,54 @@ public class Settings implements SharedPreferences
 
 			if(!prefs.contains("whatHasBeenDone") || force)
 				editor.putString("whatHasBeenDone", "");
+
+			if(!prefs.contains("callScreeningFailsafeTimeoutSeconds") || force)
+				editor.putInt("callScreeningFailsafeTimeoutSeconds", default_callScreeningFailsafeTimeoutSeconds);
+
+			if(!prefs.contains("callScreeningBridgeUrl") || force)
+				editor.putString("callScreeningBridgeUrl", default_callScreeningBridgeUrl);
+
+			if(!prefs.contains("allowLegacyBridgeTokenHeader") || force)
+				editor.putBoolean("allowLegacyBridgeTokenHeader", default_allowLegacyBridgeTokenHeader);
+
+			if(!prefs.contains("callScreeningLogRetentionDays") || force)
+				editor.putInt("callScreeningLogRetentionDays", default_callScreeningLogRetentionDays);
+
+			if(!prefs.contains("callScreeningConsentAccepted") || force)
+				editor.putBoolean("callScreeningConsentAccepted", default_callScreeningConsentAccepted);
+
+			if(!prefs.contains("callScreeningDisclosureEnabled") || force)
+				editor.putBoolean("callScreeningDisclosureEnabled", default_callScreeningDisclosureEnabled);
+
+			if(!prefs.contains("callScreeningDisclosureText") || force)
+				editor.putString("callScreeningDisclosureText", default_callScreeningDisclosureText);
+
+			if(!prefs.contains("hardeningMode") || force)
+				editor.putString("hardeningMode", default_hardeningMode);
+
+			if(!prefs.contains("allowExternalBroadcastTriggers") || force)
+				editor.putBoolean("allowExternalBroadcastTriggers", default_allowExternalBroadcastTriggers);
+
+			if(!prefs.contains("allowedExternalBroadcastPackages") || force)
+				editor.putString("allowedExternalBroadcastPackages", default_allowedExternalBroadcastPackages);
+
+			if(!prefs.contains("allowExternalHttp") || force)
+				editor.putBoolean("allowExternalHttp", default_allowExternalHttp);
+
+			if(!prefs.contains("allowedExternalDomains") || force)
+				editor.putString("allowedExternalDomains", default_allowedExternalDomains);
+
+			if(!prefs.contains("accessibilityFeatureEnabled") || force)
+				editor.putBoolean("accessibilityFeatureEnabled", default_accessibilityFeatureEnabled);
+
+			if(!prefs.contains("preferBridgeV2Compat") || force)
+				editor.putBoolean("preferBridgeV2Compat", default_preferBridgeV2Compat);
+
+			if(!prefs.contains("allowOpenUrlAction") || force)
+				editor.putBoolean("allowOpenUrlAction", default_allowOpenUrlAction);
+
+			if(!prefs.contains("allowedLaunchPackages") || force)
+				editor.putString("allowedLaunchPackages", default_allowedLaunchPackages);
 			
 			editor.commit();
 			
@@ -567,6 +679,8 @@ public class Settings implements SharedPreferences
 				editor.putString("activityDetectionRequiredProbability", String.valueOf(activityDetectionRequiredProbability));
 				editor.putBoolean("privacyLocationing", privacyLocationing);
 				editor.putString("uiTheme", String.valueOf(uiTheme));			
+				editor.putString("reduceMotionMode", String.valueOf(reduceMotionMode));
+				editor.putString("uiDensity", String.valueOf(uiDensity));
 				editor.putString("startScreen", String.valueOf(startScreen));
 				editor.putString("tabsPlacement", String.valueOf(tabsPlacement));
 				editor.putBoolean("executeRulesAndProfilesWithSingleClick", executeRulesAndProfilesWithSingleClick);
@@ -586,6 +700,22 @@ public class Settings implements SharedPreferences
 
 				editor.putLong("lastNewsPolltime", lastNewsPolltime);
 				editor.putLong("lastUpdateCheck", lastUpdateCheck);
+				editor.putInt("callScreeningFailsafeTimeoutSeconds", callScreeningFailsafeTimeoutSeconds);
+				editor.putString("callScreeningBridgeUrl", callScreeningBridgeUrl != null ? callScreeningBridgeUrl : default_callScreeningBridgeUrl);
+				editor.putBoolean("allowLegacyBridgeTokenHeader", allowLegacyBridgeTokenHeader);
+				editor.putInt("callScreeningLogRetentionDays", callScreeningLogRetentionDays);
+				editor.putBoolean("callScreeningConsentAccepted", callScreeningConsentAccepted);
+				editor.putBoolean("callScreeningDisclosureEnabled", callScreeningDisclosureEnabled);
+				editor.putString("callScreeningDisclosureText", callScreeningDisclosureText != null ? callScreeningDisclosureText : default_callScreeningDisclosureText);
+				editor.putString("hardeningMode", hardeningMode != null ? hardeningMode : default_hardeningMode);
+				editor.putBoolean("allowExternalBroadcastTriggers", allowExternalBroadcastTriggers);
+				editor.putString("allowedExternalBroadcastPackages", allowedExternalBroadcastPackages != null ? allowedExternalBroadcastPackages : "");
+				editor.putBoolean("allowExternalHttp", allowExternalHttp);
+				editor.putString("allowedExternalDomains", allowedExternalDomains != null ? allowedExternalDomains : "");
+				editor.putBoolean("accessibilityFeatureEnabled", accessibilityFeatureEnabled);
+				editor.putBoolean("preferBridgeV2Compat", preferBridgeV2Compat);
+				editor.putBoolean("allowOpenUrlAction", allowOpenUrlAction);
+				editor.putString("allowedLaunchPackages", allowedLaunchPackages != null ? allowedLaunchPackages : "");
 
 				editor.putString("whatHasBeenDone", Miscellaneous.explode(";", whatHasBeenDone));
 

@@ -70,6 +70,9 @@ public class Trigger
 		checkVariable,
         proximity,
 		calendarEvent,
+		screeningSessionFinished,
+		bridgeStatusChanged,
+		manualOnly,
 		phoneCall; //phoneCall always needs to be at the very end because of Google's shitty so called privacy
 
 		public String getFullName(Context context)
@@ -134,6 +137,12 @@ public class Trigger
                     return context.getResources().getString(R.string.proximity);
 				case calendarEvent:
 					return context.getResources().getString(R.string.calendarEventCapital);
+				case screeningSessionFinished:
+					return context.getResources().getString(R.string.triggerScreeningSessionFinished);
+				case bridgeStatusChanged:
+					return context.getResources().getString(R.string.triggerBridgeStatusChanged);
+				case manualOnly:
+					return context.getResources().getString(R.string.triggerManualOnly);
 				default:
 					return "Unknown";
 			}
@@ -152,10 +161,60 @@ public class Trigger
 	public static String triggerPhoneCallStateRinging = "ringing";
 	public static String triggerPhoneCallStateStarted = "started";
 	public static String triggerPhoneCallStateStopped = "stopped";
+	public static String triggerPhoneCallStateMissed = "missed";
+	private static volatile String lastScreeningFinishedIntent = "";
+	private static volatile Boolean lastBridgeOnlineState = null;
+
+	public static void setLastScreeningIntentForTest(String intent)
+	{
+		lastScreeningFinishedIntent = intent != null ? intent.trim() : "";
+	}
+
+	public static void setBridgeOnlineStateForTest(Boolean online)
+	{
+		lastBridgeOnlineState = online;
+	}
+
+	public static void notifyScreeningSessionFinished(Context context, String intent, int urgency)
+	{
+		lastScreeningFinishedIntent = intent != null ? intent.trim() : "";
+		if (context == null || AutomationService.getInstance() == null)
+			return;
+		ArrayList<Rule> candidates = Rule.findRuleCandidates(Trigger_Enum.screeningSessionFinished);
+		for (Rule rule : candidates)
+		{
+			if (rule.getsGreenLight(AutomationService.getInstance()))
+				rule.activate(AutomationService.getInstance(), false);
+		}
+	}
+
+	public static boolean notifyBridgeStatusChanged(Context context, boolean online)
+	{
+		boolean changed = (lastBridgeOnlineState == null) || (lastBridgeOnlineState.booleanValue() != online);
+		lastBridgeOnlineState = online;
+		if (!changed || context == null || AutomationService.getInstance() == null)
+			return changed;
+		ArrayList<Rule> candidates = Rule.findRuleCandidates(Trigger_Enum.bridgeStatusChanged);
+		for (Rule rule : candidates)
+		{
+			if (rule.getsGreenLight(AutomationService.getInstance()))
+				rule.activate(AutomationService.getInstance(), false);
+		}
+		return true;
+	}
+
+	boolean checkScreeningSessionFinished()
+	{
+		String filter = triggerParameter2 != null ? triggerParameter2.trim() : "";
+		if (filter.isEmpty() || "any".equalsIgnoreCase(filter))
+			return !lastScreeningFinishedIntent.isEmpty();
+		return filter.equalsIgnoreCase(lastScreeningFinishedIntent);
+	}
 	public static String triggerPhoneCallDirectionIncoming = "incoming";
 	public static String triggerPhoneCallDirectionOutgoing = "outgoing";
 	public static String triggerPhoneCallDirectionAny = "any";
 	public static String triggerPhoneCallNumberAny = "any";
+	public static String triggerPhoneCallNumberUnknown = "unknown_only";
 
 	double speed; //km/h
 	long noiseLevelDb;
@@ -299,6 +358,15 @@ public class Trigger
                     if(!checkProximity())
                         result = false;
                     break;
+				case screeningSessionFinished:
+					result = checkScreeningSessionFinished();
+					break;
+				case bridgeStatusChanged:
+					result = (lastBridgeOnlineState != null && lastBridgeOnlineState.booleanValue() == this.triggerParameter);
+					break;
+				case manualOnly:
+					result = false;
+					break;
 				default:
 					break;
 			}
@@ -940,10 +1008,45 @@ public class Trigger
 
     boolean checkPhoneCall()
 	{
-		String[] elements = this.getTriggerParameter2().split(triggerParameter2Split);
-		// state dir number
+		String[] elements = this.getTriggerParameter2().split(triggerParameter2Split, -1);
+		if (elements.length < 3)
+			return false;
+		// state dir numberFilter
 
-		if(elements[2].equals(Trigger.triggerPhoneCallNumberAny) || Miscellaneous.comparePhoneNumbers(PhoneStatusListener.getLastPhoneNumber(), elements[2]) || (Miscellaneous.isRegularExpression(elements[2]) && PhoneStatusListener.getLastPhoneNumber().matches(elements[2])))
+		String filter = elements[2] != null ? elements[2].trim() : triggerPhoneCallNumberAny;
+		String currentNumber = PhoneStatusListener.getLastPhoneNumber();
+		if (currentNumber == null)
+			currentNumber = "";
+
+		boolean numberMatches = false;
+		if (filter.equals(Trigger.triggerPhoneCallNumberAny) || filter.equals("*") || filter.isEmpty())
+		{
+			numberMatches = true;
+		}
+		else if (filter.equals(Trigger.triggerPhoneCallNumberUnknown))
+		{
+			Context ctx = Miscellaneous.getAnyContext();
+			if (ctx != null && !ActivityPermissions.havePermission(android.Manifest.permission.READ_CONTACTS, ctx))
+			{
+				Miscellaneous.logEvent("w", "Rule", "READ_CONTACTS permission missing for Unknown Numbers filter in rule " + getParentRule().getName(), 2);
+				return false;
+			}
+			numberMatches = !Miscellaneous.isNumberInContacts(ctx, currentNumber);
+		}
+		else if (filter.endsWith("*") && filter.length() > 1 && !Miscellaneous.isRegularExpression(filter))
+		{
+			String prefix = filter.substring(0, filter.length() - 1);
+			String cleanNum = currentNumber.replaceAll("[\\s\\-()]", "");
+			String cleanPrefix = prefix.replaceAll("[\\s\\-()]", "");
+			numberMatches = currentNumber.startsWith(prefix) || (!cleanPrefix.isEmpty() && cleanNum.startsWith(cleanPrefix));
+		}
+		else if (Miscellaneous.comparePhoneNumbers(currentNumber, filter)
+				|| (Miscellaneous.isRegularExpression(filter) && currentNumber.matches(filter)))
+		{
+			numberMatches = true;
+		}
+
+		if(numberMatches)
 		{
 			//if(PhoneStatusListener.isInACall() == oneTrigger.getTriggerParameter())
 			if(
@@ -952,6 +1055,8 @@ public class Trigger
 					(elements[0].equals(Trigger.triggerPhoneCallStateStarted) && PhoneStatusListener.getCurrentState() == TelephonyManager.CALL_STATE_OFFHOOK)
 							||
 					(elements[0].equals(Trigger.triggerPhoneCallStateStopped) && PhoneStatusListener.getCurrentState() == TelephonyManager.CALL_STATE_IDLE)
+							||
+					(elements[0].equals(Trigger.triggerPhoneCallStateMissed) && PhoneStatusListener.getCurrentState() == TelephonyManager.CALL_STATE_IDLE && PhoneStatusListener.wasLastCallMissed())
 			)
 			{
 				if(
@@ -978,7 +1083,7 @@ public class Trigger
 		}
 		else
 		{
-			Miscellaneous.logEvent("i", "Rule", "A trigger of rule " + getParentRule().getName() + " doesn't apply. Wrong phone number. Demanded: " + this.getPhoneNumber() + ", got: " + PhoneStatusListener.getLastPhoneNumber(), 4);
+			Miscellaneous.logEvent("i", "Rule", "A trigger of rule " + getParentRule().getName() + " doesn't apply. Phone number filter (" + filter + ") did not match: " + Miscellaneous.maskPhoneSafe(currentNumber), 4);
 			return false;
 		}
 
@@ -1711,8 +1816,10 @@ public class Trigger
 
 				returnString.append(" ");
 
-				if (elements[2].equals(Trigger.triggerPhoneCallNumberAny))
+				if (elements[2].equals(Trigger.triggerPhoneCallNumberAny) || elements[2].equals("*"))
 					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.any) + " " + Miscellaneous.getAnyContext().getResources().getString(R.string.number));
+				else if (elements[2].equals(Trigger.triggerPhoneCallNumberUnknown))
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.phoneCallUnknownNumbersOnly));
 				else
 					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.number) + " " + Miscellaneous.getAnyContext().getResources().getString(R.string.matching) + " " + elements[2]);
 
@@ -1724,6 +1831,8 @@ public class Trigger
 					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.started));
 				else if (elements[0].equals(Trigger.triggerPhoneCallStateStopped))
 					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.stopped));
+				else if (elements[0].equals(Trigger.triggerPhoneCallStateMissed))
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.missed));
 
 				break;
 			case nfcTag:
@@ -1999,6 +2108,16 @@ public class Trigger
                 String[] parts = triggerParameter2.split(triggerParameter2Split);
                 returnString.append(String.format(Miscellaneous.getAnyContext().getResources().getString(R.string.proximityText), parts[0], parts[1]));
                 break;
+			case screeningSessionFinished:
+				String intentFilter = (triggerParameter2 != null && !triggerParameter2.trim().isEmpty()) ? triggerParameter2.trim() : "any";
+				returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.triggerScreeningSessionFinished) + " (intent=" + intentFilter + ")");
+				break;
+			case bridgeStatusChanged:
+				returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.triggerBridgeStatusChanged) + " (" + (triggerParameter ? "Online" : "Offline") + ")");
+				break;
+			case manualOnly:
+				returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.triggerManualOnly));
+				break;
 			default:
 				returnString.append("error");
 				break;

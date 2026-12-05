@@ -1,0 +1,652 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/opsBackground"
+    android:orientation="vertical">
+
+    <!-- Top Console Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/opsSurface"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/ops_space_12"
+        android:paddingEnd="@dimen/ops_space_16">
+
+        <ImageButton
+            android:id="@+id/bSmartRulesBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/opsBack"
+            android:rotation="180"
+            android:src="@drawable/ic_ops_play"
+            android:tint="?attr/opsTextPrimary" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ops_space_8"
+            android:layout_weight="1"
+            android:text="@string/smartScreeningTitle"
+            android:textAppearance="@style/TextAppearance.Ops.Title" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ops_border_width"
+        android:background="?attr/opsBorder" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/ops_space_16">
+
+            <!-- 1. Role & Panic Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvCallScreeningRoleStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                    android:textColor="?attr/opsWarning" />
+
+                <Button
+                    android:id="@+id/bRequestCallScreeningRole"
+                    style="@style/Widget.Ops.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/requestCallScreeningRole" />
+
+                <CheckBox
+                    android:id="@+id/cbSmartPanicDisabled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/panicDisabledSetting"
+                    android:textColor="?attr/opsDanger" />
+            </LinearLayout>
+
+            <!-- 2. Allowlist / VIP Group Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="ALLOWLIST &amp; CALLER MODE"
+                        android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+                    <TextView
+                        android:id="@+id/tvVipGroupSummary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                        android:textColor="?attr/opsSuccess" />
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/cbUnknownOnly"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/phoneCallUnknownNumbersOnly"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/vipAllowlistLabel"
+                    android:textAppearance="@style/TextAppearance.Ops.Caption"
+                    android:textColor="?attr/opsSuccess" />
+
+                <EditText
+                    android:id="@+id/etAllowlist"
+                    style="@style/Widget.Ops.Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:fontFamily="monospace"
+                    android:gravity="top"
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine|textNoSuggestions"
+                    android:minLines="2" />
+            </LinearLayout>
+
+            <!-- 3. Blocklist & Spam Patterns Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="BLOCKLIST &amp; SPAM FILTERS"
+                        android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+                    <TextView
+                        android:id="@+id/tvSpamGroupSummary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                        android:textColor="?attr/opsDanger" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/blocklistLabel"
+                    android:textAppearance="@style/TextAppearance.Ops.Caption"
+                    android:textColor="?attr/opsDanger" />
+
+                <EditText
+                    android:id="@+id/etBlocklist"
+                    style="@style/Widget.Ops.Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:fontFamily="monospace"
+                    android:gravity="top"
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine|textNoSuggestions"
+                    android:minLines="2" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/offlineSpamPatternsLabel"
+                    android:textAppearance="@style/TextAppearance.Ops.Caption"
+                    android:textColor="?attr/opsWarning" />
+
+                <EditText
+                    android:id="@+id/etSpamPatterns"
+                    style="@style/Widget.Ops.Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:fontFamily="monospace"
+                    android:gravity="top"
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine|textNoSuggestions"
+                    android:minLines="2" />
+
+                <Button
+                    android:id="@+id/bImportSpamFile"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/importSpamPatternsFile" />
+            </LinearLayout>
+
+            <!-- 4. Schedules + Visual Weekly Grid Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="WEEKLY SCHEDULE &amp; CONTEXT"
+                        android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+                    <TextView
+                        android:id="@+id/tvScheduleGroupSummary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                        android:textColor="?attr/opsAccent" />
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/cbScheduleEnabled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/scheduleEnabledLabel"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <LinearLayout
+                    android:id="@+id/llScheduleDayPills"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:orientation="horizontal" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etScheduleStart"
+                        style="@style/Widget.Ops.Input"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:hint="09:00"
+                        android:inputType="text" />
+
+                    <EditText
+                        android:id="@+id/etScheduleEnd"
+                        style="@style/Widget.Ops.Input"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:hint="21:00"
+                        android:inputType="text" />
+                </LinearLayout>
+
+                <com.jens.automation2.ui.OpsWeeklyScheduleGridView
+                    android:id="@+id/weeklyScheduleGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="156dp"
+                    android:layout_marginTop="@dimen/ops_space_8" />
+
+                <CheckBox
+                    android:id="@+id/cbCalendarBusyOnly"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/calendarBusyOnlyLabel"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <CheckBox
+                    android:id="@+id/cbDndAware"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/dndAwareLabel"
+                    android:textColor="?attr/opsTextPrimary" />
+            </LinearLayout>
+
+            <!-- 5. Repeat Caller & Limits Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="REPEAT CALLER, SPOOF &amp; LIMITS"
+                        android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+                    <TextView
+                        android:id="@+id/tvLimitsGroupSummary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                        android:textColor="?attr/opsWarning" />
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/cbRepeatEscalation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/repeatEscalationLabel"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etRepeatThreshold"
+                        style="@style/Widget.Ops.Input"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:hint="@string/repeatCountHint"
+                        android:inputType="number" />
+
+                    <EditText
+                        android:id="@+id/etRepeatWindowMin"
+                        style="@style/Widget.Ops.Input"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:hint="@string/repeatWindowHint"
+                        android:inputType="number" />
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/cbRejectOnSpoof"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/rejectOnSpoofLabel"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <EditText
+                    android:id="@+id/etDailyCap"
+                    style="@style/Widget.Ops.Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:fontFamily="monospace"
+                    android:hint="@string/dailyCapHint"
+                    android:inputType="number" />
+            </LinearLayout>
+
+            <!-- 6. Rule Simulator Card (Read-Only) -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/opsRuleSimulatorTitle"
+                    android:textAppearance="@style/TextAppearance.Ops.Subtitle" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etSimNumber"
+                        style="@style/Widget.Ops.Input"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1.6"
+                        android:fontFamily="monospace"
+                        android:hint="@string/opsSimNumberHint"
+                        android:importantForAutofill="no"
+                        android:inputType="phone|textNoSuggestions" />
+
+                    <EditText
+                        android:id="@+id/etSimTime"
+                        style="@style/Widget.Ops.Input"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:hint="@string/opsSimTimeHint"
+                        android:inputType="text"
+                        android:text="14:30" />
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/cbSimInContacts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/opsSimInContacts"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <CheckBox
+                    android:id="@+id/cbSimSpoof"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/opsSimSpoofFailed"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <Button
+                    android:id="@+id/bRunRuleSimulation"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/opsSimRunBtn" />
+
+                <LinearLayout
+                    android:id="@+id/llSimResultBox"
+                    style="@style/Widget.Ops.SurfaceRaised"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <com.jens.automation2.ui.OpsStatusChipView
+                        android:id="@+id/chipSimResult"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        android:id="@+id/tvSimReason"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                        android:textColor="?attr/opsTextPrimary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 7. AI Voice Persona & Auto-SMS -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/aiPersonaSettingsHeader"
+                    android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+                <EditText
+                    android:id="@+id/etAiPersonaName"
+                    style="@style/Widget.Ops.Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:hint="@string/aiPersonaNameHint" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etAiLanguage"
+                        style="@style/Widget.Ops.Input"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:hint="@string/aiLanguageHint" />
+
+                    <EditText
+                        android:id="@+id/etAiVoiceSpeed"
+                        style="@style/Widget.Ops.Input"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:hint="@string/aiVoiceSpeedHint"
+                        android:inputType="numberDecimal" />
+                </LinearLayout>
+
+                <EditText
+                    android:id="@+id/etAiGreeting"
+                    style="@style/Widget.Ops.Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:hint="@string/aiGreetingHint" />
+
+                <EditText
+                    android:id="@+id/etSmartDisclosureText"
+                    style="@style/Widget.Ops.Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:hint="@string/disclosureTextHint" />
+
+                <LinearLayout
+                    android:id="@+id/llAutoSmsSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:orientation="vertical">
+
+                    <CheckBox
+                        android:id="@+id/cbAutoSmsEnabled"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/ops_touch_min"
+                        android:text="@string/autoSmsEnabledLabel"
+                        android:textColor="?attr/opsTextPrimary" />
+
+                    <EditText
+                        android:id="@+id/etAutoSmsOutcomes"
+                        style="@style/Widget.Ops.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ops_space_4"
+                        android:hint="@string/autoSmsOutcomesHint" />
+
+                    <EditText
+                        android:id="@+id/etAutoSmsTemplate"
+                        style="@style/Widget.Ops.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ops_space_4"
+                        android:hint="@string/autoSmsTemplateHint"
+                        android:importantForAutofill="no"
+                        android:inputType="textMultiLine|textNoSuggestions" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 8. Privacy & App Lock Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/extraSecurityHeader"
+                    android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+                <CheckBox
+                    android:id="@+id/cbFlagSecure"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:contentDescription="@string/flagSecureSettingLabel"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/flagSecureSettingLabel"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <CheckBox
+                    android:id="@+id/cbAppLockEnabled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/appLockSettingLabel"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/appLockSettingLabel"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <EditText
+                    android:id="@+id/etAppLockTimeoutSec"
+                    style="@style/Widget.Ops.Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:contentDescription="@string/appLockTimeoutHint"
+                    android:fontFamily="monospace"
+                    android:hint="@string/appLockTimeoutHint"
+                    android:inputType="number" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/bSaveSmartSettings"
+                style="@style/Widget.Ops.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_16"
+                android:minHeight="52dp"
+                android:text="@string/saveSmartRules" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

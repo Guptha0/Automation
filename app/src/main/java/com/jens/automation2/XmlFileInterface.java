@@ -13,12 +13,16 @@ import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
 import org.xmlpull.v1.XmlSerializer;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,7 +32,19 @@ import static com.jens.automation2.Trigger.triggerParameter2Split;
 public class XmlFileInterface
 {
 	public static String settingsFileName = "Automation_settings.xml";
-    public static File settingsFile = new File(Miscellaneous.getWriteableFolder() + "/" + settingsFileName);
+    public static File settingsFile = initSettingsFile();
+
+    private static File initSettingsFile()
+    {
+        try
+        {
+            return new File(Miscellaneous.getWriteableFolder() + "/" + settingsFileName);
+        }
+        catch (Throwable t)
+        {
+            return new File("null/" + settingsFileName);
+        }
+    }
     public static Context context;
     
     protected static final String encryptionKey = "Y1vsP12L2S3NkTJbDOR4bQ6i02hsoo";
@@ -70,15 +86,14 @@ public class XmlFileInterface
 
         try
         {
-            fileos = new FileOutputStream(temporaryWriteFile);
+            StringWriter xmlWriter = new StringWriter();
 
             //we create a XmlSerializer in order to write xml data
             XmlSerializer serializer = Xml.newSerializer();
 
             try
             {
-                //we set the FileOutputStream as output for the serializer, using UTF-8 encoding
-                serializer.setOutput(fileos, "UTF-8");
+                serializer.setOutput(xmlWriter);
 
                 //Write <?xml declaration with encoding (if encoding not null) and standalone flag (if standalone not null) 
                 serializer.startDocument(null, Boolean.valueOf(true)); 
@@ -311,6 +326,25 @@ public class XmlFileInterface
 		    	            			else
 		    	            				serializer.text(String.valueOf(Rule.getRuleCollection().get(i).getActionSet().get(j).getParameter2()));
 		    	            		serializer.endTag(null, "ActionParameter2");
+		    	            		Action act = Rule.getRuleCollection().get(i).getActionSet().get(j);
+		    	            		if (act.getTimeoutMs() > 0L)
+		    	            		{
+		    	            			serializer.startTag(null, "ActionTimeoutMs");
+		    	            			serializer.text(String.valueOf(act.getTimeoutMs()));
+		    	            			serializer.endTag(null, "ActionTimeoutMs");
+		    	            		}
+		    	            		if (act.getFailurePolicy() != ActionSequencer.FailurePolicy.CONTINUE)
+		    	            		{
+		    	            			serializer.startTag(null, "ActionFailurePolicy");
+		    	            			serializer.text(act.getFailurePolicy().name());
+		    	            			serializer.endTag(null, "ActionFailurePolicy");
+		    	            		}
+		    	            		if (act.isCleanupStep())
+		    	            		{
+		    	            			serializer.startTag(null, "ActionIsCleanup");
+		    	            			serializer.text("true");
+		    	            			serializer.endTag(null, "ActionIsCleanup");
+		    	            		}
 		    	            	serializer.endTag(null, "Action");
 		    	            }
 		    	            serializer.endTag(null, "ActionCollection");
@@ -322,11 +356,26 @@ public class XmlFileInterface
 	            serializer.endTag(null, "Automation");
 
                 serializer.endDocument();
-                
-                //write xml data into the FileOutputStream
                 serializer.flush();
 
-                //finally we close the file stream
+                String payloadToWrite = xmlWriter.toString();
+                Context appCtx = resolveContext();
+                if (appCtx != null)
+                {
+                    try
+                    {
+                        payloadToWrite = RuleStoreCrypto.encryptAndMac(appCtx, payloadToWrite);
+                    }
+                    catch (GeneralSecurityException gse)
+                    {
+                        Miscellaneous.logEvent("e", "XmlFileInterface", "Failed encrypting rule store; aborting write: " + Log.getStackTraceString(gse), 1);
+                        return false;
+                    }
+                }
+
+                fileos = new FileOutputStream(temporaryWriteFile);
+                fileos.write(payloadToWrite.getBytes(StandardCharsets.UTF_8));
+                fileos.flush();
                 fileos.close();
 
 //                TextView tv = (TextView)this.findViewById(R.id.result);
@@ -349,7 +398,7 @@ public class XmlFileInterface
                 Miscellaneous.logEvent("e", "Exception", "Error occurred while writing xml file: " + Log.getStackTraceString(e), 1);
             }
         }
-        catch(FileNotFoundException e)
+        catch(Exception e)
         {
             Miscellaneous.logEvent("e", "FileNotFoundException", "Can't create FileOutputStream", 1);
         }
@@ -384,31 +433,30 @@ public class XmlFileInterface
 		if(settingsFile.getPath().startsWith("null"))
 			settingsFile = new File(Miscellaneous.getWriteableFolder() + "/Automation_settings.xml");
 
-    	FileInputStream stream = new FileInputStream(settingsFile);
-    	
 		try
 		{
-			parseSettingsFile(stream);
-		}
-		catch (XmlPullParserException e)
-		{
-			Miscellaneous.logEvent("e", "XmlFileInterface", Log.getStackTraceString(e), 1);
+			String rawContent = readAllUtf8(settingsFile);
+			readContentAndAutoMigrate(resolveContext(), rawContent);
 		}
 		catch(FileNotFoundException e)
 		{
 			// Huawei path
-			
 			settingsFile = new File("/HWUserData/" + Settings.folderName + "/Automation_settings.xml");
-			stream = new FileInputStream(settingsFile);
-	    	
+			if (!settingsFile.exists())
+				throw e;
 			try
 			{
-				parseSettingsFile(stream);
+				String rawContent = readAllUtf8(settingsFile);
+				readContentAndAutoMigrate(resolveContext(), rawContent);
 			}
 			catch(Exception ex)
 			{
-				Miscellaneous.logEvent("e", "XmlFileInterface", Log.getStackTraceString(e), 1);
+				Miscellaneous.logEvent("e", "XmlFileInterface", Log.getStackTraceString(ex), 1);
 			}
+		}
+		catch (XmlPullParserException e)
+		{
+			Miscellaneous.logEvent("e", "XmlFileInterface", Log.getStackTraceString(e), 1);
 		}
 		catch (IOException e)
 		{
@@ -419,6 +467,107 @@ public class XmlFileInterface
 			Miscellaneous.logEvent("e", "XmlFileInterface", "Error reading file: " + Log.getStackTraceString(e), 2);
 		}
     }
+
+	public interface RuleEnvelopeDecryptor
+	{
+		String decrypt(String envelope) throws GeneralSecurityException;
+	}
+
+	private static Context resolveContext()
+	{
+		if (context != null)
+			return context;
+		try { return Miscellaneous.getAnyContext(); }
+		catch (Throwable t) { return null; }
+	}
+
+	private static String readAllUtf8(File file) throws IOException
+	{
+		try (FileInputStream fis = new FileInputStream(file);
+			 ByteArrayOutputStream baos = new ByteArrayOutputStream())
+		{
+			byte[] buf = new byte[4096];
+			int read;
+			while ((read = fis.read(buf)) != -1)
+				baos.write(buf, 0, read);
+			return baos.toString("UTF-8");
+		}
+	}
+
+	private static void readContentAndAutoMigrate(Context ctx, String rawContent)
+			throws XmlPullParserException, IOException
+	{
+		if (rawContent == null || rawContent.trim().isEmpty())
+			return;
+		if (RuleStoreCrypto.isEncryptedEnvelope(rawContent))
+		{
+			if (ctx == null)
+			{
+				disableAllRulesOnTamper(null, "Encrypted rule store cannot be verified without Context.");
+				return;
+			}
+			try
+			{
+				String xml = RuleStoreCrypto.verifyAndDecrypt(ctx, rawContent);
+				parseSettingsFile(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+			}
+			catch (GeneralSecurityException gse)
+			{
+				disableAllRulesOnTamper(ctx, "Rule store MAC/GCM verification failed: " + gse.getClass().getSimpleName());
+			}
+		}
+		else
+		{
+			parseSettingsFile(new ByteArrayInputStream(rawContent.getBytes(StandardCharsets.UTF_8)));
+			if (ctx != null)
+			{
+				writeFile();
+				SecurityEventStore.log(ctx, SecurityEventStore.Severity.INFO,
+						"RULE_STORE_MIGRATED",
+						"Migrated legacy plaintext rule store to RULEENC1 encrypted envelope.");
+			}
+		}
+	}
+
+	/**
+	 * Pure-Java envelope verification helper returning decrypted XML or null on tamper (disabling rules).
+	 */
+	public static String verifyOrQuarantineEnvelope(Context ctx, String rawContent, RuleEnvelopeDecryptor decryptor)
+	{
+		if (rawContent == null || rawContent.trim().isEmpty())
+			return null;
+		if (!RuleStoreCrypto.isEncryptedEnvelope(rawContent))
+			return rawContent;
+		try
+		{
+			return decryptor.decrypt(rawContent);
+		}
+		catch (GeneralSecurityException e)
+		{
+			disableAllRulesOnTamper(ctx, "Rule store HMAC/GCM verification failed; rules disabled.");
+			return null;
+		}
+	}
+
+	public static void disableAllRulesOnTamper(Context ctx, String reason)
+	{
+		try
+		{
+			for (Rule r : XmlFileInterface.ruleCollection)
+				r.setRuleActive(false);
+		}
+		catch (Throwable ignored) {}
+		XmlFileInterface.ruleCollection.clear();
+		try
+		{
+			for (Rule r : Rule.getRuleCollection())
+				r.setRuleActive(false);
+			Rule.getRuleCollection().clear();
+		}
+		catch (Throwable ignored) {}
+		SecurityEventStore.log(ctx, SecurityEventStore.Severity.HIGH, "RULE_STORE_TAMPERED", reason);
+		try { Miscellaneous.logEvent("e", "XmlFileInterface", "SECURITY: " + reason, 1); } catch (Throwable ignored) {}
+	}
     
     public static ArrayList<Rule> ruleCollection = new ArrayList<Rule>();
     public static void parseSettingsFile(InputStream in) throws XmlPullParserException, IOException
@@ -427,6 +576,7 @@ public class XmlFileInterface
         {
             XmlPullParser parser = Xml.newPullParser();
             parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
+            try { parser.setFeature("http://xmlpull.org/v1/doc/features.html#process-docdecl", false); } catch (Throwable ignored) {}
             parser.setInput(in, null);
             parser.nextTag();
 
@@ -1247,8 +1397,23 @@ public class XmlFileInterface
 
 					newAction.setParameter2(newTag);
 				}
+            	else if (newAction.getAction().equals(Action_Enum.termuxCommand))
+            		newAction.setParameter2(TermuxCommandAction.migrateLegacyParameter2(tag));
             	else
             		newAction.setParameter2(tag);
+            }
+            else if (name.equals("ActionTimeoutMs"))
+            {
+            	try { newAction.setTimeoutMs(Long.parseLong(readTag(parser, "ActionTimeoutMs"))); }
+            	catch (NumberFormatException ignored) {}
+            }
+            else if (name.equals("ActionFailurePolicy"))
+            {
+            	newAction.setFailurePolicy(ActionSequencer.FailurePolicy.fromString(readTag(parser, "ActionFailurePolicy")));
+            }
+            else if (name.equals("ActionIsCleanup"))
+            {
+            	newAction.setCleanupStep(Boolean.parseBoolean(readTag(parser, "ActionIsCleanup")));
             }
             else if (name.equals("ActionParameter"))	// old version, should be removed eventually
             {

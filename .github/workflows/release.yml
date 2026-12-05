@@ -1,0 +1,128 @@
+name: Signed Release APKs
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions: {}
+
+jobs:
+  release_build:
+    name: Build, Sign, Verify & Publish Release APKs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Validate Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
+
+      - name: Decode release keystore from GitHub Secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Missing required GitHub Secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Refusing to publish unsigned release APKs."
+            exit 1
+          fi
+
+          KEYSTORE_TMP="$RUNNER_TEMP/ci-signing-key.jks"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_TMP"
+          chmod 600 "$KEYSTORE_TMP"
+
+          {
+            echo "AUTOMATION_KEYSTORE_PATH=$KEYSTORE_TMP"
+            echo "AUTOMATION_KEYSTORE_PASS=$KEYSTORE_PASSWORD"
+            echo "AUTOMATION_KEY_ALIAS=$KEY_ALIAS"
+            echo "AUTOMATION_KEY_PASS=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Run unit tests & build signed release APKs (Lite + Full)
+        run: |
+          chmod +x ./gradlew
+          ./gradlew testLiteFlavorDebugUnitTest testApkFlavorDebugUnitTest assembleLiteFlavorRelease assembleApkFlavorRelease --no-daemon
+
+      - name: Verify signed APK outputs & generate SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          LITE_APK="app/build/outputs/apk/liteFlavor/release/app-liteFlavor-release.apk"
+          FULL_APK="app/build/outputs/apk/apkFlavor/release/app-apkFlavor-release.apk"
+
+          for apk in "$LITE_APK" "$FULL_APK"; do
+            if [ ! -f "$apk" ]; then
+              echo "::error::Expected signed APK missing at $apk (check if Gradle produced *-unsigned.apk instead)."
+              find app/build/outputs/apk -type f -name '*.apk' || true
+              exit 1
+            fi
+            if [[ "$apk" == *-unsigned.apk ]]; then
+              echo "::error::Refusing unsigned APK artifact: $apk"
+              exit 1
+            fi
+          done
+
+          APKSIGNER=$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner not found under ${ANDROID_HOME}/build-tools"
+            exit 1
+          fi
+
+          echo "=== Verifying Lite APK Signature ==="
+          "$APKSIGNER" verify --print-certs "$LITE_APK"
+          echo "=== Verifying Full APK Signature ==="
+          "$APKSIGNER" verify --print-certs "$FULL_APK"
+
+          CERT_SHA256=$("$APKSIGNER" verify --print-certs "$LITE_APK" | awk '/Signer #1 certificate SHA-256 digest:/ {print $NF}')
+          echo "Signing Certificate SHA-256: $CERT_SHA256"
+
+          mkdir -p dist
+          cp "$LITE_APK" dist/app-liteFlavor-release.apk
+          cp "$FULL_APK" dist/app-apkFlavor-release.apk
+          tar -czf "dist/call_screener-${GITHUB_REF_NAME}.tar.gz" call_screener/
+          (cd dist && sha256sum app-liteFlavor-release.apk app-apkFlavor-release.apk "call_screener-${GITHUB_REF_NAME}.tar.gz" > SHA256SUMS.txt)
+
+          {
+            echo "### Signing Certificate SHA-256"
+            echo "\`$CERT_SHA256\`"
+            echo ""
+            echo "### Checksums (\`SHA256SUMS.txt\`)"
+            echo '```text'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+          } > dist/SIGNING_INFO.txt
+
+          rm -f "${AUTOMATION_KEYSTORE_PATH:-}"
+
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: dist/sbom-cyclonedx.json
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          generate_release_notes: true
+          body_path: dist/SIGNING_INFO.txt
+          files: |
+            dist/app-liteFlavor-release.apk
+            dist/app-apkFlavor-release.apk
+            dist/SHA256SUMS.txt
+            dist/call_screener-*.tar.gz
+            dist/sbom-cyclonedx.json

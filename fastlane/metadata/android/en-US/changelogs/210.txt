@@ -1,0 +1,3 @@
+* Hardened OWASP MASVS L2 aligned call screening controls (Lockdown, Biometric gate, encrypted rules)
+* Bridge Protocol v3 mutual HMAC authentication and minimal liteFlavor build
+* Ops Console UI, System Doctor diagnostics, 7 rule templates, and offline About / Help / Contact screens

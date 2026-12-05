@@ -54,6 +54,11 @@ captures/
 *.jks
 *.keystore
 
+# Python & IDE caches
+__pycache__/
+*.pyc
+.vscode/
+
 # Google Services (e.g. APIs or Firebase)
 # google-services.json
 
@@ -71,7 +76,8 @@ obj/
 *.iws
 /out/
 
-# User-specific configurations
+# User-specific & IDE configurations
+.idea/
 .idea/caches/
 .idea/libraries/
 .idea/shelf/
@@ -150,3 +156,34 @@ output-metadata.json
 Automation_settings.xml
 /app/googlePlayFlavor/
 /.idea/deploymentTargetDropDown.xml
+
+# Open-Source Security, Keystores, Artifacts & Scratch
+*.apk
+*.aab
+*.apks
+*.idsig
+*.stale
+*.jks
+*.keystore
+*.ks
+*.p12
+*.pfx
+*.db
+*.db-wal
+*.db-shm
+*.log
+.env
+.env.*
+local.properties
+keystore.properties
+google-services.json
+captures/
+PLAN*.md
+OSS_RELEASE_REPORT.md
+SECURITY_REPORT_INTERNAL.md
+*.ai_bridge_token
+*.call_screener_token
+ultra-cool-futuristic-app-icon.jpg
+/Neon Gear Shield Icon.png
+__pycache__/
+*.pyc

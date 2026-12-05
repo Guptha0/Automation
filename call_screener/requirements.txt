@@ -1,0 +1,2 @@
+# Automation Call Screener Companion Bridge uses Python 3 Standard Library only.
+# Zero third-party PyPI packages are required or shipped.

@@ -10,13 +10,19 @@ import android.widget.Toast;
 
 import com.jens.automation2.ActivityPermissions;
 import com.jens.automation2.AutomationService;
+import com.jens.automation2.BridgeSecurityStore;
+import com.jens.automation2.HardeningMode;
 import com.jens.automation2.Miscellaneous;
 import com.jens.automation2.Rule;
+import com.jens.automation2.Settings;
 import com.jens.automation2.Trigger;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 public class BroadcastListener extends android.content.BroadcastReceiver implements AutomationListenerInterface
 {
@@ -47,26 +53,79 @@ public class BroadcastListener extends android.content.BroadcastReceiver impleme
         }
     }
 
+    public static final String EXTRA_EXTERNAL_SECRET = "automation_secret";
+
+    public static boolean isExternalSenderAuthorized(
+            boolean featureEnabled,
+            HardeningMode mode,
+            String expectedSecret,
+            String providedSecret,
+            String allowedPackagesRaw,
+            String senderPackage)
+    {
+        if (!featureEnabled || (mode != null && !mode.isLaunchOrBroadcastAllowed()))
+            return false;
+        if (expectedSecret == null || expectedSecret.isEmpty() || providedSecret == null || providedSecret.isEmpty())
+            return false;
+        boolean secretMatch = MessageDigest.isEqual(
+                expectedSecret.getBytes(StandardCharsets.UTF_8),
+                providedSecret.getBytes(StandardCharsets.UTF_8));
+        if (!secretMatch)
+            return false;
+        if (allowedPackagesRaw != null && !allowedPackagesRaw.trim().isEmpty() && senderPackage != null && !senderPackage.isEmpty())
+        {
+            String cleanSender = senderPackage.trim();
+            boolean found = false;
+            for (String p : allowedPackagesRaw.split("[,\\r\\n]+"))
+            {
+                if (cleanSender.equals(p.trim()))
+                {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+                return false;
+        }
+        return true;
+    }
+
     @Override
     public void onReceive(Context context, Intent intent)
     {
+        if (intent == null || !Settings.allowExternalBroadcastTriggers || !HardeningMode.current().isLaunchOrBroadcastAllowed())
+        {
+            Miscellaneous.logEvent("w", "BroadcastListener", "Ignored external broadcast while external trigger gate is disabled.", 2);
+            return;
+        }
+
+        String senderPkg = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+        {
+            try
+            {
+                senderPkg = getSentFromPackage();
+            }
+            catch (Exception ignored) {}
+        }
+
+        String expectedSecret = BridgeSecurityStore.getOrCreateExternalTriggerSecret(context);
+        String providedSecret = intent.getStringExtra(EXTRA_EXTERNAL_SECRET);
+        if (!isExternalSenderAuthorized(
+                Settings.allowExternalBroadcastTriggers,
+                HardeningMode.current(),
+                expectedSecret,
+                providedSecret,
+                Settings.allowedExternalBroadcastPackages,
+                senderPkg))
+        {
+            Miscellaneous.logEvent("w", "BroadcastListener", "SECURITY: Rejected unauthorized external broadcast attempt.", 1);
+            return;
+        }
+
         broadcastsCollection.add(new EventOccurrence(Calendar.getInstance(), intent.getAction()));
 
-        Miscellaneous.logEvent("i", "Broadcast received", "Broadcast " + intent.getAction() + " received.", 4);
-        if(intent.getExtras() != null && intent.getExtras().size() > 0)
-        {
-            for (String key : intent.getExtras().keySet())
-            {
-                try
-                {
-                    Miscellaneous.logEvent("i", "Broadcast extra", "Broadcast " + intent.getAction() + " has extra " + key + " and type " + intent.getExtras().get(key).getClass().getName(), 4);
-                }
-                catch(NullPointerException e)
-                {
-                    Miscellaneous.logEvent("i", "Broadcast extra", "Broadcast " + intent.getAction() + " has extra " + key + " and type " + "unknown class", 4);
-                }
-            }
-        }
+        Miscellaneous.logEvent("i", "Broadcast received", "Authorized broadcast " + intent.getAction() + " received.", 4);
 
         ArrayList<Rule> ruleCandidates = Rule.findRuleCandidates(Trigger.Trigger_Enum.broadcastReceived);
         for(int i=0; i<ruleCandidates.size(); i++)
@@ -106,6 +165,11 @@ public class BroadcastListener extends android.content.BroadcastReceiver impleme
     @Override
     public void startListener(AutomationService automationService)
     {
+        if (!Settings.allowExternalBroadcastTriggers || !HardeningMode.current().isLaunchOrBroadcastAllowed())
+        {
+            Miscellaneous.logEvent("i", "BroadcastListener", "External broadcast triggers are disabled by default policy.", 3);
+            return;
+        }
         if(!broadcastReceiverActive)
         {
             BroadcastListener.automationServiceRef = automationService;

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Disclosure (Email)
+    url: mailto:cluieii@proton.me?subject=%5BSecurity%5D%20Automation%20Call%20Screener
+    about: Do not open public issues for security vulnerabilities. Email cluieii@proton.me with subject "[Security]" or use GitHub Private Vulnerability Reporting once the repository is live (see SECURITY.md).

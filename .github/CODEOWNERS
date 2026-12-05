@@ -1,0 +1,19 @@
+# Repository CODEOWNERS
+# Replace <github-owner> with your GitHub handle before enabling branch protection.
+* @<github-owner>
+/.github/ @<github-owner>
+/SECURITY.md @<github-owner>
+/app/src/*/AndroidManifest.xml @<github-owner>
+/app/src/main/res/xml/network_security_config.xml @<github-owner>
+/app/src/main/java/com/jens/automation2/BridgeSecurityStore.java @<github-owner>
+/app/src/main/java/com/jens/automation2/BridgeSigner.java @<github-owner>
+/app/src/main/java/com/jens/automation2/LocalBridgeAction.java @<github-owner>
+/app/src/main/java/com/jens/automation2/TermuxCommandAction.java @<github-owner>
+/app/src/main/java/com/jens/automation2/LogCryptoHelper.java @<github-owner>
+/app/src/main/java/com/jens/automation2/HybridLogCrypto.java @<github-owner>
+/app/src/main/java/com/jens/automation2/RuleStoreCrypto.java @<github-owner>
+/app/src/main/java/com/jens/automation2/SensitiveActionGate.java @<github-owner>
+/app/src/main/java/com/jens/automation2/SecurityAuditHelper.java @<github-owner>
+/app/src/main/java/com/jens/automation2/LockdownManager.java @<github-owner>
+/app/src/main/java/com/jens/automation2/NetGuard.java @<github-owner>
+/call_screener/ @<github-owner>

@@ -12,10 +12,32 @@
     <string-array name="uiThemeOptions">
         <item name="0">@string/uiThemeClassic</item>
         <item name="1">@string/uiThemeCompat</item>
+        <item name="2">@string/uiThemeSystem</item>
     </string-array>
     <string-array name="uiThemeOptionsValues">
-        <item name="0">0</item>     <!-- classic -->
-        <item name="1">1</item>     <!-- AppThemeCompat -->
+        <item name="0">0</item>
+        <item name="1">1</item>
+        <item name="2">2</item>
+    </string-array>
+
+    <string-array name="reduceMotionOptions">
+        <item name="0">@string/reduceMotionFollowSystem</item>
+        <item name="1">@string/reduceMotionAlways</item>
+        <item name="2">@string/reduceMotionOff</item>
+    </string-array>
+    <string-array name="reduceMotionOptionsValues">
+        <item name="0">0</item>
+        <item name="1">1</item>
+        <item name="2">2</item>
+    </string-array>
+
+    <string-array name="uiDensityOptions">
+        <item name="0">@string/uiDensityComfortable</item>
+        <item name="1">@string/uiDensityCompact</item>
+    </string-array>
+    <string-array name="uiDensityOptionsValues">
+        <item name="0">0</item>
+        <item name="1">1</item>
     </string-array>
 
     <string-array name="startScreenOptions">
@@ -23,12 +45,16 @@
         <item name="1">@string/pois</item>
         <item name="2">@string/rules</item>
         <item name="3">@string/profiles</item>
+        <item name="4">@string/screeningLogTab</item>
+        <item name="5">@string/opsNavMore</item>
     </string-array>
     <string-array name="startScreenOptionsValues">
         <item name="0">0</item>
         <item name="1">1</item>
         <item name="2">2</item>
         <item name="3">3</item>
+        <item name="4">4</item>
+        <item name="5">5</item>
     </string-array>
 
     <string-array name="displayLanguageOptions">
@@ -42,7 +68,6 @@
         <item name="7">@string/languageFrench</item>
         <item name="8">@string/languagePolish</item>
         <item name="9">@string/languageChineseChina</item>
-
     </string-array>
     <string-array name="displayLanguageValues">
         <item name="0">systemDefaultLanguage</item>
@@ -64,8 +89,6 @@
     <string-array name="tabsPlacementOptionsValues">
         <item name="0">0</item>
         <item name="1">1</item>
-        <item name="2">2</item>
-        <item name="3">3</item>
     </string-array>
 
     <string name="languageSystemDefault">System default</string>
@@ -78,6 +101,6 @@
     <string name="languageFrench">French</string>
     <string name="languagePolish">Polish</string>
     <string name="languageChineseChina">Chinese (China)</string>
-    <string name="uiThemeClassic">Classic UI theme</string>
-    <string name="uiThemeCompat">Material design UI theme</string>
+    <string name="uiThemeClassic">Ops Console Light</string>
+    <string name="uiThemeCompat">Ops Console Dark (Default)</string>
 </resources>

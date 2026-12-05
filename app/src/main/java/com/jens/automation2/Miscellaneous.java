@@ -26,6 +26,7 @@ import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Environment;
 import android.os.IBinder;
+import android.provider.ContactsContract;
 import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.provider.Settings.Secure;
@@ -41,22 +42,6 @@ import com.jens.automation2.receivers.CalendarReceiver;
 import com.jens.automation2.receivers.NotificationListener;
 import com.jens.automation2.receivers.PhoneStatusListener;
 
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpVersion;
-import org.apache.http.NameValuePair;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.client.methods.HttpRequestBase;
-import org.apache.http.conn.ssl.SSLSocketFactory;
-import org.apache.http.impl.client.DefaultHttpClient;
-import org.apache.http.message.BasicNameValuePair;
-import org.apache.http.params.BasicHttpParams;
-import org.apache.http.params.HttpParams;
-import org.apache.http.params.HttpProtocolParams;
-import org.apache.http.util.EntityUtils;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
@@ -137,227 +122,111 @@ public class Miscellaneous extends Service
 
 	public static final String lineSeparator = System.getProperty("line.separator");
 
-	public static class TrustAllCertificates implements X509TrustManager
-	{
-		@Override
-		public void checkClientTrusted(X509Certificate[] chain, String authType)
-		{
-			// Do nothing (trust all clients)
-		}
-
-		@Override
-		public void checkServerTrusted(X509Certificate[] chain, String authType)
-		{
-			// Do nothing (trust all servers)
-		}
-
-		@Override
-		public X509Certificate[] getAcceptedIssuers()
-		{
-			return new X509Certificate[0]; // No accepted issuers
-		}
-	}
-
 	public static String downloadURL(String url, String username, String password, String method, Map<String, String> httpParams)
 	{
-		HttpClient httpclient = new DefaultHttpClient();
 		StringBuilder responseBody = new StringBuilder();
 		boolean errorFound = false;
-		
-        try
-        {
-        	try
-        	{
-                URL urlObject = new URL(url);
-                HttpURLConnection connection;
-                
-                if(url.toLowerCase().contains("https"))
-				{
-					connection = (HttpsURLConnection) urlObject.openConnection();
-					if(Settings.httpAcceptAllCertificates)
-					{
-						SSLContext sslContext = SSLContext.getInstance("TLS"); // Use "TLS" (not "SSL" which is outdated)
-						sslContext.init(
-								null, // No KeyManager (client authentication not needed)
-								new TrustManager[]{new TrustAllCertificates()}, // Use our trust manager
-								new SecureRandom() // Secure random number generator
-						);
-						((HttpsURLConnection)connection).setSSLSocketFactory(sslContext.getSocketFactory());
-						((HttpsURLConnection)connection).setHostnameVerifier((hostname, session) -> true); // Trust all hostnames
+		HttpURLConnection connection = null;
 
-					}
-				}
-                else
-                	connection = (HttpURLConnection) urlObject.openConnection();
+		try
+		{
+			connection = NetGuard.openCheckedConnection(url, NetGuard.DEFAULT_CONNECT_TIMEOUT_MS, NetGuard.DEFAULT_READ_TIMEOUT_MS);
 
-                // Add http simple authentication if specified
-                if(username != null && password != null)
-                {
-                	String encodedCredentials = Base64.encodeToString(new String(username + ":" + password).getBytes(), Base64.DEFAULT);
-	                connection.setRequestMethod("POST");
-	                connection.setDoOutput(true);
-	                connection.setRequestProperty  ("Authorization", "Basic " + encodedCredentials);
-                }
-				else if(method.equals(ActivityManageActionTriggerUrl.methodPost))
-					connection.setRequestMethod("POST");
+			if (username != null && password != null)
+			{
+				String encodedCredentials = Base64.encodeToString((username + ":" + password).getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+				connection.setRequestMethod("POST");
+				connection.setDoOutput(true);
+				connection.setRequestProperty("Authorization", "Basic " + encodedCredentials);
+			}
+			else if (ActivityManageActionTriggerUrl.methodPost.equals(method))
+			{
+				connection.setRequestMethod("POST");
+			}
 
-                if(httpParams.size() > 0)
-				{
-					connection.setRequestMethod("POST");
-					connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-					connection.setDoInput(true);
-					connection.setDoOutput(true);
+			if (httpParams != null && httpParams.size() > 0)
+			{
+				connection.setRequestMethod("POST");
+				connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+				connection.setDoInput(true);
+				connection.setDoOutput(true);
 
-					List<NameValuePair> paramPairs = new ArrayList<NameValuePair>();
+				OutputStream os = connection.getOutputStream();
+				BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(os, httpEncoding));
+				writer.write(getQuery(httpParams, method));
+				writer.flush();
+				writer.close();
+			}
 
-					for(String key : httpParams.keySet())
-						paramPairs.add(new BasicNameValuePair(key, httpParams.get(key)));
+			int status = connection.getResponseCode();
+			if (status >= 300 && status < 400)
+			{
+				Miscellaneous.logEvent("w", "NetGuard", "Blocked HTTP redirect (" + status + ") from " + url, 2);
+				return http_error_string;
+			}
+			InputStream content = (status >= 200 && status < 400) ? connection.getInputStream() : connection.getErrorStream();
+			responseBody.append(NetGuard.readBoundedResponse(content));
+		}
+		catch (SecurityException se)
+		{
+			Miscellaneous.logEvent("w", "NetGuard", "Blocked external URL by policy: " + se.getMessage(), 2);
+			errorFound = true;
+		}
+		catch (Exception e)
+		{
+			Miscellaneous.logEvent("e", "HTTP error", Log.getStackTraceString(e), 3);
+			errorFound = true;
+		}
+		finally
+		{
+			if (connection != null)
+				connection.disconnect();
+		}
 
-					OutputStream os = connection.getOutputStream();
-					BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(os, httpEncoding));
-					writer.write(getQuery(paramPairs, method));
-					writer.flush();
-					writer.close();
-				}
-
-                InputStream content = (InputStream)connection.getInputStream();
-                BufferedReader in = new BufferedReader (new InputStreamReader (content));
-                String line;
-                while ((line = in.readLine()) != null)
-                	responseBody.append(line + Miscellaneous.lineSeparator);
-            } 
-            catch(Exception e)
-        	{
-        	    Miscellaneous.logEvent("e", "HTTP error", Log.getStackTraceString(e), 3);
-        	    errorFound = true;
-            }
-        }
-        finally
-        {
-            // When HttpClient instance is no longer needed,
-            // shut down the connection manager to ensure
-            // immediate deallocation of all system resources
-            httpclient.getConnectionManager().shutdown();
-            if(errorFound)
-                return http_error_string;
-            else
-                return responseBody.toString();
-        }
+		return errorFound ? http_error_string : responseBody.toString();
 	}
 
-	private static String getQuery(List<NameValuePair> params, String method) throws UnsupportedEncodingException
+	private static String getQuery(Map<String, String> params, String method) throws UnsupportedEncodingException
 	{
 		StringBuilder result = new StringBuilder();
-
 		boolean first = true;
 
-		for (NameValuePair pair : params)
+		for (Map.Entry<String, String> pair : params.entrySet())
 		{
-			if (method.equals(ActivityManageActionTriggerUrl.methodGet))
+			if (ActivityManageActionTriggerUrl.methodGet.equals(method))
 			{
 				if (first)
 					first = false;
 				else
 					result.append("&");
 			}
-			else if (pair.getName().startsWith(httpMainData))
-				continue;	// if post and main data skip lookup run
+			else if (pair.getKey().startsWith(httpMainData))
+				continue;
 
-			result.append(pair.getName());
+			result.append(pair.getKey()).append("=");
 
-			result.append("=");
-
-			if (pair.getName().endsWith(doNoEncodingString))
+			if (pair.getKey().endsWith(doNoEncodingString))
 				result.append(URLEncoder.encode(pair.getValue(), httpEncoding));
 			else
 				result.append(pair.getValue());
 		}
 
-		/*
-			If method is POST and there's a httpMainData field, we transfer
-			this one at the end without parameter name and equals sign.
-		*/
-		if (method.equals(ActivityManageActionTriggerUrl.methodPost))
+		if (ActivityManageActionTriggerUrl.methodPost.equals(method))
 		{
-			for (NameValuePair pair : params)
+			for (Map.Entry<String, String> pair : params.entrySet())
 			{
-				if (pair.getName().startsWith(httpMainData))
+				if (pair.getKey().startsWith(httpMainData))
 				{
-					if (pair.getName().endsWith(doNoEncodingString))
+					if (pair.getKey().endsWith(doNoEncodingString))
 						result.append(pair.getValue());
 					else
 						result.append(URLEncoder.encode(pair.getValue(), httpEncoding));
-
 					return result.toString();
 				}
 			}
 		}
 
 		return result.toString();
-	}
-	
-	public static String downloadUrlWithoutCertificateChecking(String url, String username, String password, String method, Map<String, String> httpParams)
-	{
-		try
-        {
-      	    HttpParams params = new BasicHttpParams();
-      	    params.setParameter(HttpProtocolParams.USE_EXPECT_CONTINUE, false);
-      	    HttpProtocolParams.setVersion(params, HttpVersion.HTTP_1_1);
-      	    HttpClient httpclient = new DefaultHttpClient(params);
-			httpclient = Actions.getInsecureSslClient(httpclient);
-
-			HttpRequestBase httpRequest;
-			if(
-					method.equals(ActivityManageActionTriggerUrl.methodPost)
-							||
-					(username != null && password != null)
-							||
-					httpParams.size() > 0
-				)
-				httpRequest = new HttpPost(url);
-			else
-				httpRequest = new HttpGet(url);
-      	    
-            // Add http simple authentication if specified
-            if(username != null && password != null)
-            {
-            	String encodedCredentials = Base64.encodeToString(new String(username + ":" + password).getBytes(), Base64.DEFAULT);
-				httpRequest.addHeader("Authorization", "Basic " + encodedCredentials);
-            }
-
-			if(httpParams.size() > 0)
-			{
-				List<NameValuePair> paramPairs = new ArrayList<NameValuePair>();
-
-				for(String key : httpParams.keySet())
-					paramPairs.add(new BasicNameValuePair(key, httpParams.get(key)));
-
-				((HttpPost)httpRequest).setEntity(new UrlEncodedFormEntity(paramPairs, "UTF-8"));
-			}
-            
-      	    HttpResponse response = httpclient.execute(httpRequest);
-      	    HttpEntity entity = response.getEntity();
-      	    if (entity != null)
-      	    {
-//      	      System.out.println(EntityUtils.toString(entity));
-      	    	return EntityUtils.toString(entity);
-      	    }
-        }
-        catch(Exception e)
-        {
-			Miscellaneous.logEvent("e", "HTTP error", Log.getStackTraceString(e), 3);
-			return http_error_string;
-        }
-//        finally
-//        {
-//            // When HttpClient instance is no longer needed,
-//            // shut down the connection manager to ensure
-//            // immediate deallocation of all system resources
-//            httpclient.getConnectionManager().shutdown();
-//            return responseBody.toString();
-//        }
-        
-        return null;
 	}
 
     public static int boolToInt(boolean input)
@@ -731,18 +600,8 @@ public class Miscellaneous extends Service
 
 	public static boolean isDarkModeEnabled(Context context)
 	{
-		int mode = context.getResources().getConfiguration().uiMode;
-		switch(mode)
-		{
-			case 33:
-			case Configuration.UI_MODE_NIGHT_YES:
-				return true;
-			case 17:
-			case Configuration.UI_MODE_NIGHT_NO:
-			case Configuration.UI_MODE_NIGHT_UNDEFINED:
-			default:
-				return false;
-		}
+		int nightModeFlags = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+		return nightModeFlags == Configuration.UI_MODE_NIGHT_YES;
 	}
 	
 	@SuppressLint("NewApi")
@@ -1178,96 +1037,56 @@ public class Miscellaneous extends Service
 	{
 		return str.matches("-?\\d+(\\.\\d+)?");  //match a number with optional '-' and decimal.
 	}
-	  
-	  /**
-     * Disables the SSL certificate checking for new instances of {@link HttpsURLConnection} This has been created to
-     * aid testing on a local box, not for use on production.
-     */
-	private static void disableSSLCertificateChecking()
+
+	/**
+	 * Strips unsafe characters from incoming caller numbers before storing or forwarding to Termux.
+	 */
+	public static String sanitizePhoneNumber(String phoneNumber)
 	{
-		try
-		{
-			SSLSocketFactory ssf = null;
-
-			try
-			{
-				SSLContext ctx = SSLContext.getInstance("TLS");
-
-				KeyStore trustStore = KeyStore.getInstance(KeyStore.getDefaultType());
-				trustStore.load(null, null);
-				ssf = new MySSLSocketFactoryInsecure(trustStore);
-				ssf.setHostnameVerifier(SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
-				ctx.init(null, null, null);
-
-//	    	        return new DefaultHttpClient(ccm, client.getParams());
-			}
-			catch (Exception ex)
-			{
-				ex.printStackTrace();
-//	    	        return null;
-			}
-
-			// Install the all-trusting trust manager
-			SSLContext sc = SSLContext.getInstance("TLS");
-			sc.init(null, getInsecureTrustManager(), new java.security.SecureRandom());
-//	            HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
-//	            HttpsURLConnection.setDefaultSSLSocketFactory(ssf);
-
-			// Install the all-trusting host verifier
-			HttpsURLConnection.setDefaultHostnameVerifier(getInsecureHostnameVerifier());
-			HttpsURLConnection.setDefaultHostnameVerifier(SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
-		}
-		catch (KeyManagementException e)
-		{
-			Miscellaneous.logEvent("e", "SSL", Log.getStackTraceString(e), 4);
-		}
-		catch (NoSuchAlgorithmException e)
-		{
-			Miscellaneous.logEvent("e", "SSL", Log.getStackTraceString(e), 4);
-		}
+		if (phoneNumber == null)
+			return "";
+		String sanitized = phoneNumber.replaceAll("[^0-9+*#\\-]", "");
+		if (sanitized.length() > 32)
+			sanitized = sanitized.substring(0, 32);
+		return sanitized;
 	}
-	    
-   public static TrustManager[] getInsecureTrustManager()
-   {
-		TrustManager[] trustAllCerts = 
-				new TrustManager[]
-		        { 
-			        new X509TrustManager()
-			        {
-			            public X509Certificate[] getAcceptedIssuers()
-			            {
-			                return null;
-			            }
-		
-			            @Override
-			            public void checkClientTrusted(X509Certificate[] arg0, String arg1) throws CertificateException
-			            {
-			                // Not implemented
-			            }
-		
-			            @Override
-			            public void checkServerTrusted(X509Certificate[] arg0, String arg1) throws CertificateException
-			            {
-			                // Not implemented
-			            }
-			        }
-		        };
-		
-		return trustAllCerts;
-   }
-   
-   public static HostnameVerifier getInsecureHostnameVerifier()
-   {
-	   HostnameVerifier allHostsValid = new HostnameVerifier()
-       {
-           public boolean verify(String hostname, SSLSession session)
-           {
-               return true;
-           }
-       };
-       
-       return allHostsValid;
-   }
+
+	/**
+	 * Returns a privacy-preserving masked representation of a phone number
+	 * (e.g. "+1****89" or "****") suitable for screenshots, public logs, and Paranoid mode UI.
+	 */
+	public static String maskPhoneSafe(String phoneNumber)
+	{
+		if (phoneNumber == null)
+			return "Unknown";
+		String trimmed = phoneNumber.trim();
+		if (trimmed.isEmpty() || "Private / Unknown".equals(trimmed) || "Unknown".equalsIgnoreCase(trimmed))
+			return trimmed.isEmpty() ? "Unknown" : trimmed;
+		if (trimmed.length() <= 4)
+			return "****";
+		int prefixLen = Math.min(trimmed.startsWith("+") ? 3 : 2, trimmed.length() - 2);
+		String prefix = trimmed.substring(0, prefixLen);
+		String suffix = trimmed.substring(trimmed.length() - 2);
+		int maskCount = Math.max(4, Math.min(8, trimmed.length() - prefixLen - 2));
+		StringBuilder sb = new StringBuilder(prefix.length() + maskCount + 2);
+		sb.append(prefix);
+		for (int i = 0; i < maskCount; i++)
+			sb.append('*');
+		sb.append(suffix);
+		return sb.toString();
+	}
+
+	/**
+	 * Redacts phone numbers in UI surfaces when Paranoid hardening mode is active.
+	 */
+	public static String maskPhoneForDisplay(String phoneNumber)
+	{
+		if (phoneNumber == null || phoneNumber.trim().isEmpty())
+			return "Unknown";
+		if (HardeningMode.current().shouldRedactNumbersInUi())
+			return maskPhoneSafe(phoneNumber);
+		return phoneNumber;
+	}
 
 	@SuppressLint("NewApi")
 	@SuppressWarnings("deprecation")
@@ -1447,7 +1266,7 @@ public class Miscellaneous extends Service
 			if(BuildConfig.FLAVOR.equals(AutomationService.flavor_name_googleplay))
 				builder.setSmallIcon(R.drawable.crane);
 			else
-				builder.setSmallIcon(R.drawable.ic_launcher);
+				builder.setSmallIcon(R.drawable.ic_stat_automation);
 		}
 		else if(!notificationChannelId.equals(AutomationService.NOTIFICATION_CHANNEL_ID_SERVICE))
 			builder.setSmallIcon(R.drawable.info);
@@ -2016,7 +1835,8 @@ public class Miscellaneous extends Service
 	{
 		if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
 		{
-			if (BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_googleplay))
+			if (BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_googleplay)
+					|| BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_lite))
 			{
 				if(checkExistingRules)
 				{
@@ -2149,13 +1969,60 @@ public class Miscellaneous extends Service
 
 	public static boolean comparePhoneNumbers(String number1, String number2)
 	{
+		if (number1 == null || number2 == null || number1.trim().isEmpty() || number2.trim().isEmpty())
+			return false;
+
 		if(Build.VERSION.SDK_INT > Build.VERSION_CODES.S)
 		{
 			TelephonyManager tm = (TelephonyManager)Miscellaneous.getAnyContext().getSystemService(Context.TELEPHONY_SERVICE);
-			return PhoneNumberUtils.areSamePhoneNumber(number1, number2, tm.getNetworkCountryIso());
+			String countryIso = tm != null ? tm.getNetworkCountryIso() : "";
+			if (countryIso != null && !countryIso.isEmpty())
+			{
+				try
+				{
+					return PhoneNumberUtils.areSamePhoneNumber(number1, number2, countryIso);
+				}
+				catch (Exception e)
+				{
+					return PhoneNumberUtils.compare(number1, number2);
+				}
+			}
+			return PhoneNumberUtils.compare(number1, number2);
 		}
 		else
 			return PhoneNumberUtils.compare(number1, number2);
+	}
+
+	/**
+	 * Checks whether a caller phone number exists in the Android Contacts provider.
+	 * Returns false for private/empty numbers or when not found in Contacts.
+	 */
+	public static boolean isNumberInContacts(Context context, String phoneNumber)
+	{
+		if (context == null || phoneNumber == null || phoneNumber.trim().isEmpty())
+			return false;
+
+		if (!ActivityPermissions.havePermission(Manifest.permission.READ_CONTACTS, context))
+		{
+			Miscellaneous.logEvent("w", "ContactsLookup", "READ_CONTACTS permission missing; cannot check contact status.", 2);
+			return false;
+		}
+
+		Uri lookupUri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(phoneNumber.trim()));
+		String[] projection = new String[] { ContactsContract.PhoneLookup._ID, ContactsContract.PhoneLookup.DISPLAY_NAME };
+
+		try (Cursor cursor = context.getContentResolver().query(lookupUri, projection, null, null, null))
+		{
+			if (cursor != null && cursor.moveToFirst())
+			{
+				return true;
+			}
+		}
+		catch (Exception e)
+		{
+			Miscellaneous.logEvent("e", "ContactsLookup", "Error querying contacts: " + Log.getStackTraceString(e), 2);
+		}
+		return false;
 	}
 
 	public static String formatDate(Date input)
@@ -2340,18 +2207,7 @@ public class Miscellaneous extends Service
 
 	public static void setUiTheme(Context context)
 	{
-		switch(Settings.uiTheme)
-		{
-			case 0:
-				context.setTheme(R.style.AppTheme);
-				break;
-			case 1:
-				context.setTheme(R.style.AppThemeCompat);
-				break;
-			default:
-				context.setTheme(R.style.AppTheme);
-				break;
-		}
+		com.jens.automation2.ui.OpsThemeHelper.applyTheme(context);
 	}
 
 	public static void setDisplayLanguage(Context context)

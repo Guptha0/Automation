@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/opsBackground"
+    android:orientation="vertical">
+
+    <!-- Wizard Top Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/opsSurface"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/ops_space_16"
+        android:paddingEnd="@dimen/ops_space_8">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/opsOnboardingTitle"
+                android:textAppearance="@style/TextAppearance.Ops.Title" />
+
+            <TextView
+                android:id="@+id/tvOnbStepMeta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                android:textColor="?attr/opsAccent" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/bOnbSkip"
+            style="@style/Widget.Ops.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:minHeight="44dp"
+            android:text="@string/opsOnbSkip" />
+    </LinearLayout>
+
+    <!-- 4-Segment Progress Indicator -->
+    <LinearLayout
+        android:id="@+id/llOnbStepBars"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:orientation="horizontal">
+
+        <View
+            android:id="@+id/vOnbBar1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <View
+            android:id="@+id/vOnbBar2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_weight="1" />
+
+        <View
+            android:id="@+id/vOnbBar3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_weight="1" />
+
+        <View
+            android:id="@+id/vOnbBar4"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/ops_space_16">
+
+            <!-- STEP 1: Consent & Disclosure -->
+            <LinearLayout
+                android:id="@+id/llOnbStep1"
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/opsOnbStep1Title"
+                    android:textAppearance="@style/TextAppearance.Ops.Subtitle" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/legalConsentBody"
+                    android:textAppearance="@style/TextAppearance.Ops.Body"
+                    android:textColor="?attr/opsTextSecondary" />
+
+                <CheckBox
+                    android:id="@+id/cbOnbDisclosure"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_12"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/disclosureToggleLabel"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <EditText
+                    android:id="@+id/etOnbDisclosureText"
+                    style="@style/Widget.Ops.Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:hint="@string/disclosureTextHint"
+                    android:inputType="textMultiLine"
+                    android:minLines="2" />
+
+                <CheckBox
+                    android:id="@+id/cbOnbAcceptConsent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/legalConsentCheckbox"
+                    android:textColor="?attr/opsAccent" />
+            </LinearLayout>
+
+            <!-- STEP 2: Permissions Cards -->
+            <LinearLayout
+                android:id="@+id/llOnbStep2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/ops_space_8"
+                    android:text="@string/opsOnbStep2Title"
+                    android:textAppearance="@style/TextAppearance.Ops.Subtitle" />
+
+                <LinearLayout
+                    android:id="@+id/llOnbPermissionCards"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- STEP 3: Pair Termux Bridge -->
+            <LinearLayout
+                android:id="@+id/llOnbStep3"
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/opsOnbStep3Title"
+                    android:textAppearance="@style/TextAppearance.Ops.Subtitle" />
+
+                <com.jens.automation2.ui.OpsStatusChipView
+                    android:id="@+id/chipOnbBridgeStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_12" />
+
+                <TextView
+                    android:id="@+id/tvOnbPairingSnippet"
+                    style="@style/Widget.Ops.SurfaceRaised"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_12"
+                    android:textAppearance="@style/TextAppearance.Ops.MonoLog"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_12"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/bOnbCopyTokenCmd"
+                        style="@style/Widget.Ops.Button.Primary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:text="@string/opsCopyPairingCommand" />
+
+                    <Button
+                        android:id="@+id/bOnbCheckBridge"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ops_space_4"
+                        android:layout_weight="0.8"
+                        android:text="@string/opsOnbCheckNow" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/bOnbOpenTermux"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/openTermux" />
+            </LinearLayout>
+
+            <!-- STEP 4: Simulated Call Test -->
+            <LinearLayout
+                android:id="@+id/llOnbStep4"
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/opsOnbStep4Title"
+                    android:textAppearance="@style/TextAppearance.Ops.Subtitle" />
+
+                <EditText
+                    android:id="@+id/etOnbTestCaller"
+                    style="@style/Widget.Ops.Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_12"
+                    android:fontFamily="monospace"
+                    android:inputType="phone"
+                    android:text="+14085550199" />
+
+                <Button
+                    android:id="@+id/bOnbSimulateCall"
+                    style="@style/Widget.Ops.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/opsOnbRunSimCall" />
+
+                <LinearLayout
+                    android:id="@+id/llOnbSimOutput"
+                    style="@style/Widget.Ops.SurfaceRaised"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_12"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <com.jens.automation2.ui.OpsStatusChipView
+                        android:id="@+id/chipOnbSimOutcome"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        android:id="@+id/tvOnbSimReason"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                        android:textColor="?attr/opsTextPrimary" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ops_border_width"
+        android:background="?attr/opsBorder" />
+
+    <!-- Bottom Wizard Nav Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/opsSurface"
+        android:orientation="horizontal"
+        android:padding="@dimen/ops_space_12">
+
+        <Button
+            android:id="@+id/bOnbPrev"
+            style="@style/Widget.Ops.Button.Secondary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/ops_space_8"
+            android:layout_weight="0.8"
+            android:text="@string/opsOnbBack"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/bOnbNext"
+            style="@style/Widget.Ops.Button.Primary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.5"
+            android:text="@string/opsOnbNext" />
+    </LinearLayout>
+</LinearLayout>

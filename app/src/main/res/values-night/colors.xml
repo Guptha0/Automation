@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ops_widget_bg">@color/ops_dark_surface</color>
+    <color name="ops_widget_border">@color/ops_dark_border</color>
+    <color name="ops_widget_text_primary">@color/ops_dark_text_primary</color>
+    <color name="ops_widget_text_secondary">@color/ops_dark_text_secondary</color>
+    <color name="ops_widget_accent">@color/ops_dark_accent</color>
+    <color name="ops_widget_on_accent">@color/ops_dark_on_accent</color>
+    <color name="ops_widget_danger">@color/ops_dark_danger</color>
+    <color name="ops_widget_on_danger">@color/ops_dark_on_danger</color>
+    <color name="ops_widget_success">@color/ops_dark_success</color>
+    <color name="ops_widget_warning">@color/ops_dark_warning</color>
+</resources>

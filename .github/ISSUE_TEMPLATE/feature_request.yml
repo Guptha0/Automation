@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a new call screening rule, bridge provider, or UI improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Use Case
+      description: What workflow or call screening challenge does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Design
+      description: Describe the expected behavior, settings defaults (fail-open?), and security considerations.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Constraints Check
+      options:
+        - label: Feature preserves fail-open incoming call behavior by default
+        - label: Feature does not require external cleartext HTTP or third-party telemetry

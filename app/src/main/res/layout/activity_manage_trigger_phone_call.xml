@@ -2,8 +2,8 @@
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_margin="@dimen/default_margin" >
+    android:layout_height="match_parent"
+    android:padding="@dimen/default_margin" >
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
@@ -19,6 +19,7 @@
         <TableLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:shrinkColumns="1"
             android:stretchColumns="1" >
 
@@ -30,6 +31,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical"
+                    android:layout_marginRight="12dp"
                     android:text="@string/state" />
 
                 <RadioGroup
@@ -55,6 +57,12 @@
                         android:layout_height="wrap_content"
                         android:text="@string/stopped" />
 
+                    <RadioButton
+                        android:id="@+id/rbTriggerPhoneCallStateMissed"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/missed" />
+
                 </RadioGroup>
 
             </TableRow>
@@ -63,12 +71,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
-                <ImageView
+                <View
                     android:layout_span="2"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_margin="10dp"
-                    android:background="#aa000000" />
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="@color/cyber_border" />
 
             </TableRow>
 
@@ -80,6 +89,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical"
+                    android:layout_marginRight="12dp"
                     android:text="@string/phoneDirection" />
 
                 <RadioGroup
@@ -90,13 +100,13 @@
                         android:id="@+id/rbTriggerPhoneCallDirectionAny"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="true"
                         android:text="@string/any" />
 
                     <RadioButton
                         android:id="@+id/rbTriggerPhoneCallDirectionIncoming"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:checked="true"
                         android:text="@string/incoming" />
 
                     <RadioButton
@@ -113,12 +123,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
-                <ImageView
+                <View
                     android:layout_span="2"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_margin="10dp"
-                    android:background="#aa000000" />
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="@color/cyber_border" />
 
             </TableRow>
 
@@ -129,12 +140,56 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_gravity="top"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginRight="12dp"
+                    android:text="@string/phoneCallNumberFilterMode" />
+
+                <RadioGroup
+                    android:id="@+id/rgTriggerPhoneCallFilterMode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" >
+
+                    <RadioButton
+                        android:id="@+id/rbTriggerPhoneCallFilterAll"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="@string/phoneCallAllNumbers" />
+
+                    <RadioButton
+                        android:id="@+id/rbTriggerPhoneCallFilterUnknown"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/phoneCallUnknownNumbersOnly" />
+
+                    <RadioButton
+                        android:id="@+id/rbTriggerPhoneCallFilterSpecific"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/phoneCallSpecificOrPrefix" />
+
+                </RadioGroup>
+
+            </TableRow>
+
+            <TableRow
+                android:id="@+id/trSpecificPhoneNumberRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" >
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical"
+                    android:layout_marginRight="12dp"
                     android:text="@string/phoneNumber" />
 
                 <EditText
                     android:id="@+id/etTriggerPhoneCallPhoneNumber"
                     android:inputType="text"
+                    android:hint="@string/phoneCallNumberHint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical" />
@@ -142,8 +197,10 @@
             </TableRow>
 
             <TableRow
+                android:id="@+id/trSpecificPhoneNumberHintRow"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" >
+                android:layout_height="wrap_content"
+                android:visibility="gone" >
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -154,26 +211,16 @@
             </TableRow>
 
             <TableRow
+                android:id="@+id/trSpecificPhoneNumberContactsRow"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" >
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:layout_span="2"
-                    android:text="@string/urlRegex" />
-
-            </TableRow>
-
-            <TableRow
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" >
+                android:layout_height="wrap_content"
+                android:visibility="gone" >
 
                 <Button
                     android:id="@+id/bTriggerPhoneCallImportFromContacts"
                     android:drawableLeft="@drawable/contacts"
-                    android:layout_marginVertical="@dimen/default_margin"
+                    android:layout_marginTop="@dimen/default_margin"
+                    android:layout_marginBottom="@dimen/default_margin"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_span="2"
@@ -185,8 +232,12 @@
 
         <Button
             android:id="@+id/bSaveTriggerPhoneCall"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/cyber_green_dim"
+            android:textColor="@color/cyber_bg_primary"
+            android:textStyle="bold"
             android:text="@string/save" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>

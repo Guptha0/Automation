@@ -2,26 +2,34 @@
 <TabHost xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/tabhost"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/opsBackground">
 
     <LinearLayout
-        android:orientation="vertical"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="?attr/opsBackground"
+        android:orientation="vertical">
 
         <TabWidget
             android:id="@android:id/tabs"
-            android:layout_weight="0"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true" />
+            android:layout_height="@dimen/ops_bottom_bar_height"
+            android:layout_weight="0"
+            android:background="?attr/opsSurface"
+            android:divider="@null"
+            android:showDividers="none" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ops_border_width"
+            android:background="?attr/opsBorder" />
 
         <FrameLayout
             android:id="@android:id/tabcontent"
-            android:layout_weight="1"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="?attr/opsBackground" />
     </LinearLayout>
-
 </TabHost>

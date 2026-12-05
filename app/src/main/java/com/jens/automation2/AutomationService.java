@@ -6,6 +6,8 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.ActivityManager.RunningServiceInfo;
+import android.app.ForegroundServiceStartNotAllowedException;
+import android.app.MissingForegroundServiceTypeException;
 import android.app.Notification;
 import android.app.Notification.Builder;
 import android.app.NotificationChannel;
@@ -53,6 +55,7 @@ public class AutomationService extends Service implements OnInitListener
 	public static final String flavor_name_apk = "apkFlavor";
 	public static final String flavor_name_fdroid = "fdroidFlavor";
 	public static final String flavor_name_googleplay = "googlePlayFlavor";
+	public static final String flavor_name_lite = "liteFlavor";
 
 	final static String NOTIFICATION_CHANNEL_ID_SERVICE = "com.jens.automation2_service";
 	final static String NOTIFICATION_CHANNEL_NAME_SERVICE = "Service notification";
@@ -147,93 +150,29 @@ public class AutomationService extends Service implements OnInitListener
 
 	public boolean checkStartupRequirements(Context context, boolean startAtBoot)
 	{
-		if(Build.VERSION.SDK_INT >= 28)
+		if (!PermissionTiers.areCorePermissionsGranted(context))
 		{
-			if (!ActivityPermissions.havePermission(Manifest.permission.FOREGROUND_SERVICE, AutomationService.this))
-			{
-			/*
-				Don't have permission to start service. This is a show stopper.
-			 */
-				Miscellaneous.logEvent("e", "Permission", "Don't have permission to start foreground service. Will request it now.", 4);
-//			Toast.makeText(AutomationService.this, getResources().getString(R.string.appRequiresPermissiontoAccessExternalStorage), Toast.LENGTH_LONG).show();
-				ActivityPermissions.requestSpecificPermission(Manifest.permission.FOREGROUND_SERVICE);
-				return false;
-			}
-			else
-			{
-				if(Miscellaneous.getTargetSDK(Miscellaneous.getAnyContext()) >= 34 && !ActivityPermissions.havePermission(Manifest.permission.FOREGROUND_SERVICE_SPECIAL_USE, context))
-				{
-					Toast.makeText(context, context.getResources().getString(R.string.permissionForegroundServiceTypeSpecialUseRequired), Toast.LENGTH_LONG).show();
-					Miscellaneous.logEvent("e", "Permission", "Don't have permission FOREGROUND_SERVICE_SPECIAL_USE. Will request it now.", 4);
-					return false;
-				}
-			}
-		}
-
-		if (
-				PointOfInterest.getPointOfInterestCollection() == null
-							||
-				PointOfInterest.getPointOfInterestCollection().size() == 0
-							||
-				Rule.getRuleCollection() == null
-							||
-				Rule.getRuleCollection().size() == 0
-			)
-		{
-            if(
-                Rule.getRuleCollection().size() > 0
-                            &&
-                Rule.getRuleCollection().size() == ActivityPermissions.getAmountOfRulesWhichLackPermissions(Miscellaneous.getAnyContext())
-            )
-            {
-                Miscellaneous.logEvent("w", "AutomationService", "Don't have complete permissions for any defined rule. Not starting service.", 1);
-                Toast.makeText(context, context.getResources().getString(R.string.serviceWontStartPermissions), Toast.LENGTH_LONG).show();
-                return false;
-            }
-
-			if (startAtBoot)
-			{
-				/*
-				 * In case we start at boot the sd card may not have been mounted, yet.
-				 * We will wait 3 seconds and check and do this 3 times.
-				 */
-				if (!XmlFileInterface.settingsFile.exists())
-				{
-					for (int i = 0; i < 3; i++)
-					{
-						String state = Environment.getExternalStorageState();
-						if (!state.equals(Environment.MEDIA_MOUNTED))
-						{
-							try
-							{
-								Miscellaneous.logEvent("w", "AutoStart", "Service is started via boot. Settingsfile not available because storage is not mounted, yet. Waiting for 3 seconds.", 4);
-								Thread.sleep(3000);
-							}
-							catch (InterruptedException e)
-							{
-								e.printStackTrace();
-							}
-						}
-						if (XmlFileInterface.settingsFile.exists())
-							break;
-					}
-				}
-			}
-			PointOfInterest.loadPoisFromFile();
-			Rule.readFromFile();
-		}
-
-		//if still no POIs...
-		if (Rule.getRuleCollection() == null || Rule.getRuleCollection().size() == 0)
-		{
-			Miscellaneous.logEvent("w", "AutomationService", context.getResources().getString(R.string.serviceWontStart), 1);
-			Toast.makeText(context, context.getResources().getString(R.string.serviceWontStart), Toast.LENGTH_LONG).show();
+			Miscellaneous.logEvent("e", "Permission", "CORE permissions missing (FOREGROUND_SERVICE / SPECIAL_USE / POST_NOTIFICATIONS). Requesting CORE only.", 2);
+			ActivityPermissions.requestSpecificPermission(
+					PermissionTiers.getCorePermissions(Build.VERSION.SDK_INT).toArray(new String[0]));
 			return false;
 		}
-		else
+
+		try
 		{
-			return true;
+			if (PointOfInterest.getPointOfInterestCollection() == null || PointOfInterest.getPointOfInterestCollection().size() == 0)
+				PointOfInterest.loadPoisFromFile();
+			if (Rule.getRuleCollection() == null || Rule.getRuleCollection().size() == 0)
+				Rule.readFromFile();
 		}
+		catch (Exception e)
+		{
+			Miscellaneous.logEvent("w", "AutomationService", "Rule/POI load warning: " + e.getMessage(), 2);
+		}
+
+		// Always keep AutomationService active when CORE permissions are held;
+		// never block startup on optional, restricted, or per-rule permissions.
+		return true;
 	}
 
 	@Override
@@ -244,7 +183,8 @@ public class AutomationService extends Service implements OnInitListener
 		if (intent != null)
 		{
 			Bundle b = intent.getExtras();
-			startAtBoot = b.getBoolean("startAtBoot", false);
+			if (b != null)
+				startAtBoot = b.getBoolean("startAtBoot", false);
 
 			if(startAtBoot)
 				Settings.deviceStartDone = false;
@@ -258,8 +198,8 @@ public class AutomationService extends Service implements OnInitListener
 			startUpRoutine();
 
 			Intent myIntent = new Intent(this, ActivityMainTabLayout.class);
-			if(getApplicationContext().getApplicationInfo().targetSdkVersion >= 31)
-				myPendingIntent = PendingIntent.getActivity(this, 0, myIntent, PendingIntent.FLAG_MUTABLE);
+			if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+				myPendingIntent = PendingIntent.getActivity(this, 0, myIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 			else
 				myPendingIntent = PendingIntent.getActivity(this, 0, myIntent, 0);
 			notificationBuilder = createServiceNotificationBuilder();
@@ -469,7 +409,8 @@ public class AutomationService extends Service implements OnInitListener
 			if(displayNotification)
 			{
 				Intent intent = new Intent(AutomationService.this, ActivityPermissions.class);
-				PendingIntent pi = PendingIntent.getActivity(AutomationService.this, 0, intent, 0);
+				int piFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE : 0;
+				PendingIntent pi = PendingIntent.getActivity(AutomationService.this, 0, intent, piFlags);
 
 				Miscellaneous.logEvent("w", "Features disabled", "Features disabled because of rule " + rule, 5);
 
@@ -492,7 +433,8 @@ public class AutomationService extends Service implements OnInitListener
 			catch (ClassNotFoundException e)
 			{
 				Intent intent = new Intent(AutomationService.this, ActivityMainTabLayout.class);
-				PendingIntent pi = PendingIntent.getActivity(AutomationService.this, 0, intent, 0);
+				int piFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE : 0;
+				PendingIntent pi = PendingIntent.getActivity(AutomationService.this, 0, intent, piFlags);
 //				Miscellaneous.createDismissableNotification(getResources().getString(R.string.settingsReferringToRestrictedFeatures), ActivityPermissions.notificationIdPermissions, pi);
 
 				Miscellaneous.logEvent("w", "Features disabled", "Background location disabled because Google to blame.", 5);
@@ -533,18 +475,54 @@ public class AutomationService extends Service implements OnInitListener
 
 	public static void startAutomationService(Context context, boolean startAtBoot)
 	{
+		if (context == null)
+			return;
 		if(!(isMyServiceRunning(context)))
 		{
 			Intent myServiceIntent = new Intent(context, AutomationService.class);
 			myServiceIntent.putExtra("startAtBoot", startAtBoot);
 
-			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-				context.startForegroundService(myServiceIntent);
-			else
-				context.startService(myServiceIntent);
+			try
+			{
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+					context.startForegroundService(myServiceIntent);
+				else
+					context.startService(myServiceIntent);
+			}
+			catch (Exception e)
+			{
+				Miscellaneous.logEvent("w", "AutomationService", "Failed starting foreground service cleanly (fail-open): " + e.getMessage(), 1);
+				notifyForegroundServiceIssue(context, e.getMessage());
+			}
 		}
 		else
 			Miscellaneous.logEvent("i", "Service", "Service is already running.", 1);
+	}
+
+	private static void notifyForegroundServiceIssue(Context context, String detail)
+	{
+		try
+		{
+			NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+			if (nm == null)
+				return;
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+			{
+				NotificationChannel channel = Miscellaneous.getNotificationChannel(NOTIFICATION_CHANNEL_ID_SERVICE);
+				nm.createNotificationChannel(channel);
+			}
+			Intent openApp = new Intent(context, ActivityMainTabLayout.class);
+			PendingIntent pi = PendingIntent.getActivity(context, 4901, openApp, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+			NotificationCompat.Builder b = new NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID_SERVICE)
+					.setSmallIcon(R.drawable.ic_stat_automation)
+					.setContentTitle(context.getString(R.string.app_name))
+					.setContentText("Background service paused by Android OS. Tap to resume (incoming calls fail-open).")
+					.setStyle(new NotificationCompat.BigTextStyle().bigText("Android OS restricted foreground service launch (" + (detail != null ? detail : "FGS policy") + "). Incoming calls still ring normally. Tap to open the app."))
+					.setContentIntent(pi)
+					.setAutoCancel(true);
+			nm.notify(notificationIdRestrictions, b.build());
+		}
+		catch (Exception ignored) {}
 	}
 	
 	private void stopRoutine()
@@ -607,12 +585,16 @@ public class AutomationService extends Service implements OnInitListener
 			if (BuildConfig.FLAVOR.equals(AutomationService.flavor_name_googleplay))
 				builder.setSmallIcon(R.drawable.crane);
 			else
-				builder.setSmallIcon(R.drawable.ic_launcher);
+				builder.setSmallIcon(R.drawable.ic_stat_automation);
 		}
 
-//		builder.setContentText(textToDisplay);
-//		builder.setSmallIcon(icon);
-//		builder.setStyle(new NotificationCompat.BigTextStyle().bigText(textToDisplay));
+		Intent panicIntent = new Intent(AutomationService.getInstance(), PanicReceiver.class);
+		panicIntent.setAction(PanicReceiver.ACTION_PANIC_DISABLE);
+		int panicFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+			panicFlags |= PendingIntent.FLAG_IMMUTABLE;
+		PendingIntent panicPi = PendingIntent.getBroadcast(AutomationService.getInstance(), 4499, panicIntent, panicFlags);
+		builder.addAction(0, AutomationService.getInstance().getString(R.string.panicNotificationAction), panicPi);
 
 		return builder;
 	}
@@ -693,11 +675,53 @@ public class AutomationService extends Service implements OnInitListener
 			myNotification.flags |= Notification.FLAG_NO_CLEAR;
 //			    notificationManager.notify(notificationId, myNotification);
 
-//			if(Miscellaneous.getTargetSDK(Miscellaneous.getAnyContext()) >= 34)
-//				instance.startForeground(notificationId, myNotification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-//			else
-				instance.startForeground(notificationId, myNotification);
+			try
+			{
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+				{
+					instance.startForeground(notificationId, myNotification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+				}
+				else
+				{
+					instance.startForeground(notificationId, myNotification);
+				}
+			}
+			catch (SecurityException | IllegalStateException e)
+			{
+				Miscellaneous.logEvent("e", "AutomationService", "startForeground blocked by OS FGS policy (fail-open): " + e.getMessage(), 1);
+				notifyForegroundServiceIssue(instance, e.getMessage());
+			}
+			catch (RuntimeException e)
+			{
+				if (Build.VERSION.SDK_INT >= 34 && e instanceof MissingForegroundServiceTypeException)
+				{
+					Miscellaneous.logEvent("e", "AutomationService", "startForeground missing FGS type (fail-open): " + e.getMessage(), 1);
+					notifyForegroundServiceIssue(instance, e.getMessage());
+				}
+				else
+				{
+					throw e;
+				}
+			}
 		}
+	}
+
+	@Override
+	public void onTimeout(int startId)
+	{
+		Miscellaneous.logEvent("w", "AutomationService", "Foreground service onTimeout(startId=" + startId + ") invoked by OS; stopping cleanly.", 1);
+		stopRoutine();
+		isRunning = false;
+		stopSelf(startId);
+	}
+
+	@Override
+	public void onTimeout(int startId, int fgsType)
+	{
+		Miscellaneous.logEvent("w", "AutomationService", "Foreground service onTimeout(startId=" + startId + ", fgsType=" + fgsType + ") invoked by OS; stopping cleanly.", 1);
+		stopRoutine();
+		isRunning = false;
+		stopSelf(startId);
 	}
 
 	public class LocalBinder extends Binder

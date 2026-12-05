@@ -555,7 +555,12 @@ public class Rule implements Comparable<Rule>
 				try
 				{
                     Miscellaneous.logEvent("i", "RuleExecution", "Running action " + Rule.this.getActionSet().get(i).toStringShort() + " of rule " + Rule.this.getName(), 5);
-                    Rule.this.getActionSet().get(i).run(automationService, doToggle);
+                    boolean shouldContinue = Rule.this.getActionSet().get(i).runWithResult(automationService, doToggle);
+                    if(!shouldContinue)
+                    {
+                        Miscellaneous.logEvent("i", "RuleExecution", "Action " + Rule.this.getActionSet().get(i).toStringShort() + " aborted remaining actions of rule " + Rule.this.getName(), 3);
+                        break;
+                    }
 				}
 				catch(Exception e)
 				{
@@ -589,10 +594,30 @@ public class Rule implements Comparable<Rule>
 		}
 	}
 	
+	public static void recordExecutedRuleInHistory(Rule rule)
+	{
+		try
+		{
+			Rule.ruleRunHistory.add(0, rule);
+			Rule.lastActivatedRuleActivationTime = new Date();
+			while (ruleRunHistory.size() > Settings.rulesThatHaveBeenRanHistorySize)
+				ruleRunHistory.remove(ruleRunHistory.size() - 1);
+			StringBuilder history = new StringBuilder();
+			for (Rule r : ruleRunHistory)
+				history.append(r.getName()).append(", ");
+			if (history.length() > 2)
+				history.setLength(history.length() - 2);
+			Miscellaneous.logEvent("i", "Rule history", "Most recent first: " + history, 4);
+		}
+		catch (Exception e)
+		{
+			Miscellaneous.logEvent("e", "Rule history error", Log.getStackTraceString(e), 3);
+		}
+	}
+
 	public void activate(AutomationService automationService, boolean force)
 	{
-		ActivateRuleTask task = new ActivateRuleTask();
-        task.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, automationService, force);
+		ActionSequencer.activateRuleAsync(this, automationService, force);
 	}
 
 	public static ArrayList<Rule> findRuleCandidates(Trigger.Trigger_Enum triggerType)

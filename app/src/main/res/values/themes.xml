@@ -1,25 +1,114 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.Automation" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_500</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/teal_200</item>
-        <item name="colorSecondaryVariant">@color/teal_700</item>
-        <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor" tools:targetApi="l">?attr/colorPrimaryVariant</item>
-        <!-- Customize your theme here. -->
+    <!-- Ops Console Dark Theme (Default) -->
+    <style name="Theme.Ops.Dark" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/ops_dark_accent</item>
+        <item name="colorPrimaryVariant">@color/ops_dark_accent</item>
+        <item name="colorOnPrimary">@color/ops_dark_on_accent</item>
+        <item name="colorSecondary">@color/ops_dark_info</item>
+        <item name="colorSecondaryVariant">@color/ops_dark_info</item>
+        <item name="colorOnSecondary">@color/ops_dark_on_accent</item>
+        <item name="colorSurface">@color/ops_dark_surface</item>
+        <item name="colorOnSurface">@color/ops_dark_text_primary</item>
+        <item name="colorError">@color/ops_dark_danger</item>
+        <item name="android:windowBackground">@color/ops_dark_bg</item>
+        <item name="android:colorBackground">@color/ops_dark_bg</item>
+        <item name="android:textColorPrimary">@color/ops_dark_text_primary</item>
+        <item name="android:textColorSecondary">@color/ops_dark_text_secondary</item>
+        <item name="android:statusBarColor" tools:targetApi="l">@color/ops_dark_bg</item>
+        <item name="android:navigationBarColor" tools:targetApi="l">@color/ops_dark_bg</item>
+        <item name="colorAccent">@color/ops_dark_accent</item>
+
+        <!-- Semantic Ops Tokens -->
+        <item name="opsBackground">@color/ops_dark_bg</item>
+        <item name="opsSurface">@color/ops_dark_surface</item>
+        <item name="opsSurfaceRaised">@color/ops_dark_surface_raised</item>
+        <item name="opsBorder">@color/ops_dark_border</item>
+        <item name="opsTextPrimary">@color/ops_dark_text_primary</item>
+        <item name="opsTextSecondary">@color/ops_dark_text_secondary</item>
+        <item name="opsAccent">@color/ops_dark_accent</item>
+        <item name="opsAccentBg">@color/ops_dark_accent_bg</item>
+        <item name="opsOnAccent">@color/ops_dark_on_accent</item>
+        <item name="opsSuccess">@color/ops_dark_success</item>
+        <item name="opsSuccessBg">@color/ops_dark_success_bg</item>
+        <item name="opsWarning">@color/ops_dark_warning</item>
+        <item name="opsWarningBg">@color/ops_dark_warning_bg</item>
+        <item name="opsDanger">@color/ops_dark_danger</item>
+        <item name="opsDangerBg">@color/ops_dark_danger_bg</item>
+        <item name="opsOnDanger">@color/ops_dark_on_danger</item>
+        <item name="opsInfo">@color/ops_dark_info</item>
+        <item name="opsInfoBg">@color/ops_dark_info_bg</item>
+        <item name="opsIsLightTheme">false</item>
+
+        <!-- Default Comfortable Density -->
+        <item name="opsCardPadding">@dimen/ops_card_padding_comfortable</item>
+        <item name="opsRowPaddingVertical">@dimen/ops_row_vpad_comfortable</item>
+        <item name="opsSectionGap">@dimen/ops_section_gap_comfortable</item>
     </style>
 
-    <style name="AppTheme.NoActionBar">
+    <!-- Ops Console Light Theme -->
+    <style name="Theme.Ops.Light" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/ops_light_accent</item>
+        <item name="colorPrimaryVariant">@color/ops_light_accent</item>
+        <item name="colorOnPrimary">@color/ops_light_on_accent</item>
+        <item name="colorSecondary">@color/ops_light_info</item>
+        <item name="colorSecondaryVariant">@color/ops_light_info</item>
+        <item name="colorOnSecondary">@color/ops_light_on_accent</item>
+        <item name="colorSurface">@color/ops_light_surface</item>
+        <item name="colorOnSurface">@color/ops_light_text_primary</item>
+        <item name="colorError">@color/ops_light_danger</item>
+        <item name="android:windowBackground">@color/ops_light_bg</item>
+        <item name="android:colorBackground">@color/ops_light_bg</item>
+        <item name="android:textColorPrimary">@color/ops_light_text_primary</item>
+        <item name="android:textColorSecondary">@color/ops_light_text_secondary</item>
+        <item name="android:statusBarColor" tools:targetApi="l">@color/ops_light_bg</item>
+        <item name="android:navigationBarColor" tools:targetApi="l">@color/ops_light_bg</item>
+        <item name="colorAccent">@color/ops_light_accent</item>
+
+        <!-- Semantic Ops Tokens -->
+        <item name="opsBackground">@color/ops_light_bg</item>
+        <item name="opsSurface">@color/ops_light_surface</item>
+        <item name="opsSurfaceRaised">@color/ops_light_surface_raised</item>
+        <item name="opsBorder">@color/ops_light_border</item>
+        <item name="opsTextPrimary">@color/ops_light_text_primary</item>
+        <item name="opsTextSecondary">@color/ops_light_text_secondary</item>
+        <item name="opsAccent">@color/ops_light_accent</item>
+        <item name="opsAccentBg">@color/ops_light_accent_bg</item>
+        <item name="opsOnAccent">@color/ops_light_on_accent</item>
+        <item name="opsSuccess">@color/ops_light_success</item>
+        <item name="opsSuccessBg">@color/ops_light_success_bg</item>
+        <item name="opsWarning">@color/ops_light_warning</item>
+        <item name="opsWarningBg">@color/ops_light_warning_bg</item>
+        <item name="opsDanger">@color/ops_light_danger</item>
+        <item name="opsDangerBg">@color/ops_light_danger_bg</item>
+        <item name="opsOnDanger">@color/ops_light_on_danger</item>
+        <item name="opsInfo">@color/ops_light_info</item>
+        <item name="opsInfoBg">@color/ops_light_info_bg</item>
+        <item name="opsIsLightTheme">true</item>
+
+        <!-- Default Comfortable Density -->
+        <item name="opsCardPadding">@dimen/ops_card_padding_comfortable</item>
+        <item name="opsRowPaddingVertical">@dimen/ops_row_vpad_comfortable</item>
+        <item name="opsSectionGap">@dimen/ops_section_gap_comfortable</item>
+    </style>
+
+    <!-- DayNight resolves Light in day, Dark in night -->
+    <style name="Theme.Ops.DayNight" parent="Theme.Ops.Light" />
+
+    <!-- Legacy Material template theme preserved -->
+    <style name="Theme.Automation" parent="Theme.Ops.Dark" />
+
+    <style name="AppTheme.NoActionBar" parent="Theme.Ops.Dark">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
 
     <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
-
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+
+    <!-- Compact Density ThemeOverlay -->
+    <style name="ThemeOverlay.Ops.Compact" parent="">
+        <item name="opsCardPadding">@dimen/ops_card_padding_compact</item>
+        <item name="opsRowPaddingVertical">@dimen/ops_row_vpad_compact</item>
+        <item name="opsSectionGap">@dimen/ops_section_gap_compact</item>
+    </style>
 </resources>

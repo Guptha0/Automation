@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/opsBackground"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/ops_space_16">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/bDiagBack"
+                style="@style/Widget.Ops.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="Back" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ops_space_12"
+                android:layout_weight="1"
+                android:text="Doctor, Testers &amp; Templates"
+                android:textAppearance="@style/TextAppearance.Ops.Title" />
+        </LinearLayout>
+
+        <!-- 1. System Doctor Card -->
+        <LinearLayout
+            style="@style/Widget.Ops.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ops_space_12"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="SYSTEM DOCTOR &amp; DIAGNOSTIC REPORT"
+                android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+            <TextView
+                android:id="@+id/tvDoctorReportOutput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_8"
+                android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                android:textColor="?attr/opsTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_8"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/bCopyDoctorReport"
+                    style="@style/Widget.Ops.Button.Primary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/ops_space_4"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:text="Copy Redacted Report" />
+
+                <Button
+                    android:id="@+id/bOpenBatterySettings"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/ops_space_4"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:text="Battery Settings" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/bDiagReportProblem"
+                style="@style/Widget.Ops.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="48dp"
+                android:text="@string/reportProblemButton" />
+        </LinearLayout>
+
+        <!-- 2. Testers Card -->
+        <LinearLayout
+            style="@style/Widget.Ops.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ops_space_12"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="BRIDGE, TERMUX &amp; AUDIO TESTERS"
+                android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_8"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/bTestBridgeNow"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/ops_space_4"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:text="Bridge" />
+
+                <Button
+                    android:id="@+id/bTestTermuxNow"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/ops_space_4"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:text="Termux" />
+
+                <Button
+                    android:id="@+id/bTestAudioRouteNow"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:text="Audio" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvTesterResultOutput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_8"
+                android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                android:textColor="?attr/opsAccent" />
+        </LinearLayout>
+
+        <!-- 3. Simulate Incoming Call Card -->
+        <LinearLayout
+            style="@style/Widget.Ops.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ops_space_12"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="SIMULATE INCOMING CALL (DRY-RUN)"
+                android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+            <EditText
+                android:id="@+id/etDiagSimCaller"
+                style="@style/Widget.Ops.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_8"
+                android:hint="+15550199999"
+                android:importantForAutofill="no"
+                android:inputType="phone|textNoSuggestions" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <CheckBox
+                    android:id="@+id/cbDiagSimInContacts"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="In Contacts" />
+
+                <CheckBox
+                    android:id="@+id/cbDiagSimSpoof"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Spoof Failed" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/bRunSimIncomingCall"
+                style="@style/Widget.Ops.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="Simulate Incoming Call Pipeline" />
+
+            <TextView
+                android:id="@+id/tvSimCallOutput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_8"
+                android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                android:textColor="?attr/opsTextSecondary" />
+        </LinearLayout>
+
+        <!-- 4. Rule Templates Gallery Card -->
+        <LinearLayout
+            style="@style/Widget.Ops.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ops_space_12"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="RULE TEMPLATES GALLERY (7 PRESETS)"
+                android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+            <LinearLayout
+                android:id="@+id/llRuleTemplatesList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_8"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
