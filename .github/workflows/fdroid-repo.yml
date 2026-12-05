@@ -109,9 +109,9 @@ jobs:
         run: |
           set -euo pipefail
           WORK_DIR="$RUNNER_TEMP/fdroid-work"
-          mkdir -p "$WORK_DIR/repo" "$WORK_DIR/metadata/com.jens.automation2"
+          mkdir -p "$WORK_DIR/repo/icons" "$WORK_DIR/archive/icons" "$WORK_DIR/metadata/com.jens.automation2"
 
-          # Preserve existing gh-pages fdroid/repo index history when present
+          # Preserve existing gh-pages fdroid/repo and fdroid/archive index history when present
           if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
             git fetch origin gh-pages --depth=1
             mkdir -p "$RUNNER_TEMP/gh-pages-prev"
@@ -119,10 +119,18 @@ jobs:
             if [ -d "$RUNNER_TEMP/gh-pages-prev/fdroid/repo" ]; then
               cp -rn "$RUNNER_TEMP/gh-pages-prev/fdroid/repo/." "$WORK_DIR/repo/" || true
             fi
+            if [ -d "$RUNNER_TEMP/gh-pages-prev/fdroid/archive" ]; then
+              cp -rn "$RUNNER_TEMP/gh-pages-prev/fdroid/archive/." "$WORK_DIR/archive/" || true
+            fi
           fi
 
           cp fdroid/config.yml "$WORK_DIR/config.yml"
+          cp fastlane/metadata/android/en-US/images/icon.png "$WORK_DIR/icon.png"
           cp fastlane/metadata/android/en-US/images/icon.png "$WORK_DIR/repo_icon.png"
+          cp fastlane/metadata/android/en-US/images/icon.png "$WORK_DIR/repo/icons/icon.png"
+          cp fastlane/metadata/android/en-US/images/icon.png "$WORK_DIR/repo/icons/repo_icon.png"
+          cp fastlane/metadata/android/en-US/images/icon.png "$WORK_DIR/archive/icons/icon.png"
+          cp fastlane/metadata/android/en-US/images/icon.png "$WORK_DIR/archive/icons/repo_icon.png"
           cp app/build/outputs/apk/fdroidFlavor/release/app-fdroidFlavor-release.apk "$WORK_DIR/repo/"
           cp app/build/outputs/apk/liteFlavor/release/app-liteFlavor-release.apk "$WORK_DIR/repo/"
           cp -r fastlane/metadata/android/* "$WORK_DIR/metadata/com.jens.automation2/"
@@ -147,8 +155,11 @@ jobs:
           if [ -d "$RUNNER_TEMP/gh-pages-prev" ]; then
             cp -r "$RUNNER_TEMP/gh-pages-prev/." "$PUBLISH_DIR/" || true
           fi
-          rm -rf "$PUBLISH_DIR/fdroid/repo"
+          rm -rf "$PUBLISH_DIR/fdroid/repo" "$PUBLISH_DIR/fdroid/archive"
           cp -r "$RUNNER_TEMP/fdroid-work/repo" "$PUBLISH_DIR/fdroid/repo"
+          if [ -d "$RUNNER_TEMP/fdroid-work/archive" ]; then
+            cp -r "$RUNNER_TEMP/fdroid-work/archive" "$PUBLISH_DIR/fdroid/archive"
+          fi
           touch "$PUBLISH_DIR/.nojekyll"
 
           python -c '
