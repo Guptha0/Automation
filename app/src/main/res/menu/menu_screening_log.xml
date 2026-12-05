@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menuLogRetentionConfig"
+        android:title="@string/opsMenuFailsafeRetention" />
+    <item
+        android:id="@+id/menuLogExportCsv"
+        android:title="@string/exportCsv" />
+    <item
+        android:id="@+id/menuLogExportJson"
+        android:title="@string/exportJson" />
+    <item
+        android:id="@+id/menuLogClearAll"
+        android:title="@string/clearAll" />
+</menu>

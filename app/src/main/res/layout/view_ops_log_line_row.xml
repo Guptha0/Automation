@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="top"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/ops_space_4"
+    android:paddingBottom="@dimen/ops_space_4">
+
+    <TextView
+        android:id="@+id/tvOpsLogTimestamp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/ops_space_8"
+        android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+        android:textColor="?attr/opsTextSecondary" />
+
+    <TextView
+        android:id="@+id/tvOpsLogLevel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/ops_space_8"
+        android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvOpsLogMessage"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textAppearance="@style/TextAppearance.Ops.MonoLog"
+        android:textColor="?attr/opsTextPrimary" />
+</LinearLayout>

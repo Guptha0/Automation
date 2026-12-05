@@ -268,7 +268,10 @@ public class DateTimeListener extends BroadcastReceiver implements AutomationLis
 		{
 			Intent alarmIntent = new Intent(automationServiceRef, DateTimeListener.class);
 			if(alarmPendingIntent == null)
-				alarmPendingIntent = PendingIntent.getBroadcast(automationServiceRef, requestCode, alarmIntent, 0);
+			{
+				int piFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0;
+				alarmPendingIntent = PendingIntent.getBroadcast(automationServiceRef, requestCode, alarmIntent, piFlags);
+			}
 
 			centralAlarmManagerInstance.cancel(alarmPendingIntent);
 		}

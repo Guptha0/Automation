@@ -1,0 +1,24 @@
+Automation — What's New
+
+Version 2.1.1-hardened (versionCode 211)
+--------------------------------------
+* Custom Branding & Visual Polish
+  - Replaced default launcher graphics with custom metallic gear + cyan circuit-shield adaptive and legacy mipmap icons and monochrome status-bar vector icon.
+  - Updated About & Check for Updates dialog with zero-permission in-place upgrade preservation (schema tracking preserves Keystore tokens, VIP/block lists, and rules automatically).
+
+Version 2.1.0-hardened (versionCode 210)
+--------------------------------------
+* Fail-Open AI Call Screening & Ops Console UI
+  - Added Mission Control Overview, dark/light themes, comfortable/compact density, reduce-motion support, Canvas telemetry charts, searchable encrypted Call Screening Log Explorer, live session monitor, 7-day screening schedule grid, and 4-step Onboarding wizard.
+  - Renamed launcher display name to Automation Call Screener (retaining package ID com.jens.automation2 for seamless updates).
+  - Introduced minimal liteFlavor alongside apkFlavor, fdroidFlavor, and googlePlayFlavor.
+
+* Bridge Protocol v3 & Attack-Surface Hardening
+  - Enforced loopback-only bridge communication (127.0.0.1 / localhost / ::1) with HKDF-SHA256 key separation, mutual HMAC-SHA256 request/response signatures, +/-60s timestamp checks, anti-replay nonces, and randomized high pairing ports.
+  - Encrypted rule XML store with Keystore AES-256-GCM + HMAC-SHA256 tamper quarantine (RULEENC1:).
+  - Added Hardening Modes (Standard / Hardened / Paranoid) with optional unlock-required RSA-2048 OAEP + AES-GCM hybrid log protection (HYB1:).
+  - Restricted Termux RUN_COMMAND execution strictly to /data/data/com.termux/files/home/call_screener/*.sh with automatic one-time migration from legacy paths.
+
+* Execution Reliability, Guardrails & Security Center
+  - Added ActionSequencer with single-call screening mutex, cancellable waits on call end / Panic / Lockdown, action/runtime caps, and guaranteed finally audio cleanup.
+  - Added BiometricPrompt confirmation gate for sensitive rules and JSON rule imports (all imported rules start disabled), one-tap Lockdown, SMS rate caps, System Doctor redacted diagnostics, 7 call-screening rule templates, and offline About / Help / Contact Us screens.

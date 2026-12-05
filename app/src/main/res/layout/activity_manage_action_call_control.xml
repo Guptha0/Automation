@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="@dimen/default_margin">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvCallControlTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/actionAnswerPhoneCall"
+            android:textAppearance="@style/TextAppearance.AppCompat.Headline"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_cyber_card"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/tvCallControlPermStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Permission status: checking..."
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/bCallControlGrantPerm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/grantMissingPermissions" />
+        </LinearLayout>
+
+        <!-- Answer delay section -->
+        <LinearLayout
+            android:id="@+id/llAnswerDelaySection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_cyber_card"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/tvAnswerDelayValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Answer Delay: 1 second"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/sbAnswerDelay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:max="30"
+                android:progress="1" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Range: 0 to 30 seconds before calling TelecomManager.acceptRingingCall()."
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Speakerphone section -->
+        <LinearLayout
+            android:id="@+id/llSpeakerphoneSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_cyber_card"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <CheckBox
+                android:id="@+id/chkSpeakerphoneEnable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Force Speakerphone ON (uncheck to restore normal audio)" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Audio Routing Mode"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp">
+
+                <RadioButton
+                    android:id="@+id/rbAudioModeInCommunication"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="MODE_IN_COMMUNICATION (Recommended for Android 14/15)" />
+
+                <RadioButton
+                    android:id="@+id/rbAudioModeInCall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="MODE_IN_CALL" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/bSaveCallControl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:backgroundTint="@color/cyber_green_dim"
+            android:text="@string/save"
+            android:textColor="@color/cyber_bg_primary"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+</ScrollView>

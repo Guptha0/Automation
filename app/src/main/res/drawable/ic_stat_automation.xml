@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Monochrome status-bar silhouette: gear-notched shield with central hex core -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10.4,1.5h3.2l0.6,2.1c0.5,0.1 1.0,0.3 1.5,0.6l1.8,-1.2l2.3,2.3l-1.2,1.8c0.3,0.5 0.5,1.0 0.6,1.5l2.1,0.6v3.2l-2.1,0.6c-0.1,0.5 -0.3,1.0 -0.6,1.5l1.2,1.8l-2.3,2.3l-1.8,-1.2c-0.5,0.3 -1.0,0.5 -1.5,0.6l-0.6,2.1h-3.2l-0.6,-2.1c-0.5,-0.1 -1.0,-0.3 -1.5,-0.6l-1.8,1.2l-2.3,-2.3l1.2,-1.8c-0.3,-0.5 -0.5,-1.0 -0.6,-1.5L2.7,12.4V9.2l2.1,-0.6c0.1,-0.5 0.3,-1.0 0.6,-1.5L4.2,5.3l2.3,-2.3l1.8,1.2c0.5,-0.3 1.0,-0.5 1.5,-0.6L10.4,1.5zM12,5.8L7.2,7.9v4.1c0,3.1 2.0,5.9 4.8,6.8c2.8,-0.9 4.8,-3.7 4.8,-6.8V7.9L12,5.8zM12,8.1l2.8,1.6v3.2L12,14.5l-2.8,-1.6V9.7L12,8.1z" />
+</vector>

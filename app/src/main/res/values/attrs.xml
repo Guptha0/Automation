@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ops Console Semantic Color Tokens -->
+    <attr name="opsBackground" format="color" />
+    <attr name="opsSurface" format="color" />
+    <attr name="opsSurfaceRaised" format="color" />
+    <attr name="opsBorder" format="color" />
+    <attr name="opsTextPrimary" format="color" />
+    <attr name="opsTextSecondary" format="color" />
+    <attr name="opsAccent" format="color" />
+    <attr name="opsAccentBg" format="color" />
+    <attr name="opsOnAccent" format="color" />
+    <attr name="opsSuccess" format="color" />
+    <attr name="opsSuccessBg" format="color" />
+    <attr name="opsWarning" format="color" />
+    <attr name="opsWarningBg" format="color" />
+    <attr name="opsDanger" format="color" />
+    <attr name="opsDangerBg" format="color" />
+    <attr name="opsOnDanger" format="color" />
+    <attr name="opsInfo" format="color" />
+    <attr name="opsInfoBg" format="color" />
+    <attr name="opsIsLightTheme" format="boolean" />
+
+    <!-- Ops Console Spacing / Density Tokens -->
+    <attr name="opsCardPadding" format="dimension" />
+    <attr name="opsRowPaddingVertical" format="dimension" />
+    <attr name="opsSectionGap" format="dimension" />
+</resources>

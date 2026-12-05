@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:gravity="center"
+    android:minHeight="@dimen/ops_touch_min"
+    android:orientation="vertical"
+    android:paddingStart="2dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="2dp"
+    android:paddingBottom="4dp">
+
+    <View
+        android:id="@+id/vOpsTabIndicator"
+        android:layout_width="24dp"
+        android:layout_height="2dp"
+        android:layout_marginBottom="4dp"
+        android:background="?attr/opsAccent"
+        android:visibility="invisible" />
+
+    <ImageView
+        android:id="@+id/ivOpsTabIcon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/tvOpsTabLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textSize="11sp" />
+</LinearLayout>

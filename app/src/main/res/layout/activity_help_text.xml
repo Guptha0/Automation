@@ -1,278 +1,155 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-	    android:layout_width="match_parent"
-	    android:layout_height="fill_parent"
-	    android:layout_weight="30" >
-	    
-	<LinearLayout
-	    android:layout_width="match_parent"
-	    android:layout_height="wrap_content"
-	    android:orientation="vertical" >
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/opsBackground"
+    android:orientation="vertical">
 
-		<LinearLayout 
-		    android:layout_marginTop="10dp"
-		    android:orientation="horizontal"
-		    android:layout_width="match_parent"
-		    android:layout_height="wrap_content"
-			android:background="@color/cardview_shadow_start_color" >
-		    
-		    <TextView
-			    android:id="@+id/etActivityOrActionPath"
-		        android:layout_width="wrap_content"
-		        android:layout_height="wrap_content"
-		        android:text="@string/general"
-		        android:layout_marginLeft="10dp"
-		        android:textAppearance="?android:attr/textAppearanceLarge" />
-		    
-		</LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/opsSurface"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/ops_space_12"
+        android:paddingEnd="@dimen/ops_space_16">
 
-		<LinearLayout
-		    android:layout_width="match_parent"
-		    android:layout_height="wrap_content"
-		    android:orientation="vertical" 
-		    android:layout_margin="10dp" >
-		    
-			<TextView
-			    android:id="@+id/textView2"
-			    android:layout_width="wrap_content"
-			    android:layout_height="wrap_content"
-			    android:text="@string/generalText" />
+        <ImageButton
+            android:id="@+id/bHelpBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/opsBack"
+            android:rotation="180"
+            android:src="@drawable/ic_ops_play"
+            android:tint="?attr/opsTextPrimary" />
 
-		</LinearLayout>
-    
-		<LinearLayout 
-		    android:layout_marginTop="10dp"
-		    android:orientation="horizontal"
-		    android:layout_width="match_parent"
-		    android:layout_height="wrap_content"
-		    android:background="@color/cardview_shadow_start_color" >
-		    
-		    <TextView
-	        	android:id="@+id/tvPoiTitle"
-		        android:layout_width="wrap_content"
-		        android:layout_height="wrap_content"
-		        android:text="@string/pois"
-		        android:layout_marginLeft="10dp"
-		        android:textAppearance="?android:attr/textAppearanceLarge" />
-		    
-		</LinearLayout>
-	
-		<LinearLayout
-		    android:layout_width="match_parent"
-		    android:layout_height="wrap_content"
-		    android:orientation="vertical" 
-		    android:layout_margin="10dp" >
-		    
-		    <TextView
-		        android:id="@+id/tvPoiHelpText"
-		        android:layout_width="wrap_content"
-		        android:layout_height="wrap_content"
-		        android:text="@string/helpTextPoi" />
-		    
-    	</LinearLayout>
-    	
-    
-		<LinearLayout 
-		    android:layout_marginTop="10dp"
-		    android:orientation="horizontal"
-		    android:layout_width="match_parent"
-		    android:layout_height="wrap_content"
-		    android:background="@color/cardview_shadow_start_color" >
-		    
-		    <TextView
-		    	android:id="@+id/tvRuleTitle"
-		        android:layout_width="wrap_content"
-		        android:layout_height="wrap_content"
-		        android:text="@string/rules"
-		        android:layout_marginLeft="10dp"
-		        android:textAppearance="?android:attr/textAppearanceLarge" />
-		    
-		</LinearLayout>
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ops_space_8"
+            android:layout_weight="1"
+            android:text="@string/helpTitle"
+            android:textAppearance="@style/TextAppearance.Ops.Title" />
+    </LinearLayout>
 
-		<LinearLayout
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:orientation="vertical"
-			android:layout_margin="10dp" >
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ops_border_width"
+        android:background="?attr/opsBorder" />
 
-			<TextView
-				android:id="@+id/tvRuleHelpText"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="@string/helpTextRules" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-		</LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/ops_space_16">
 
+            <!-- Getting Started 3-Step Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-		<LinearLayout
-			android:layout_marginTop="10dp"
-			android:orientation="horizontal"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:background="@color/cardview_shadow_start_color" >
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="GETTING STARTED (3 STEPS)"
+                    android:textAppearance="@style/TextAppearance.Ops.Section" />
 
-			<TextView
-				android:id="@+id/tvProfileTitle"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="@string/profiles"
-				android:layout_marginLeft="10dp"
-				android:textAppearance="?android:attr/textAppearanceLarge" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="1. Grant core permissions (Phone, Contacts if Unknown-only mode, Call Screening role on Android 10+).\n2. Pair your local Termux bridge (127.0.0.1, Protocol v3 HMAC token in ~/call_screener).\n3. Run Simulate Call in System Doctor to verify decisions without affecting live calls."
+                    android:textAppearance="@style/TextAppearance.Ops.Body" />
+            </LinearLayout>
 
-		</LinearLayout>
+            <!-- Troubleshooting Actions Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical">
 
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="TROUBLESHOOTING &amp; CONTACT"
+                    android:textAppearance="@style/TextAppearance.Ops.Section" />
 
-		<LinearLayout
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:orientation="vertical"
-			android:layout_margin="10dp" >
+                <Button
+                    android:id="@+id/bHelpOpenDoctor"
+                    style="@style/Widget.Ops.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="48dp"
+                    android:text="Open System Doctor &amp; Simulate Call" />
 
-			<TextView
-				android:id="@+id/tvProfileHelpText"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="@string/helpTextProfiles" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
 
-		</LinearLayout>
+                    <Button
+                        android:id="@+id/bHelpAppInfo"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:text="Open App Info" />
 
-  
-		<LinearLayout 
-		    android:layout_marginTop="10dp"
-		    android:orientation="horizontal"
-		    android:layout_width="match_parent"
-		    android:layout_height="wrap_content"
-		    android:background="@color/cardview_shadow_start_color" >
-	    	<TextView
-		        android:layout_width="wrap_content"
-		        android:layout_height="wrap_content"
-		    	android:layout_marginLeft="10dp"
-		        android:text="@string/toggleableRules"
-		        android:textAppearance="?android:attr/textAppearanceLarge" />
-	    </LinearLayout>
-	
-		<LinearLayout
-		    android:layout_width="match_parent"
-		    android:layout_height="wrap_content"
-		    android:orientation="vertical" 
-		    android:layout_margin="10dp" >
-		    <TextView
-		        android:id="@+id/tvToggableHelpText"
-		        android:layout_width="wrap_content"
-		        android:layout_height="wrap_content"
-		        android:text="@string/helpTextToggleable" />
-	    </LinearLayout>
-	    	
-  
-		<LinearLayout 
-		    android:layout_marginTop="10dp"
-		    android:orientation="horizontal"
-		    android:layout_width="match_parent"
-		    android:layout_height="wrap_content"
-		    android:background="@color/cardview_shadow_start_color" >
-	    	<TextView
-		        android:id="@+id/tvTimeFrameTitle"
-		        android:layout_width="wrap_content"
-		        android:layout_height="wrap_content"
-		    	android:layout_marginLeft="10dp"
-		        android:text="@string/timeframes"
-		        android:textAppearance="?android:attr/textAppearanceLarge" />
-	    </LinearLayout>
-	
-		<LinearLayout
-		    android:layout_width="match_parent"
-		    android:layout_height="wrap_content"
-		    android:orientation="vertical" 
-		    android:layout_margin="10dp" >
-		    <TextView
-		        android:id="@+id/tvLastRule"
-		        android:layout_width="wrap_content"
-		        android:layout_height="wrap_content"
-		        android:text="@string/helpTextTimeFrame" />
-	    </LinearLayout>
-    
+                    <Button
+                        android:id="@+id/bHelpBattery"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:text="Battery Settings" />
+                </LinearLayout>
 
-		<LinearLayout 
-		    android:layout_marginTop="10dp"
-		    android:orientation="horizontal"
-		    android:layout_width="match_parent"
-		    android:layout_height="wrap_content"
-		    android:background="@color/cardview_shadow_start_color" >
-  
-	    	<TextView
-		        android:id="@+id/tvProcessMonitoringTitle"
-		        android:layout_width="wrap_content"
-		        android:layout_height="wrap_content"
-		    	android:layout_marginLeft="10dp"
-		        android:text="@string/processMonitoring"
-		        android:textAppearance="?android:attr/textAppearanceLarge" />
-		</LinearLayout>
-	
-		<LinearLayout
-		    android:layout_width="match_parent"
-		    android:layout_height="wrap_content"
-		    android:orientation="vertical" 
-		    android:layout_margin="10dp" >
-		    <TextView
-		        android:id="@+id/tvProcessMonitoringHelpText"
-		        android:layout_width="wrap_content"
-		        android:layout_height="wrap_content"
-		        android:text="@string/helpTextProcessMonitoring" />
-		</LinearLayout>
+                <Button
+                    android:id="@+id/bHelpContactUs"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="48dp"
+                    android:text="@string/aboutRowContact" />
+            </LinearLayout>
 
-		<LinearLayout
-			android:layout_marginTop="10dp"
-			android:orientation="horizontal"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:background="@color/cardview_shadow_start_color" >
+            <!-- Expandable FAQ Container -->
+            <LinearLayout
+                android:id="@+id/llHelpFaqContainer"
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical" />
 
-			<TextView
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:layout_marginLeft="10dp"
-				android:text="@string/soundSettings"
-				android:textAppearance="?android:attr/textAppearanceLarge" />
-		</LinearLayout>
-
-		<LinearLayout
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:orientation="vertical"
-			android:layout_margin="10dp" >
-			<TextView
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="@string/helpTextSound" />
-		</LinearLayout>
-
-		<LinearLayout
-			android:layout_marginTop="10dp"
-			android:orientation="horizontal"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:background="@color/cardview_shadow_start_color" >
-
-			<TextView
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:layout_marginLeft="10dp"
-				android:text="@string/helpTitleEnergySaving"
-				android:textAppearance="?android:attr/textAppearanceLarge" />
-		</LinearLayout>
-
-		<LinearLayout
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:orientation="vertical"
-			android:layout_margin="10dp" >
-			<TextView
-				android:id="@+id/tvHelpTextEnergySaving"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="@string/helpTextEnergySaving" />
-		</LinearLayout>
-
-	</LinearLayout>
-
-</ScrollView>
+            <!-- Legacy Energy Saving Reference (preserved for backward layout compat) -->
+            <TextView
+                android:id="@+id/tvHelpTextEnergySaving"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:padding="8dp"
+                android:text="@string/helpTextEnergySaving"
+                android:textAppearance="@style/TextAppearance.Ops.Caption" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

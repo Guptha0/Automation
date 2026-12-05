@@ -18,6 +18,20 @@
 	        android:layout_height="wrap_content"
 	        android:text="@string/addRule" />
 
+	    <Button
+	        android:id="@+id/bImportRulesJson"
+	        android:layout_width="wrap_content"
+	        android:layout_height="wrap_content"
+	        android:layout_marginStart="6dp"
+	        android:text="Import" />
+
+	    <Button
+	        android:id="@+id/bExportRulesJson"
+	        android:layout_width="wrap_content"
+	        android:layout_height="wrap_content"
+	        android:layout_marginStart="6dp"
+	        android:text="Export" />
+
 		<TextView
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
@@ -48,7 +62,7 @@
 	    android:orientation="horizontal"
 	    android:layout_width="match_parent"
 	    android:layout_height="wrap_content"
-	    android:background="@color/cardview_shadow_start_color" >
+	    android:background="@color/cyber_bg_surface" >
 	
 	    <TextView
 	        android:id="@+id/tvLastRule"

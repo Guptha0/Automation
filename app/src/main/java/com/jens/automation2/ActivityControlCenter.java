@@ -56,20 +56,28 @@ public class ActivityControlCenter extends Activity
             }
         });
 
+        Button bAboutAndLicenses = (Button) findViewById(R.id.bAboutAndLicenses);
+        if (bAboutAndLicenses != null)
+        {
+            bAboutAndLicenses.setOnClickListener(v -> startActivity(new Intent(ActivityControlCenter.this, ActivityAbout.class)));
+        }
+
+        Button bHelpAndSupport = (Button) findViewById(R.id.bMoreHelpAndSupport);
+        if (bHelpAndSupport != null)
+        {
+            bHelpAndSupport.setOnClickListener(v -> startActivity(new Intent(ActivityControlCenter.this, ActivityHelp.class)));
+        }
+
         chkShareConfigAndLog = (CheckBox)findViewById(R.id.chkShareConfigAndLog);
+        if (chkShareConfigAndLog != null)
+            chkShareConfigAndLog.setVisibility(View.GONE);
         bSendEmailToDev = (Button) findViewById(R.id.bSendEmailToDev);
         bSendEmailToDev.setOnClickListener(new View.OnClickListener()
         {
             @Override
             public void onClick(View v)
             {
-                if(chkShareConfigAndLog.isChecked())
-                    getShareConfigAndLogDialogue(ActivityControlCenter.this).show();
-                else
-                {
-                    String subject = "Automation";
-                    Miscellaneous.sendEmail(ActivityControlCenter.this, "android-development@gmx.de", "Automation logs", getSystemInfo(), null);
-                }
+                ContactUsHelper.showContactChooserDialog(ActivityControlCenter.this);
             }
         });
 
@@ -93,6 +101,17 @@ public class ActivityControlCenter extends Activity
                 startActivityForResult(myIntent, requestCodeMoreSettings);
             }
         });
+
+        Button bSec = findViewById(R.id.bMoreSecurityPosture);
+        if (bSec != null) bSec.setOnClickListener(v -> startActivity(new Intent(this, ActivitySecurityPosture.class)));
+        Button bTok = findViewById(R.id.bMoreBridgeToken);
+        if (bTok != null) bTok.setOnClickListener(v -> startActivity(new Intent(this, ActivityBridgeToken.class)));
+        Button bSmart = findViewById(R.id.bMoreSmartRules);
+        if (bSmart != null) bSmart.setOnClickListener(v -> startActivity(new Intent(this, ActivitySmartScreeningSettings.class)));
+        Button bLive = findViewById(R.id.bMoreLiveTranscript);
+        if (bLive != null) bLive.setOnClickListener(v -> startActivity(new Intent(this, ActivityLiveTranscript.class)));
+        Button bOnb = findViewById(R.id.bMoreOnboarding);
+        if (bOnb != null) bOnb.setOnClickListener(v -> startActivity(new Intent(this, ActivityOnboarding.class)));
 
         bImportConfiguration = (Button) findViewById(R.id.bImportConfiguration);
         bImportConfiguration.setOnClickListener(new View.OnClickListener()

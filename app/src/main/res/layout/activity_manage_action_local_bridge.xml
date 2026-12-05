@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="@dimen/default_margin">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/actionLocalBridge"
+            android:textAppearance="@style/TextAppearance.AppCompat.Headline"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Synchronous HttpURLConnection GET/POST for local AI Call Screening bridge (e.g. http://127.0.0.1:5001/status)."
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Endpoint URL"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etBridgeUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="http://127.0.0.1:5001/status"
+            android:inputType="textUri" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="HTTP Method"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rbBridgeGet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="GET" />
+
+            <RadioButton
+                android:id="@+id/rbBridgePost"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:text="POST" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="JSON POST Body (optional, supports [phonenr])"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etBridgeJsonBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="{&quot;enabled&quot;: true}"
+            android:inputType="textMultiLine" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_cyber_card"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="JSON Branch Condition"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/etBridgeBranchKey"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="JSON key (e.g. call_screening)"
+                android:inputType="text" />
+
+            <EditText
+                android:id="@+id/etBridgeExpectedValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Expected value (e.g. true)"
+                android:inputType="text" />
+
+            <CheckBox
+                android:id="@+id/chkBridgeAbortOnMismatch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Abort remaining rule actions if key mismatches or bridge is offline" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/bBridgeTestEndpoint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Test Endpoint Now" />
+
+        <TextView
+            android:id="@+id/tvBridgeTestOutput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text=""
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/bSaveLocalBridge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/cyber_green_dim"
+            android:text="@string/save"
+            android:textColor="@color/cyber_bg_primary"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+</ScrollView>

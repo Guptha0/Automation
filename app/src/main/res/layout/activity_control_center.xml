@@ -1,137 +1,270 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_margin="@dimen/default_margin" >
+    android:layout_height="match_parent"
+    android:background="?attr/opsBackground"
+    android:orientation="vertical">
 
-    <androidx.appcompat.widget.LinearLayoutCompat
-        xmlns:android="http://schemas.android.com/apk/res/android"
-        android:orientation="vertical"
-        android:layout_height="match_parent"
-        android:layout_width="match_parent">
+    <!-- Top Control Plane Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/opsSurface"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/ops_space_16"
+        android:paddingEnd="@dimen/ops_space_16">
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.AppCompat.Headline"
+            android:layout_weight="1"
             android:text="@string/controlCenter"
-            android:layout_marginBottom="@dimen/default_margin"/>
-
-        <Button
-            android:id="@+id/bMoreSettings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings" />
-
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_span="2"
-            android:layout_height="1dp"
-            android:layout_margin="@dimen/default_margin"
-            android:background="#aa000000" />
+            android:textAppearance="@style/TextAppearance.Ops.Title" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/default_margin"
-            android:text="@string/importExportExplanation" />
-
-        <Button
-            android:id="@+id/bImportConfiguration"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/importConfiguration" />
-
-        <Button
-            android:id="@+id/bExportConfiguration"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/exportConfiguration" />
-
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_span="2"
-            android:layout_height="1dp"
-            android:layout_margin="@dimen/default_margin"
-            android:background="#aa000000" />
-
-        <Button
-            android:id="@+id/bVolumeTest"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/volumeTest" />
-
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_span="2"
-            android:layout_height="1dp"
-            android:layout_margin="@dimen/default_margin"
-            android:background="#aa000000" />
-
-        <Button
-            android:id="@+id/bSettingsSetToDefault"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/defaultSettings" />
-
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_span="2"
-            android:layout_height="1dp"
-            android:layout_margin="@dimen/default_margin"
-            android:background="#aa000000" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/default_margin"
-            android:text="@string/emailPretext" />
-
-        <CheckBox
-            android:id="@+id/chkShareConfigAndLog"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:text="@string/shareConfigAndLogFilesWithDev" />
+            android:fontFamily="monospace"
+            android:text="CONTROL PLANE"
+            android:textColor="?attr/opsAccent"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
-        <Button
-            android:id="@+id/bSendEmailToDev"
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ops_border_width"
+        android:background="?attr/opsBorder" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/default_margin"
-            android:text="@string/sendEmailToDev" />
+            android:orientation="vertical"
+            android:padding="@dimen/ops_space_16">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/logsExplanation" />
+            <!-- Control Plane Shortcuts Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_span="2"
-            android:layout_height="1dp"
-            android:layout_margin="@dimen/default_margin"
-            android:background="#aa000000" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/opsCatControlPlane"
+                    android:textAppearance="@style/TextAppearance.Ops.Section" />
 
-        <TextView
-            android:id="@+id/tvFileStoreLocation"
-            android:layout_marginVertical="@dimen/default_margin"
-            android:layout_gravity="center_horizontal"
-            android:gravity="center_horizontal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+                <Button
+                    android:id="@+id/bMoreSecurityPosture"
+                    style="@style/Widget.Ops.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/opsSecurityPostureTitle" />
 
-        <TextView
-            android:id="@+id/tvAppVersion"
-            android:layout_marginTop="@dimen/default_margin"
-            android:layout_marginVertical="@dimen/default_margin"
-            android:layout_gravity="center_horizontal"
-            android:gravity="center_horizontal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+                <Button
+                    android:id="@+id/bMoreBridgeToken"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/manageBridgeToken" />
 
-    </androidx.appcompat.widget.LinearLayoutCompat>
+                <Button
+                    android:id="@+id/bMoreSmartRules"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/smartRulesAndRole" />
 
-</ScrollView>
+                <Button
+                    android:id="@+id/bMoreLiveTranscript"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/openLiveTranscript" />
+
+                <Button
+                    android:id="@+id/bMoreSettings"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/settings" />
+
+                <Button
+                    android:id="@+id/bMoreOnboarding"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/opsOnbLaunchWizard" />
+            </LinearLayout>
+
+            <!-- Backup / Import / Export Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="CONFIGURATION &amp; DIAGNOSTICS"
+                    android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:text="@string/importExportExplanation"
+                    android:textAppearance="@style/TextAppearance.Ops.Caption" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/bImportConfiguration"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:text="@string/importConfiguration" />
+
+                    <Button
+                        android:id="@+id/bExportConfiguration"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:text="@string/exportConfiguration" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/bVolumeTest"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:text="@string/volumeTest" />
+
+                    <Button
+                        android:id="@+id/bSettingsSetToDefault"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:text="@string/defaultSettings" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/bAboutAndLicenses"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:text="@string/aboutLicensesButton" />
+
+                    <Button
+                        android:id="@+id/bMoreHelpAndSupport"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:text="@string/helpButtonLabel" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Support Logs & Storage Diagnostics -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/emailPretext"
+                    android:textAppearance="@style/TextAppearance.Ops.Caption" />
+
+                <CheckBox
+                    android:id="@+id/chkShareConfigAndLog"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:minHeight="@dimen/ops_touch_min"
+                    android:text="@string/shareConfigAndLogFilesWithDev"
+                    android:textColor="?attr/opsTextPrimary" />
+
+                <Button
+                    android:id="@+id/bSendEmailToDev"
+                    style="@style/Widget.Ops.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:minHeight="48dp"
+                    android:text="@string/aboutRowContact" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:text="@string/logsExplanation"
+                    android:textAppearance="@style/TextAppearance.Ops.Caption" />
+
+                <TextView
+                    android:id="@+id/tvFileStoreLocation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:textAppearance="@style/TextAppearance.Ops.MonoCode" />
+
+                <TextView
+                    android:id="@+id/tvAppVersion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                    android:textColor="?attr/opsAccent" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

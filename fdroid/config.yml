@@ -1,0 +1,11 @@
+# Public metadata configuration for Automation's self-hosted F-Droid repository.
+# Signing keystore credentials are never stored here; CI injects them transiently in $RUNNER_TEMP.
+repo_url: "https://guptha0.github.io/Automation/fdroid/repo"
+repo_name: "Automation Official F-Droid Repo"
+repo_description: "Official self-hosted F-Droid repository for Automation (com.jens.automation2) — privacy-first automation & fail-open AI call screening (FOSS fdroidFlavor and minimal liteFlavor builds)."
+repo_icon: "repo_icon.png"
+
+archive_older: 3
+repo_max_age: 0
+make_current_version_link: true
+update_stats: false

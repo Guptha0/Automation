@@ -1,1 +1,1 @@
-Automate stuff on your device by creating rules.
+Privacy-first rule automation engine and fail-open AI Call Screening controller.

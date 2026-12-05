@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/ops_space_12"
+    android:paddingBottom="@dimen/ops_space_4">
+
+    <TextView
+        android:id="@+id/tvOpsSectionTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+    <TextView
+        android:id="@+id/tvOpsSectionAction"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:minHeight="36dp"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/ops_space_8"
+        android:paddingEnd="@dimen/ops_space_4"
+        android:textColor="?attr/opsAccent"
+        android:textSize="@dimen/ops_text_caption"
+        android:visibility="gone" />
+</LinearLayout>

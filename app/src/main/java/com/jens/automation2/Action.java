@@ -56,11 +56,40 @@ public class Action
 		setVariable,
 		startPhoneCall,
 		stopPhoneCall,
+		answerPhoneCall,
+		setSpeakerphone,
+		localBridge,
+		termuxCommand,
 		copyToClipboard,
 		setLocationService,
 		sendTextMessage,
 		takeScreenshot,
-        setSystemSetting;
+        setSystemSetting,
+		toggleFlashlight,
+		setRingerOrDnd,
+		setVolumeLevel,
+		modifyCallerList,
+		toggleBridgeHelper,
+		writeLogEntry,
+		openUrl;
+
+		public boolean isSensitiveAction()
+		{
+			switch (this)
+			{
+				case termuxCommand:
+				case sendTextMessage:
+				case localBridge:
+				case triggerUrl:
+				case startOtherActivity:
+				case sendBroadcast:
+				case runExecutable:
+				case openUrl:
+					return true;
+				default:
+					return false;
+			}
+		}
 
 		public String getFullName(Context context)
 		{
@@ -126,6 +155,14 @@ public class Action
 					return context.getResources().getString(R.string.startPhoneCall);
 				case stopPhoneCall:
 					return context.getResources().getString(R.string.endPhoneCall);
+				case answerPhoneCall:
+					return context.getResources().getString(R.string.actionAnswerPhoneCall);
+				case setSpeakerphone:
+					return context.getResources().getString(R.string.actionSpeakerphoneRouting);
+				case localBridge:
+					return context.getResources().getString(R.string.actionLocalBridge);
+				case termuxCommand:
+					return context.getResources().getString(R.string.actionRunTermuxScript);
 				case copyToClipboard:
 					return context.getResources().getString(R.string.copyTextToClipboard);
 				case takeScreenshot:
@@ -134,6 +171,20 @@ public class Action
 					return context.getResources().getString(R.string.setLocationServiceCapital);
                 case setSystemSetting:
                     return context.getResources().getString(R.string.setSystemSettingCapital);
+				case toggleFlashlight:
+					return context.getResources().getString(R.string.actionToggleFlashlight);
+				case setRingerOrDnd:
+					return context.getResources().getString(R.string.actionSetRingerOrDnd);
+				case setVolumeLevel:
+					return context.getResources().getString(R.string.actionSetVolumeLevel);
+				case modifyCallerList:
+					return context.getResources().getString(R.string.actionModifyCallerList);
+				case toggleBridgeHelper:
+					return context.getResources().getString(R.string.actionToggleBridgeHelper);
+				case writeLogEntry:
+					return context.getResources().getString(R.string.actionWriteLogEntry);
+				case openUrl:
+					return context.getResources().getString(R.string.actionOpenUrl);
 				default:
 					return "Unknown";
 			}
@@ -143,6 +194,34 @@ public class Action
 	private Action_Enum action;
 	private boolean parameter1 = false;
 	private String parameter2 = "";
+	private long timeoutMs = 0L;
+	private ActionSequencer.FailurePolicy failurePolicy = ActionSequencer.FailurePolicy.CONTINUE;
+	private boolean cleanupStep = false;
+
+	public long getTimeoutMs()
+	{
+		return timeoutMs;
+	}
+	public void setTimeoutMs(long timeoutMs)
+	{
+		this.timeoutMs = Math.max(0L, timeoutMs);
+	}
+	public ActionSequencer.FailurePolicy getFailurePolicy()
+	{
+		return failurePolicy != null ? failurePolicy : ActionSequencer.FailurePolicy.CONTINUE;
+	}
+	public void setFailurePolicy(ActionSequencer.FailurePolicy failurePolicy)
+	{
+		this.failurePolicy = failurePolicy != null ? failurePolicy : ActionSequencer.FailurePolicy.CONTINUE;
+	}
+	public boolean isCleanupStep()
+	{
+		return cleanupStep;
+	}
+	public void setCleanupStep(boolean cleanupStep)
+	{
+		this.cleanupStep = cleanupStep;
+	}
 
 	public Action_Enum getAction()
 	{
@@ -299,6 +378,69 @@ public class Action
 				case stopPhoneCall:
 					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.endPhoneCall));
 					break;
+				case answerPhoneCall:
+				{
+					int delaySec = 0;
+					try { if (parameter2 != null && !parameter2.isEmpty()) delaySec = Integer.parseInt(parameter2.trim()); } catch (Exception ignored) {}
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.actionAnswerPhoneCall) + " (delay: " + delaySec + "s)");
+					break;
+				}
+				case setSpeakerphone:
+				{
+					String modeLabel = "MODE_IN_COMMUNICATION";
+					try
+					{
+						if (parameter2 != null && Integer.parseInt(parameter2.trim()) == CallControlAction.AUDIO_MODE_IN_CALL)
+							modeLabel = "MODE_IN_CALL";
+					}
+					catch (Exception ignored) {}
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.actionSpeakerphoneRouting)
+							+ " (" + (parameter1 ? "ON" : "OFF") + ", " + modeLabel + ")");
+					break;
+				}
+				case toggleFlashlight:
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.actionToggleFlashlight)
+							+ " (" + (parameter1 ? "ON" : "OFF") + ")");
+					break;
+				case setRingerOrDnd:
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.actionSetRingerOrDnd));
+					break;
+				case setVolumeLevel:
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.actionSetVolumeLevel)
+							+ (parameter1 ? " (Restore)" : ""));
+					break;
+				case modifyCallerList:
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.actionModifyCallerList));
+					break;
+				case toggleBridgeHelper:
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.actionToggleBridgeHelper)
+							+ " (" + (parameter1 ? "Pause" : "Resume") + ")");
+					break;
+				case writeLogEntry:
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.actionWriteLogEntry));
+					break;
+				case openUrl:
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.actionOpenUrl));
+					break;
+				case localBridge:
+				{
+					String[] bridgeParts = parameter2 != null ? parameter2.split(Action.actionParameter2Split, -1) : new String[0];
+					String bUrl = bridgeParts.length > 0 && !bridgeParts[0].isEmpty() ? bridgeParts[0] : LocalBridgeAction.DEFAULT_STATUS_URL;
+					String bMethod = bridgeParts.length > 1 && !bridgeParts[1].isEmpty() ? bridgeParts[1] : LocalBridgeAction.METHOD_GET;
+					String bKey = bridgeParts.length > 3 ? bridgeParts[3] : "";
+					String bVal = bridgeParts.length > 4 ? bridgeParts[4] : "";
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.actionLocalBridge)
+							+ " (" + bMethod + " " + bUrl + (!bKey.isEmpty() ? ", if " + bKey + "==" + bVal : "") + ")");
+					break;
+				}
+				case termuxCommand:
+				{
+					String[] termuxParts = parameter2 != null ? parameter2.split(Action.actionParameter2Split, -1) : new String[0];
+					String script = termuxParts.length > 0 && !termuxParts[0].isEmpty() ? termuxParts[0] : TermuxCommandAction.DEFAULT_SCRIPT_PATH;
+					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.actionRunTermuxScript)
+							+ ": " + script + (parameter1 ? " [bg]" : " [fg]"));
+					break;
+				}
 				case copyToClipboard:
 					returnString.append(Miscellaneous.getAnyContext().getResources().getString(R.string.copyTextToClipboard));
 					break;
@@ -447,7 +589,13 @@ public class Action
 			{
 				returnString.append(": " + parameter2.replace(Action.actionParameter2Split, "; ").replace(Action.intentPairSeparator, "/"));
 			}
-			else if(this.getAction().equals(Action_Enum.setVariable) || this.getAction().equals(Action_Enum.copyToClipboard) || this.getAction().equals(Action_Enum.setLocationService))
+			else if(this.getAction().equals(Action_Enum.setVariable)
+					|| this.getAction().equals(Action_Enum.copyToClipboard)
+					|| this.getAction().equals(Action_Enum.setLocationService)
+					|| this.getAction().equals(Action_Enum.answerPhoneCall)
+					|| this.getAction().equals(Action_Enum.setSpeakerphone)
+					|| this.getAction().equals(Action_Enum.localBridge)
+					|| this.getAction().equals(Action_Enum.termuxCommand))
 				;	// it's completed further above already
 			else if (parameter2 != null && parameter2.length() > 0)
 				returnString.append(": " + parameter2.replace(Action.actionParameter2Split, "; "));
@@ -456,8 +604,28 @@ public class Action
 		{
 			returnString.append(": " + Miscellaneous.getAnyContext().getResources().getString(R.string.error));
 		}
-		
+
+		if (cleanupStep)
+			returnString.append(" [CLEANUP]");
+		if (failurePolicy != null && failurePolicy != ActionSequencer.FailurePolicy.CONTINUE)
+			returnString.append(" [ON_FAIL=").append(failurePolicy.name()).append(']');
+		if (timeoutMs > 0L)
+			returnString.append(" [TIMEOUT=").append(timeoutMs).append("ms]");
+
 		return returnString.toString();
+	}
+
+	public Action copyAction()
+	{
+		Action clone = new Action();
+		clone.setAction(this.action);
+		clone.setParameter1(this.parameter1);
+		clone.setParameter2(this.parameter2);
+		clone.setTimeoutMs(this.timeoutMs);
+		clone.setFailurePolicy(this.failurePolicy);
+		clone.setCleanupStep(this.cleanupStep);
+		clone.setParentRule(this.parentRule);
+		return clone;
 	}
 
 	public Rule getParentRule()
@@ -504,6 +672,15 @@ public class Action
 	}
 
 	public void run(Context context, boolean toggleActionIfPossible)
+	{
+		runWithResult(context, toggleActionIfPossible);
+	}
+
+	/**
+	 * Executes this action and returns false if the remaining actions in the rule should be aborted
+	 * (e.g., when LocalBridgeAction's JSON branch condition evaluates to false).
+	 */
+	public boolean runWithResult(Context context, boolean toggleActionIfPossible)
 	{
 		try
 		{
@@ -630,8 +807,39 @@ public class Action
 				case stopPhoneCall:
 					Actions.endPhoneCall(context);
 					break;
+				case answerPhoneCall:
+				{
+					int delaySec = 0;
+					try
+					{
+						if (this.getParameter2() != null && !this.getParameter2().trim().isEmpty())
+							delaySec = Integer.parseInt(this.getParameter2().trim());
+					}
+					catch (NumberFormatException ignored) {}
+					CallControlAction.answerIncomingCall(context, delaySec);
+					break;
+				}
+				case setSpeakerphone:
+				{
+					int audioMode = CallControlAction.AUDIO_MODE_IN_COMMUNICATION;
+					try
+					{
+						if (this.getParameter2() != null && !this.getParameter2().trim().isEmpty())
+							audioMode = Integer.parseInt(this.getParameter2().trim());
+					}
+					catch (NumberFormatException ignored) {}
+					CallControlAction.setSpeakerphone(context, this.getParameter1(), audioMode);
+					break;
+				}
+				case localBridge:
+					return LocalBridgeAction.runBridgeRuleAction(context, this.getParameter1(), this.getParameter2());
+				case termuxCommand:
+					TermuxCommandAction.runTermuxCommand(context, this.getParameter1(), this.getParameter2());
+					break;
 				case copyToClipboard:
-					Actions.copyToClipboard(context, Miscellaneous.replaceVariablesInText(this.getParameter2(), context));
+					Actions.copyToClipboard(context, ActionSequencer.substitutePlaceholders(
+							Miscellaneous.replaceVariablesInText(this.getParameter2(), context),
+							ActionSequencer.currentExecutionContext()));
 					break;
 				case takeScreenshot:
 					Actions.takeScreenshot();
@@ -643,6 +851,26 @@ public class Action
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1)
                         Actions.setSystemSetting(this.getParameter2(), AutomationService.getInstance());
                     break;
+				case toggleFlashlight:
+					AudioAndDeviceActions.toggleFlashlight(context, this.getParameter1());
+					break;
+				case setRingerOrDnd:
+					AudioAndDeviceActions.setRingerOrDnd(context, this.getParameter2());
+					break;
+				case setVolumeLevel:
+					AudioAndDeviceActions.setVolumeLevel(context, this.getParameter1(), this.getParameter2());
+					break;
+				case modifyCallerList:
+					AudioAndDeviceActions.modifyCallerList(context, this.getParameter2());
+					break;
+				case toggleBridgeHelper:
+					AudioAndDeviceActions.toggleBridgeHelper(context, this.getParameter1());
+					break;
+				case writeLogEntry:
+					AudioAndDeviceActions.writeLogEntry(context, this.getParameter2());
+					break;
+				case openUrl:
+					return AudioAndDeviceActions.openHttpsUrl(context, this.getParameter2());
 				default:
 					Miscellaneous.logEvent("w", "Action", context.getResources().getString(R.string.unknownActionSpecified), 3);
 					break;
@@ -653,6 +881,7 @@ public class Action
 			Miscellaneous.logEvent("e", "ActionExecution", Log.getStackTraceString(e), 1);
 			Toast.makeText(context, context.getResources().getString(R.string.errorRunningRule), Toast.LENGTH_LONG).show();
 		}
+		return true;
 	}
 	
 	private void triggerUrl(Context context)

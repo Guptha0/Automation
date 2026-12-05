@@ -14,6 +14,16 @@ public class StartupIntentReceiver extends BroadcastReceiver
 	@Override
 	public void onReceive(Context context, Intent intent)
 	{
+		if (intent == null)
+			return;
+		String action = intent.getAction();
+		if (!Intent.ACTION_BOOT_COMPLETED.equals(action)
+				&& !Intent.ACTION_REBOOT.equals(action)
+				&& !"android.intent.action.QUICKBOOT_POWERON".equals(action)
+				&& !"com.htc.intent.action.QUICKBOOT_POWERON".equals(action))
+		{
+			return;
+		}
 		Settings.readFromPersistentStorage(context);
 
 		Miscellaneous.startupContext = context;

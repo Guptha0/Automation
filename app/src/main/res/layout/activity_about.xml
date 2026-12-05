@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/opsBackground"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/opsSurface"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/ops_space_12"
+        android:paddingEnd="@dimen/ops_space_16">
+
+        <ImageButton
+            android:id="@+id/bAboutBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/opsBack"
+            android:rotation="180"
+            android:src="@drawable/ic_ops_play"
+            android:tint="?attr/opsTextPrimary" />
+
+        <TextView
+            android:id="@+id/tvAboutTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ops_space_8"
+            android:layout_weight="1"
+            android:text="@string/aboutLicensesTitle"
+            android:textAppearance="@style/TextAppearance.Ops.Title" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ops_border_width"
+        android:background="?attr/opsBorder" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/ops_space_16">
+
+            <!-- App Header Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/ivAboutAppIcon"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="@dimen/ops_space_12"
+                    android:contentDescription="@string/app_name"
+                    android:src="@mipmap/ic_launcher" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvAboutAppNameVersion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Ops.MonoValue"
+                        android:textColor="?attr/opsAccent" />
+
+                    <TextView
+                        android:id="@+id/tvAboutTagline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/aboutTagline"
+                        android:textAppearance="@style/TextAppearance.Ops.Body"
+                        android:textColor="?attr/opsTextSecondary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Tappable Rows List Container (populated dynamically for accessible 48dp targets) -->
+            <LinearLayout
+                android:id="@+id/llAboutRowsContainer"
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical"
+                android:padding="4dp" />
+
+            <!-- Footer Copyright & Plain Email Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvAboutUpstream"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autoLink="web"
+                    android:linksClickable="true"
+                    android:textAppearance="@style/TextAppearance.Ops.Caption"
+                    android:textColorLink="?attr/opsAccent" />
+
+                <TextView
+                    android:id="@+id/tvAboutFooterCopyright"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/aboutFooterCopyright"
+                    android:textAppearance="@style/TextAppearance.Ops.MonoCode" />
+
+                <TextView
+                    android:id="@+id/tvAboutContactPlain"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                    android:textColor="?attr/opsAccent"
+                    android:textIsSelectable="true" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/aboutFooterTagline"
+                    android:textAppearance="@style/TextAppearance.Ops.Caption"
+                    android:textColor="?attr/opsTextSecondary" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/bAboutClose"
+                style="@style/Widget.Ops.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:minHeight="48dp"
+                android:text="@string/aboutCloseButton" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

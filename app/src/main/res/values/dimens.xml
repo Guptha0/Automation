@@ -1,9 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Default screen margins, per the Android Design guidelines. -->
+    <!-- Legacy screen margins preserved -->
     <dimen name="activity_horizontal_margin">16dp</dimen>
     <dimen name="activity_vertical_margin">16dp</dimen>
-    <dimen name="default_margin">20dp</dimen>
+    <dimen name="default_margin">16dp</dimen>
     <dimen name="appbar_padding">16dp</dimen>
     <dimen name="fab_margin">16dp</dimen>
     <dimen name="appbar_padding_top">8dp</dimen>
+
+    <!-- Ops Console 8dp Spacing Grid -->
+    <dimen name="ops_space_2">2dp</dimen>
+    <dimen name="ops_space_4">4dp</dimen>
+    <dimen name="ops_space_8">8dp</dimen>
+    <dimen name="ops_space_12">12dp</dimen>
+    <dimen name="ops_space_16">16dp</dimen>
+    <dimen name="ops_space_20">20dp</dimen>
+    <dimen name="ops_space_24">24dp</dimen>
+    <dimen name="ops_space_32">32dp</dimen>
+
+    <!-- Density-aware spacing tokens -->
+    <dimen name="ops_card_padding_comfortable">16dp</dimen>
+    <dimen name="ops_card_padding_compact">10dp</dimen>
+    <dimen name="ops_row_vpad_comfortable">12dp</dimen>
+    <dimen name="ops_row_vpad_compact">6dp</dimen>
+    <dimen name="ops_section_gap_comfortable">16dp</dimen>
+    <dimen name="ops_section_gap_compact">10dp</dimen>
+
+    <!-- Surface geometry -->
+    <dimen name="ops_card_radius">12dp</dimen>
+    <dimen name="ops_pill_radius">8dp</dimen>
+    <dimen name="ops_border_width">1dp</dimen>
+    <dimen name="ops_touch_min">48dp</dimen>
+    <dimen name="ops_icon_size">24dp</dimen>
+    <dimen name="ops_icon_small">16dp</dimen>
+    <dimen name="ops_bottom_bar_height">60dp</dimen>
+    <dimen name="ops_content_max_width">760dp</dimen>
+
+    <!-- Ops Console Type Scale: 12 / 14 / 16 / 20 / 28sp -->
+    <dimen name="ops_page_hpad">16dp</dimen>
+    <dimen name="ops_text_caption">12sp</dimen>
+    <dimen name="ops_text_body">14sp</dimen>
+    <dimen name="ops_text_subtitle">16sp</dimen>
+    <dimen name="ops_text_title">20sp</dimen>
+    <dimen name="ops_text_hero">28sp</dimen>
 </resources>

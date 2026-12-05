@@ -148,7 +148,8 @@ public class ReceiverCoordinator
         }
 
         // startPhoneStateListener
-        if(!BuildConfig.FLAVOR.equals(AutomationService.flavor_name_googleplay))
+        if(!BuildConfig.FLAVOR.equals(AutomationService.flavor_name_googleplay)
+                && !BuildConfig.FLAVOR.equals(AutomationService.flavor_name_lite))
             PhoneStatusListener.startPhoneStatusListener(AutomationService.getInstance());			// also used to mute anouncements during calls
 
         // startConnectivityReceiver
@@ -342,7 +343,8 @@ public class ReceiverCoordinator
             MediaPlayerListener.getInstance().stopListener(AutomationService.getInstance());
         }
 
-        if(!BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_fdroid))
+        if(!BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_fdroid)
+                && !BuildConfig.FLAVOR.equalsIgnoreCase(AutomationService.flavor_name_lite))
         {
             if (Rule.isAnyRuleUsing(Trigger.Trigger_Enum.activityDetection))
             {

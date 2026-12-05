@@ -1,0 +1,4 @@
+<resources>
+    <style name="AppTheme" parent="Theme.Ops.Dark" />
+    <style name="AppThemeCompat" parent="Theme.Ops.Dark" />
+</resources>

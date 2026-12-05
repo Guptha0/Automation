@@ -1,9 +1,130 @@
 <resources>
+    <!-- Base Theme Aliases -->
+    <style name="AppTheme" parent="Theme.Ops.Dark" />
+    <style name="AppThemeMaterial" parent="Theme.Ops.DayNight" />
+    <style name="AppThemeMaterial3" parent="Theme.Ops.DayNight" />
+    <style name="AppThemeCompat" parent="Theme.Ops.Dark" />
+    <style name="AppThemeCompatLight" parent="Theme.Ops.Light" />
 
-    <style name="AppTheme" parent="android:Theme.Light" />
-    <style name="AppThemeMaterial" parent="Theme.MaterialComponents.DayNight" />    <!-- very dark -->
-    <style name="AppThemeMaterial3" parent="Theme.Material3.DayNight" />        <!-- very dark -->
-    <style name="AppThemeCompat" parent="Theme.AppCompat.DayNight" />       <!-- greyish -->
-    <style name="AppThemeCompatLight" parent="Theme.AppCompat.Light" />       <!-- greyish -->
+    <!-- Ops Console Typography Scale (12 / 14 / 16 / 20 / 28sp) -->
+    <style name="TextAppearance.Ops" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="android:textColor">?attr/opsTextPrimary</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
 
+    <style name="TextAppearance.Ops.Hero" parent="TextAppearance.Ops">
+        <item name="android:textSize">@dimen/ops_text_hero</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <style name="TextAppearance.Ops.Title" parent="TextAppearance.Ops">
+        <item name="android:textSize">@dimen/ops_text_title</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.Ops.Subtitle" parent="TextAppearance.Ops">
+        <item name="android:textSize">@dimen/ops_text_subtitle</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.Ops.Section" parent="TextAppearance.Ops">
+        <item name="android:textSize">@dimen/ops_text_caption</item>
+        <item name="android:textColor">?attr/opsTextSecondary</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.Ops.Body" parent="TextAppearance.Ops">
+        <item name="android:textSize">@dimen/ops_text_body</item>
+    </style>
+
+    <style name="TextAppearance.Ops.Caption" parent="TextAppearance.Ops">
+        <item name="android:textSize">@dimen/ops_text_caption</item>
+        <item name="android:textColor">?attr/opsTextSecondary</item>
+    </style>
+
+    <style name="TextAppearance.Ops.MonoHero" parent="TextAppearance.Ops">
+        <item name="android:textSize">@dimen/ops_text_hero</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Ops.MonoValue" parent="TextAppearance.Ops">
+        <item name="android:textSize">@dimen/ops_text_body</item>
+        <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Ops.MonoCode" parent="TextAppearance.Ops">
+        <item name="android:textSize">@dimen/ops_text_caption</item>
+        <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Ops.MonoLog" parent="TextAppearance.Ops">
+        <item name="android:textSize">@dimen/ops_text_caption</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <!-- Reusable Surface & Widget Styles -->
+    <style name="Widget.Ops.Card" parent="">
+        <item name="android:background">@drawable/bg_ops_card</item>
+        <item name="android:padding">?attr/opsCardPadding</item>
+    </style>
+
+    <style name="Widget.Ops.SurfaceRaised" parent="">
+        <item name="android:background">@drawable/bg_ops_surface_raised</item>
+        <item name="android:padding">@dimen/ops_space_12</item>
+    </style>
+
+    <style name="Widget.Ops.Button.Primary" parent="Widget.MaterialComponents.Button">
+        <item name="android:minHeight">@dimen/ops_touch_min</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/ops_text_body</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="backgroundTint">?attr/opsAccent</item>
+        <item name="android:textColor">?attr/opsOnAccent</item>
+        <item name="cornerRadius">@dimen/ops_pill_radius</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="Widget.Ops.Button.Secondary" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/ops_touch_min</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/ops_text_body</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="strokeColor">?attr/opsBorder</item>
+        <item name="strokeWidth">@dimen/ops_border_width</item>
+        <item name="android:textColor">?attr/opsTextPrimary</item>
+        <item name="backgroundTint">?attr/opsSurfaceRaised</item>
+        <item name="cornerRadius">@dimen/ops_pill_radius</item>
+    </style>
+
+    <style name="Widget.Ops.Button.Danger" parent="Widget.MaterialComponents.Button">
+        <item name="android:minHeight">@dimen/ops_touch_min</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/ops_text_body</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="backgroundTint">?attr/opsDanger</item>
+        <item name="android:textColor">?attr/opsOnDanger</item>
+        <item name="cornerRadius">@dimen/ops_pill_radius</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="Widget.Ops.Input" parent="">
+        <item name="android:background">@drawable/bg_ops_surface_raised</item>
+        <item name="android:paddingStart">@dimen/ops_space_12</item>
+        <item name="android:paddingEnd">@dimen/ops_space_12</item>
+        <item name="android:paddingTop">@dimen/ops_space_12</item>
+        <item name="android:paddingBottom">@dimen/ops_space_12</item>
+        <item name="android:minHeight">@dimen/ops_touch_min</item>
+        <item name="android:textColor">?attr/opsTextPrimary</item>
+        <item name="android:textColorHint">?attr/opsTextSecondary</item>
+        <item name="android:textSize">@dimen/ops_text_body</item>
+    </style>
 </resources>

@@ -44,13 +44,6 @@ import com.jens.automation2.receivers.ConnectivityReceiver;
 import com.jens.automation2.receivers.NotificationListener;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.client.HttpClient;
-import org.apache.http.conn.ClientConnectionManager;
-import org.apache.http.conn.scheme.Scheme;
-import org.apache.http.conn.scheme.SchemeRegistry;
-import org.apache.http.conn.ssl.SSLSocketFactory;
-import org.apache.http.conn.util.InetAddressUtils;
-import org.apache.http.impl.client.DefaultHttpClient;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -103,9 +96,15 @@ public class Actions
 
         try
         {
-            String title = Miscellaneous.replaceVariablesInText(elements[0], Miscellaneous.getAnyContext());
-            String text = Miscellaneous.replaceVariablesInText(elements[1], Miscellaneous.getAnyContext());
-            Miscellaneous.createDismissibleNotification(title, text, notificationId, false, AutomationService.NOTIFICATION_CHANNEL_ID_RULES, null);
+            ActionSequencer.ExecutionContext seqCtx = ActionSequencer.currentExecutionContext();
+            String title = ActionSequencer.substitutePlaceholders(
+                    Miscellaneous.replaceVariablesInText(elements[0], Miscellaneous.getAnyContext()), seqCtx);
+            String text = ActionSequencer.substitutePlaceholders(
+                    Miscellaneous.replaceVariablesInText(elements[1], Miscellaneous.getAnyContext()), seqCtx);
+            String channel = AutomationService.NOTIFICATION_CHANNEL_ID_RULES;
+            if (elements.length > 2 && "URGENT".equalsIgnoreCase(elements[2].trim()))
+                channel = BridgeSessionManager.CHANNEL_SCREENING_ALERTS;
+            Miscellaneous.createDismissibleNotification(title, text, notificationId, false, channel, null);
         }
         catch (Exception e)
         {
@@ -196,8 +195,39 @@ public class Actions
         }
     }
 
+    public static boolean isExternalIntentTargetAllowed(
+            HardeningMode mode,
+            String selfPackage,
+            String targetPackage,
+            String allowedPackagesCsv)
+    {
+        if (mode == HardeningMode.PARANOID)
+            return false;
+        if (targetPackage == null || targetPackage.trim().isEmpty())
+            return mode == HardeningMode.STANDARD;
+        String target = targetPackage.trim();
+        if (selfPackage != null && target.equalsIgnoreCase(selfPackage.trim()))
+            return true;
+        if (mode == HardeningMode.STANDARD)
+            return true;
+        if (allowedPackagesCsv != null && !allowedPackagesCsv.trim().isEmpty())
+        {
+            for (String entry : allowedPackagesCsv.split("[,;\\s]+"))
+            {
+                if (!entry.trim().isEmpty() && target.equalsIgnoreCase(entry.trim()))
+                    return true;
+            }
+        }
+        return false;
+    }
+
     public static void sendBroadcast(Context context, String action)
     {
+        if (!HardeningMode.current().isLaunchOrBroadcastAllowed())
+        {
+            Miscellaneous.logEvent("w", "sendBroadcast", "Blocked sendBroadcast in PARANOID hardening mode.", 2);
+            return;
+        }
         Miscellaneous.logEvent("i", "sendBroadcast", "Sending broadcast with action " + action, 5);
         Intent broadcastIntent = new Intent();
 
@@ -211,6 +241,19 @@ public class Actions
         }
         else
             broadcastIntent.setAction(action);
+
+        String targetPkg = broadcastIntent.getPackage();
+        if ((targetPkg == null || targetPkg.isEmpty()) && broadcastIntent.getComponent() != null)
+            targetPkg = broadcastIntent.getComponent().getPackageName();
+        if (!isExternalIntentTargetAllowed(HardeningMode.current(),
+                context.getPackageName(), targetPkg, Settings.allowedLaunchPackages))
+        {
+            SecurityEventStore.log(context, SecurityEventStore.Severity.WARN,
+                    "BROADCAST_BLOCKED",
+                    "Blocked unallowlisted or implicit broadcast: " + action);
+            Miscellaneous.logEvent("w", "sendBroadcast", "Blocked unallowlisted/implicit broadcast in " + HardeningMode.current().name(), 2);
+            return;
+        }
 
         context.sendBroadcast(broadcastIntent);
     }
@@ -958,7 +1001,7 @@ public class Actions
                     for (final InetAddress addr : addrs)
                     {
                         final String sAddr = addr.getHostAddress().toUpperCase();
-                        final boolean isIPv4 = InetAddressUtils.isIPv4Address(sAddr);
+                        final boolean isIPv4 = addr instanceof java.net.Inet4Address;
                         if (useIPv4)
                         {
                             if (isIPv4)
@@ -1082,64 +1125,16 @@ public class Actions
 
     public void useDownloadedWebpage(String result)
     {
-//		Toast.makeText(context, "Result: " + result, Toast.LENGTH_LONG).show();
         Actions.setVariable("last_trigger_url_result" + Action.actionParameter2Split + result);
-    }
-
-    public static HttpClient getInsecureSslClient(HttpClient client)
-    {
-        try
-        {
-            SSLContext ctx = SSLContext.getInstance("TLS");
-            SSLSocketFactory ssf = null;
-//	        MySSLSocketFactoryInsecure ssfI = null;
-
-//	    	if(!Settings.httpAcceptAllCertificates)
-//	    	{
-//	    		ssf = new MySSLSocketFactory(ctx);
-//	    		ssf.setHostnameVerifier(SSLSocketFactory.STRICT_HOSTNAME_VERIFIER);
-//	    		
-//		        char[] keystorePass="insecure".toCharArray();   //passphrase for keystore
-//		        KeyStore keyStore=KeyStore.getInstance("BKS");
-//		        
-////		        String tmfAlgorithm = TrustManagerFactory.getDefaultAlgorithm();
-//		        TrustManagerFactory tmf = TrustManagerFactory.getInstance("X509");
-//		        tmf.init(keyStore);
-//		        
-//		        Miscellaneous.logEvent("i", "SSL Keystore", context.getCacheDir().toString(), 4);
-//		        InputStream is = context.getResources().openRawResource(R.raw.keystore); 
-//		        keyStore.load(is,keystorePass);
-//	    		
-//	    		ctx.init(null, tmf.getTrustManagers(), null);
-//	    	}
-//	    	else
-//	    	{
-            KeyStore trustStore = KeyStore.getInstance(KeyStore.getDefaultType());
-            trustStore.load(null, null);
-            ssf = new MySSLSocketFactoryInsecure(trustStore);
-            ssf.setHostnameVerifier(SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
-            ctx.init(null, null, null);
-//	    	}
-
-            ClientConnectionManager ccm = client.getConnectionManager();
-            SchemeRegistry sr = ccm.getSchemeRegistry();
-
-//	        if(!Settings.httpAcceptAllCertificates)
-            sr.register(new Scheme("https", ssf, 443));
-//	        else
-//	        	sr.register(new Scheme("https", ssfI, 443));
-
-            return new DefaultHttpClient(ccm, client.getParams());
-        }
-        catch (Exception ex)
-        {
-            ex.printStackTrace();
-            return null;
-        }
     }
 
     public static void startOtherActivity(boolean startByAction, String param)
     {
+        if (!HardeningMode.current().isLaunchOrBroadcastAllowed())
+        {
+            Miscellaneous.logEvent("w", "StartOtherActivity", "Blocked startOtherActivity in PARANOID hardening mode.", 2);
+            return;
+        }
         Miscellaneous.logEvent("i", "StartOtherActivity", "Starting other Activity...", 4);
 
         String[] params;
@@ -1214,6 +1209,19 @@ public class Actions
             }
 
             Miscellaneous.logEvent("i", "StartOtherApp", "Starting other app with intent: " + externalApplicationIntent.toString() + " / " + externalApplicationIntent.getDataString(), 5);
+
+            String resolvedPkg = externalApplicationIntent.getPackage();
+            if ((resolvedPkg == null || resolvedPkg.isEmpty()) && externalApplicationIntent.getComponent() != null)
+                resolvedPkg = externalApplicationIntent.getComponent().getPackageName();
+            if (!isExternalIntentTargetAllowed(HardeningMode.current(),
+                    automationServerRef.getPackageName(), resolvedPkg, Settings.allowedLaunchPackages))
+            {
+                SecurityEventStore.log(automationServerRef, SecurityEventStore.Severity.WARN,
+                        "LAUNCH_BLOCKED",
+                        "Blocked unallowlisted app/broadcast target: " + resolvedPkg);
+                Miscellaneous.logEvent("w", "StartOtherApp", "Blocked unallowlisted target package: " + resolvedPkg, 2);
+                return;
+            }
 
             if (startupType.equals(ActivityManageActionStartActivity.startByActivityString))
                 automationServerRef.startActivity(externalApplicationIntent);
@@ -1334,15 +1342,10 @@ public class Actions
     public static void waitBeforeNextAction(Long waitTime)
     {
         Miscellaneous.logEvent("i", "waitBeforeNextAction", "waitBeforeNextAction for " + String.valueOf(waitTime) + " milliseconds.", 4);
-
-        try
-        {
-            Thread.sleep(waitTime);
-        }
-        catch (InterruptedException e)
-        {
-            Miscellaneous.logEvent("e", "waitBeforeNextAction", Log.getStackTraceString(e), 2);
-        }
+        long safeMs = waitTime != null ? Math.min(Math.max(0L, waitTime), ActionSequencer.MAX_TOTAL_RUNTIME_MS) : 0L;
+        boolean finished = ActionSequencer.awaitInCurrentSequence(safeMs);
+        if (!finished)
+            Miscellaneous.logEvent("i", "waitBeforeNextAction", "Wait interrupted due to sequence cancellation.", 3);
     }
 
     public static void wakeupDevice(Long awakeTime)
@@ -1367,6 +1370,16 @@ public class Actions
 
     public static void sendTextMessage(Context context, String[] parametersArray)
     {
+        if (BuildConfig.FLAVOR.equals(AutomationService.flavor_name_googleplay) || BuildConfig.FLAVOR.equals(AutomationService.flavor_name_lite))
+        {
+            Miscellaneous.logEvent("w", "sendTextMessage", "Blocked SMS action: disabled in " + BuildConfig.FLAVOR + " flavor.", 2);
+            return;
+        }
+        if (!HardeningMode.current().isSmsAllowed())
+        {
+            Miscellaneous.logEvent("w", "sendTextMessage", "Blocked SMS action in PARANOID hardening mode.", 2);
+            return;
+        }
         String phoneNumber, message, messageType = ActivityManageActionSendTextMessage.messageTypeSms, filePath = null;
 
         phoneNumber = parametersArray[0];
@@ -1382,7 +1395,10 @@ public class Actions
 
         try
         {
-            String textToSend = Miscellaneous.replaceVariablesInText(message, context);
+            ActionSequencer.ExecutionContext seqCtx = ActionSequencer.currentExecutionContext();
+            phoneNumber = ActionSequencer.substitutePlaceholders(phoneNumber, seqCtx);
+            String textToSend = ActionSequencer.substitutePlaceholders(
+                    Miscellaneous.replaceVariablesInText(message, context), seqCtx);
             if (messageType.equals("sms"))
                 sendSmsMessage(phoneNumber, textToSend);
             else
@@ -1398,9 +1414,34 @@ public class Actions
     {
         try
         {
-            PendingIntent pi = PendingIntent.getActivity(context, 0, new Intent(context, Actions.class), 0);
-            SmsManager sms = SmsManager.getDefault();
-            sms.sendTextMessage(phoneNumber, null, textToSend, pi, null);
+            Context appCtx = context != null ? context.getApplicationContext() : Miscellaneous.getAnyContext();
+            SmsGuardHelper.GuardResult guard = SmsGuardHelper.checkAndRecordSms(appCtx, phoneNumber, System.currentTimeMillis());
+            if (!guard.allowed)
+            {
+                SecurityEventStore.log(appCtx, SecurityEventStore.Severity.WARN, "SMS_GUARD_BLOCKED", guard.reason);
+                Miscellaneous.logEvent("w", "sendSmsMessage", guard.reason, 2);
+                return;
+            }
+
+            int piFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0;
+            PendingIntent pi = PendingIntent.getActivity(appCtx, 0, new Intent(appCtx, Actions.class), piFlags);
+            SmsManager sms = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                    ? appCtx.getSystemService(SmsManager.class)
+                    : SmsManager.getDefault();
+            if (sms == null)
+                return;
+            String body = textToSend != null ? textToSend : "";
+            java.util.ArrayList<String> parts = sms.divideMessage(body);
+            if (parts != null && parts.size() > 1)
+            {
+                java.util.ArrayList<PendingIntent> pis = new java.util.ArrayList<>();
+                for (int i = 0; i < parts.size(); i++) pis.add(pi);
+                sms.sendMultipartTextMessage(phoneNumber, null, parts, pis, null);
+            }
+            else
+            {
+                sms.sendTextMessage(phoneNumber, null, body, pi, null);
+            }
         }
         catch (Exception e)
         {
@@ -1660,7 +1701,11 @@ public class Actions
     {
         try
         {
-            String textToSpeak = Miscellaneous.replaceVariablesInText(parameter2, context);
+            String textToSpeak = ActionSequencer.substitutePlaceholders(
+                    Miscellaneous.replaceVariablesInText(parameter2, context),
+                    ActionSequencer.currentExecutionContext());
+            if (textToSpeak != null && textToSpeak.length() > 500)
+                textToSpeak = textToSpeak.substring(0, 500);
             automationServerRef.speak(textToSpeak, true);
         }
         catch (Exception e)
@@ -2608,32 +2653,7 @@ public class Actions
 
     public static void endPhoneCall(Context context)
     {
-        if (Build.VERSION.SDK_INT < 21)
-        {
-            TelephonyManager tm = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-            try
-            {
-                Class c = Class.forName(tm.getClass().getName());
-                Method m = c.getDeclaredMethod("getITelephony");
-                m.setAccessible(true);
-                Object telephonyService = m.invoke(tm);
-
-                c = Class.forName(telephonyService.getClass().getName());
-                m = c.getDeclaredMethod("endCall");
-                m.setAccessible(true);
-                m.invoke(telephonyService);
-
-            }
-            catch (Exception e)
-            {
-                e.printStackTrace();
-            }
-        }
-        else
-        {
-            TelecomManager mgr = (TelecomManager) context.getSystemService(context.TELECOM_SERVICE);
-            mgr.endCall();
-        }
+        CallControlAction.endCall(context);
     }
 
     public static void copyToClipboard(Context context, String text)
@@ -2655,9 +2675,15 @@ public class Actions
 
     public static void takeScreenshot()
     {
+        if (!Settings.accessibilityFeatureEnabled || !HardeningMode.current().isAccessibilityAllowed())
+        {
+            Miscellaneous.logEvent("w", "takeScreenshot", "Blocked screenshot: accessibility feature is OFF by default or disabled in HardeningMode.", 2);
+            return;
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
         {
-            if (!BuildConfig.FLAVOR.equals(AutomationService.flavor_name_googleplay))
+            if (!BuildConfig.FLAVOR.equals(AutomationService.flavor_name_googleplay)
+                    && !BuildConfig.FLAVOR.equals(AutomationService.flavor_name_lite))
                 MyAccessibilityService.getInstance().performGlobalAction(AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT);
         }
     }

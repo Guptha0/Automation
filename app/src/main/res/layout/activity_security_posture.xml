@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/opsBackground"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/opsSurface"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/ops_space_12"
+        android:paddingEnd="@dimen/ops_space_12">
+
+        <ImageButton
+            android:id="@+id/bSecPostureBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/opsBack"
+            android:rotation="180"
+            android:src="@drawable/ic_ops_play"
+            android:tint="?attr/opsTextPrimary" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ops_space_8"
+            android:layout_weight="1"
+            android:text="@string/opsSecurityPostureTitle"
+            android:textAppearance="@style/TextAppearance.Ops.Title" />
+
+        <ImageButton
+            android:id="@+id/bSecPostureRefresh"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/refresh"
+            android:src="@drawable/ic_ops_refresh"
+            android:tint="?attr/opsAccent" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ops_border_width"
+        android:background="?attr/opsBorder" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/ops_space_16">
+
+            <!-- Score Ring Hero Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.jens.automation2.ui.OpsScoreRingView
+                    android:id="@+id/ringSecurityPosture"
+                    android:layout_width="116dp"
+                    android:layout_height="116dp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/ops_space_16"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/opsPostureScoreLabel"
+                        android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+                    <TextView
+                        android:id="@+id/tvPostureHeadline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/TextAppearance.Ops.Subtitle" />
+
+                    <com.jens.automation2.ui.OpsStatusChipView
+                        android:id="@+id/chipPostureSummary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ops_space_8" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Unified Security Center Quick Actions & Lockdown Card -->
+            <LinearLayout
+                style="@style/Widget.Ops.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="SECURITY CENTER CONTROLS"
+                    android:textAppearance="@style/TextAppearance.Ops.Section" />
+
+                <TextView
+                    android:id="@+id/tvSecurityCenterMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_4"
+                    android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+                    android:textColor="?attr/opsTextSecondary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/bSecCenterEvents"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:text="Events Feed" />
+
+                    <Button
+                        android:id="@+id/bSecCenterToken"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:text="Bridge Token" />
+
+                    <Button
+                        android:id="@+id/bSecCenterDoctor"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ops_space_4"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:text="Doctor" />
+
+                    <Button
+                        android:id="@+id/bSecCenterHelp"
+                        style="@style/Widget.Ops.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:text="Help" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/bSecCenterLockdown"
+                    style="@style/Widget.Ops.Button.Danger"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ops_space_8"
+                    android:filterTouchesWhenObscured="true"
+                    android:minHeight="48dp"
+                    android:text="Activate One-Tap LOCKDOWN" />
+            </LinearLayout>
+
+            <!-- Grouped Audit Checklist -->
+            <LinearLayout
+                android:id="@+id/llPostureChecklist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ops_space_12"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,45 @@
+GNU GENERAL PUBLIC LICENSE
+Version 3, 29 June 2007 (GPL-3.0-or-later)
+
+Upstream Application: Automation (com.jens.automation2)
+Copyright (C) Jens Schröder — https://server47.de/automation/
+
+Fork maintained by C V PRAJWAL GUPTHA
+Modifications Copyright (C) 2026 C V PRAJWAL GUPTHA
+
+This program comes with ABSOLUTELY NO WARRANTY.
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see https://www.gnu.org/licenses/.
+
+----------------------------------------------------------------------
+KEY OBLIGATIONS UNDER GNU GPLv3
+----------------------------------------------------------------------
+1. Source Availability: Any distribution of binaries built from this
+   repository must be accompanied by complete corresponding source code
+   under the same GPLv3 terms.
+2. Copyright & License Preservation: Existing upstream copyright notices
+   (Jens Schröder) and third-party notices (Apache-2.0, EPL-1.0) must
+   remain intact alongside clearly marked modification notices.
+3. No Warranty (Sections 15 & 16):
+   THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
+   APPLICABLE LAW. THE COPYRIGHT HOLDERS AND CONTRIBUTORS PROVIDE THE
+   PROGRAM "AS IS" WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR
+   IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+4. No Limitation of Liability (Section 16):
+   IN NO EVENT WILL ANY COPYRIGHT HOLDER OR CONTRIBUTOR BE LIABLE FOR
+   DAMAGES ARISING OUT OF THE USE OR INABILITY TO USE THE PROGRAM.
+
+For the complete verbatim GNU General Public License Version 3 text,
+tap "Read online" below to view https://www.gnu.org/licenses/ in your browser.

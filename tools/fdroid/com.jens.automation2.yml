@@ -1,0 +1,26 @@
+Categories:
+  - System
+  - Phone & SMS
+License: GPL-3.0-or-later
+AuthorName: Jens Schröder, C V PRAJWAL GUPTHA
+AuthorEmail: cluieii@proton.me
+WebSite: https://server47.de/automation/
+SourceCode: https://github.com/Guptha0/Automation
+IssueTracker: https://github.com/Guptha0/Automation/issues
+Changelog: https://github.com/Guptha0/Automation/blob/main/CHANGELOG.md
+
+AutoName: Automation
+
+Builds:
+  - versionName: 2.1.1-hardened-fdroid
+    versionCode: 211
+    commit: v2.1.1
+    subdir: app
+    gradle:
+      - fdroidFlavor
+
+AutoUpdateMode: Version %v-hardened-fdroid
+UpdateCheckMode: Tags ^v([0-9]+\.[0-9]+\.[0-9]+)$
+UpdateCheckData: app/build.gradle|versionCode\s+(\d+)|.|versionName\s+"([0-9]+\.[0-9]+\.[0-9]+)-hardened"
+CurrentVersion: 2.1.1-hardened-fdroid
+CurrentVersionCode: 211

@@ -1,0 +1,29 @@
+Privacy Policy — Automation Call Screener
+
+Effective Date: 2026-04-01
+Application ID: com.jens.automation2 (GPL-3.0-or-later fork of Jens Schröder's Automation)
+
+1. Zero Telemetry & Zero Cloud Collection
+-----------------------------------------
+Automation Call Screener contains no analytics SDKs, no crash-reporting trackers, no advertising libraries, and no developer-operated backend servers. All data processing happens exclusively on your Android device.
+
+2. Strictly Loopback-Only Bridge Networking
+-------------------------------------------
+No network connections are opened except:
+* Local loopback communication to 127.0.0.1 / localhost / ::1 for your paired Termux call-screening bridge, secured with Bridge Protocol v3 (HKDF-SHA256 + mutual HMAC-SHA256 + timestamp/nonce replay checks).
+* Optional user-configured HTTPS actions (disabled in Paranoid mode and subject to your explicit domain allowlist when Hardened).
+Cleartext HTTP outside loopback is blocked by Android Network Security Config and NetGuard.
+
+3. What Is Stored On-Device
+---------------------------
+* Call Screening Logs & Session Traces (call_screening_log.db): Stored in app-private storage with sensitive fields encrypted via Android Keystore AES-256-GCM (and RSA-2048 OAEP + AES-GCM hybrid sealing in Paranoid mode).
+* Automation Rules & Configuration (Automation_settings.xml): Encrypted and HMAC-authenticated at rest via Android Keystore (RULEENC1:) with fail-closed tamper quarantine.
+* Security Audit Events (SecurityEventStore): Encrypted local audit log recording auth failures, Lockdown toggles, permission revocations, and integrity checks.
+* Bridge Shared Secret: Stored in Hardware Keystore (StrongBox / TEE AES-256-GCM).
+* System backups are disabled (android:allowBackup="false") and screenshots/Recents thumbnails are shielded (FLAG_SECURE).
+
+4. Retention Controls & How to Delete Everything
+------------------------------------------------
+* Call Screening Logs automatically prune entries older than your configured retention period (default 30 days).
+* You can clear logs anytime from Call Screening Logs -> Clear All Logs (which runs SQLite secure delete + VACUUM).
+* Clearing Android App Storage or uninstalling the app permanently destroys all Keystore keys, encrypted rules, logs, security events, and bridge secrets.

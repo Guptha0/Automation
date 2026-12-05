@@ -1,311 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content" >
-    
-    <PreferenceCategory
-        android:summary="@string/generalSettings"
-        android:title="@string/generalSettings">
-        
-        <CheckBoxPreference
-			 android:key="startServiceAtSystemBoot"
-			 android:summary="@string/onOff"
-			 android:title="@string/startAtSystemBoot" />
-        
-        <CheckBoxPreference
-			 android:key="startServiceAfterAppUpdate"
-			 android:summary="@string/startServiceAfterAppUpdate"
-			 android:title="@string/startServiceAfterAppUpdateShort" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/opsBackground"
+    android:orientation="vertical">
 
-        <CheckBoxPreference
-			 android:key="showIconWhenServiceIsRunning"
-			 android:summary="@string/showIconWhenServiceIsRunning"
-			 android:title="@string/showIcon" />
+    <!-- Top Console Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/opsSurface"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/ops_space_12"
+        android:paddingEnd="@dimen/ops_space_16">
 
-		<CheckBoxPreference
-				android:key="logToConsole"
-				android:summary="@string/onOff"
-				android:title="@string/logToConsole" />
+        <ImageButton
+            android:id="@+id/bSettingsBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/opsBack"
+            android:rotation="180"
+            android:src="@drawable/ic_ops_play"
+            android:tint="?attr/opsTextPrimary" />
 
-        <CheckBoxPreference
-			 android:key="writeLogFile"
-			 android:summary="@string/onOff"
-			 android:title="@string/writeLogFile" />
-        
-        <EditTextPreference
-            android:key="logLevel"
-            android:summary="@string/logLevelSummary"
-            android:title="@string/logLevelTitle"
-            android:inputType="number" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ops_space_8"
+            android:layout_weight="1"
+            android:text="@string/settings"
+            android:textAppearance="@style/TextAppearance.Ops.Title" />
 
-		<EditTextPreference
-			android:key="logFileMaxSize"
-			android:summary="@string/logFileMaxSizeSummary"
-			android:title="@string/logFileMaxSizeTitle"
-			android:inputType="number" />
+        <Button
+            android:id="@+id/bSettingsOpenAbout"
+            style="@style/Widget.Ops.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minHeight="40dp"
+            android:text="@string/aboutLicensesTitle"
+            android:textSize="12sp" />
+    </LinearLayout>
 
-		<ListPreference
-			android:key="uiTheme"
-			android:title="@string/uiTheme"
-			android:summary="@string/uiThemeSummary"
-			android:entries="@array/uiThemeOptions"
-			android:entryValues="@array/uiThemeOptionsValues" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ops_border_width"
+        android:background="?attr/opsBorder" />
 
-		<ListPreference
-			android:key="startScreen"
-			android:title="@string/startScreen"
-			android:summary="@string/startScreenSummary"
-			android:entries="@array/startScreenOptions"
-			android:entryValues="@array/startScreenOptionsValues" />
+    <!-- Search Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/opsSurface"
+        android:padding="@dimen/ops_space_12">
 
-		<ListPreference
-			android:key="tabsPlacement"
-			android:title="@string/tabsPlacement"
-			android:summary="@string/tabsPlacementSummary"
-			android:entries="@array/tabsPlacementOptions"
-			android:entryValues="@array/tabsPlacementOptionsValues" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_ops_surface_raised"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/ops_space_12"
+            android:paddingEnd="@dimen/ops_space_8">
 
-		<ListPreference
-			android:key="displayLanguage"
-			android:title="@string/displayLanguage"
-			android:summary="@string/displayLanguageSummary"
-			android:entries="@array/displayLanguageOptions"
-			android:entryValues="@array/displayLanguageValues" />
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_ops_search"
+                android:tint="?attr/opsTextSecondary" />
 
-		<CheckBoxPreference
-			android:key="executeRulesAndProfilesWithSingleClick"
-			android:title="@string/executeRulesAndProfilesWithSingleClickTitle" />
+            <EditText
+                android:id="@+id/etSettingsSearch"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/ops_space_8"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/opsSettingsSearchHint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="?attr/opsTextPrimary"
+                android:textColorHint="?attr/opsTextSecondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
 
-		<CheckBoxPreference
-			android:key="automaticUpdateCheck"
-			android:enabled="false"
-			android:title="@string/automaticUpdateCheck"
-			android:summary="@string/automaticUpdateCheckSummary"/>
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ops_border_width"
+        android:background="?attr/opsBorder" />
 
-		<CheckBoxPreference
-			android:key="displayNewsOnMainScreen"
-			android:title="@string/displayNewsOnMainScreen"
-			android:summary="@string/displayNewsOnMainScreenDescription" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-		<CheckBoxPreference
-			android:key="showToasts"
-			android:title="@string/showToastsForEvents"
-			android:summary="@string/showToastsForEventsSummary" />
-
-	</PreferenceCategory>
-    
-    <PreferenceCategory
-        android:summary="@string/soundSettings"
-        android:title="@string/soundSettings">
-        
-        <CheckBoxPreference
-	     android:key="useTextToSpeechOnNormal"
-	     android:summary="@string/useTextToSpeechOnNormalSummary"
-	     android:title="@string/useTextToSpeechOnNormalTitle" />
-        
-        <CheckBoxPreference
-	     android:key="useTextToSpeechOnVibrate"
-	     android:summary="@string/useTextToSpeechOnVibrateSummary"
-	     android:title="@string/useTextToSpeechOnVibrateTitle" />
-        
-        <CheckBoxPreference
-	     android:key="useTextToSpeechOnSilent"
-	     android:summary="@string/useTextToSpeechOnSilentSummary"
-	     android:title="@string/useTextToSpeechOnSilentTitle" />
-        
-        <CheckBoxPreference
-	     android:key="muteTextToSpeechDuringCalls"
-	     android:summary="@string/muteTextToSpeechDuringCallsSummary"
-	     android:title="@string/muteTextToSpeechDuringCallsTitle" />
-        
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:summary="@string/positioningSettings"
-        android:title="@string/positioningSettings">
-
-		<CheckBoxPreference
-	     android:key="useWifiForPositioning"
-	     android:summary="@string/listenToWifiState"
-	     android:title="@string/wifiState" />
-        
-        <CheckBoxPreference
-	     android:key="useAccelerometerForPositioning"
-	     android:summary="@string/listenToAccelerometerState"
-	     android:title="@string/accelerometer" />
-        
-        <EditTextPreference
-            android:key="useAccelerometerAfterIdleTime"
-            android:summary="@string/accelerometerTimer"
-            android:title="@string/cellMastIdleTime"
-            android:inputType="number" />
-        
-        <EditTextPreference
-            android:key="accelerometerMovementThreshold"
-            android:summary="@string/accelerometerThresholdDescription"
-            android:title="@string/accelerometerThreshold"
-            android:inputType="number" />
-        
-        <EditTextPreference
-            android:key="speedMaximumTimeBetweenLocations"
-            android:summary="@string/speedMaximumTimeBetweenLocations"
-            android:title="@string/speedMaximumTime"
-            android:inputType="number" />
-        
-        <CheckBoxPreference
-	     android:key="rememberLastActivePoi"
-	     android:summary="@string/rememberLastActivePoiSummary"
-	     android:title="@string/rememberLastActivePoiTitle" />     
-        
-        <CheckBoxPreference
-	     android:key="privacyLocationing"
-	     android:summary="@string/privacyLocationingSummary"
-	     android:title="@string/privacyLocationingTitle" />                  
-    
-    </PreferenceCategory>
-    
-    <PreferenceCategory
-        android:summary="@string/positioningThresholds"
-        android:title="@string/positioningThresholds">
-        
-        <EditTextPreference
-            android:key="MINIMUM_DISTANCE_CHANGE_FOR_GPS_UPDATE"
-            android:summary="@string/minimumDistanceChangeForGpsLocationUpdates"
-            android:title="@string/distanceForGpsUpdate"
-            android:inputType="number" />
-                    
-        <EditTextPreference
-            android:key="MINIMUM_DISTANCE_CHANGE_FOR_NETWORK_UPDATE"
-            android:summary="@string/minimumDistanceChangeForNetworkLocationUpdates"
-            android:title="@string/distanceForNetworkUpdate"
-            android:inputType="number" />
-
-       	<EditTextPreference
-            android:key="SATISFACTORY_ACCURACY_NETWORK"
-            android:summary="@string/satisfactoryAccuracyNetwork"
-            android:title="@string/networkAccuracy"
-            android:inputType="number" />
-        
-        <EditTextPreference
-	        android:key="MINIMUM_TIME_BETWEEN_UPDATE"
-	        android:summary="@string/minimumTimeForLocationUpdates"
-	        android:title="@string/timeForUpdate"
-	        android:inputType="number" />
-        
-        <EditTextPreference
-	        android:key="gpsTimeout"
-	        android:summary="@string/timeoutForGpsComparisonsSummary"
-	        android:title="@string/timeoutForGpsComparisonsTitle"
-	        android:inputType="number"/>
-        
-    </PreferenceCategory>
-                         
-    <PreferenceCategory
-        android:summary="@string/settingsCategoryNoiseLevelMeasurements"
-        android:title="@string/settingsCategoryNoiseLevelMeasurements">
-
-        <EditTextPreference
-	        android:key="timeBetweenNoiseLevelMeasurements"
-	        android:summary="@string/timeBetweenNoiseLevelMeasurementsSummary"
-	        android:title="@string/timeBetweenNoiseLevelMeasurementsTitle"
-	        android:inputType="number" />
-
-        <EditTextPreference
-	        android:key="lengthOfNoiseLevelMeasurements"
-	        android:summary="@string/lengthOfNoiseLevelMeasurementsSummary"
-	        android:title="@string/lengthOfNoiseLevelMeasurementsTitle"
-	        android:inputType="number" />
-
-        <EditTextPreference
-	        android:key="referenceValueForNoiseLevelMeasurements"
-	        android:summary="@string/referenceValueForNoiseLevelMeasurementsSummary"
-	        android:title="@string/referenceValueForNoiseLevelMeasurementsTitle"
-	        android:inputType="number" />
-        
-    </PreferenceCategory>
-                         
-    <PreferenceCategory
-        android:summary="@string/settingsCategoryHttp"
-        android:title="@string/settingsCategoryHttp">
-        
-        <CheckBoxPreference
-		     android:key="httpAcceptAllCertificates"
-		     android:summary="@string/httpAcceptAllCertificatesSummary"
-		     android:title="@string/httpAcceptAllCertificatesTitle" />
-        
-        <EditTextPreference
-	        android:key="httpAttempts"
-	        android:summary="@string/httpAttemptsSummary"
-	        android:title="@string/httpAttemptsTitle"
-	        android:inputType="number" />
-
-        <EditTextPreference
-	        android:key="httpAttemptsTimeout"
-	        android:summary="@string/httpAttemptsTimeoutSummary"
-	        android:title="@string/httpAttemptsTimeoutTitle"
-	        android:inputType="number" />
-
-        <EditTextPreference
-	        android:key="httpAttemptGap"
-	        android:summary="@string/httpAttemptGapSummary"
-	        android:title="@string/httpAttemptGapTitle"
-	        android:inputType="number" />
-        
-    </PreferenceCategory>
-                         
-    <PreferenceCategory
-        android:summary="@string/settingsCategoryProcessMonitoring"
-        android:title="@string/settingsCategoryProcessMonitoring">
-        
-        <EditTextPreference
-	        android:key="timeBetweenProcessMonitorings"
-	        android:summary="@string/timeBetweenProcessMonitoringsSummary"
-	        android:title="@string/timeBetweenProcessMonitoringsTitle"
-	        android:inputType="number" />
-        
-    </PreferenceCategory>
-
-	<PreferenceCategory
-		android:summary="@string/deviceOrientationSettings"
-		android:title="@string/deviceOrientationSettings">
-
-		<EditTextPreference
-			android:key="acceptDevicePositionSignalEveryX_MilliSeconds"
-			android:summary="@string/deviceOrientationTimeAcceptIntervalSummary"
-			android:title="@string/deviceOrientationTimeAcceptIntervalTitle"
-			android:inputType="number" />
-
-	</PreferenceCategory>
-                         
-    <PreferenceCategory
-        android:summary="@string/activityDetection"
-        android:title="@string/activityDetection">
-        
-        <EditTextPreference
-	        android:key="activityDetectionFrequency"
-	        android:summary="@string/activityDetectionFrequencySummary"
-	        android:title="@string/activityDetectionFrequencyTitle"
-	        android:inputType="number" />
-        
-        <EditTextPreference
-	        android:key="activityDetectionRequiredProbability"
-	        android:summary="@string/activityDetectionRequiredProbabilitySummary"
-	        android:title="@string/activityDetectionRequiredProbabilityTitle"
-	        android:inputType="number" />
-        
-    </PreferenceCategory>
-
-	<PreferenceCategory
-		android:summary="@string/musicPlayingDetection"
-		android:title="@string/musicPlayingDetection">
-
-		<EditTextPreference
-			android:key="musicCheckFrequency"
-			android:summary="@string/musicCheckFrequencySummary"
-			android:title="@string/musicCheckFrequencyTitle"
-			android:inputType="number" />
-
-	</PreferenceCategory>
-    
-</PreferenceScreen>
+        <LinearLayout
+            android:id="@+id/llSettingsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/ops_space_16" />
+    </ScrollView>
+</LinearLayout>

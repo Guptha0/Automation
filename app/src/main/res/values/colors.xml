@@ -1,19 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="barBackgroundColor">#dddddd</color>
-    <color name="importantMessage">#ff0000</color>
-    <color name="newsMessage">#00008B</color>
+    <color name="importantMessage">#F85149</color>
+    <color name="newsMessage">#58A6FF</color>
     <color name="white">#FFFFFF</color>
-    <color name="purple_700">#800080</color>
-    <color name="purple_500">#800080</color>
-    <color name="purple_200">#800080</color>
-    <color name="teal_200">#008080</color>
-    <color name="teal_700">#008080</color>
+    <color name="purple_700">#0E7490</color>
+    <color name="purple_500">#22D3EE</color>
+    <color name="purple_200">#67E8F9</color>
+    <color name="teal_200">#22D3EE</color>
+    <color name="teal_700">#0E7490</color>
     <color name="black">#000000</color>
-    <color name="brightScreenBackgroundColor">#F3F3F3</color>
+    <color name="brightScreenBackgroundColor">#F4F7FA</color>
     <color name="brightScreenTextColor">#FFFFFF</color>
-    <color name="darkScreenBackgroundColor">#444444</color>
-    <color name="darkScreenTextColor">#eeeeee</color>
-    <color name="red">#FF0000</color>
-    <color name="lightRed">#EC5959</color>
+    <color name="darkScreenBackgroundColor">#0B0F14</color>
+    <color name="darkScreenTextColor">#E6EDF3</color>
+    <color name="red">#F85149</color>
+    <color name="lightRed">#CF222E</color>
+
+    <!-- Ops Console Dark Palette (Default) -->
+    <color name="ops_dark_bg">#0B0F14</color>
+    <color name="ops_dark_surface">#111820</color>
+    <color name="ops_dark_surface_raised">#172029</color>
+    <color name="ops_dark_border">#1F2A36</color>
+    <color name="ops_dark_text_primary">#E6EDF3</color>
+    <color name="ops_dark_text_secondary">#8B98A5</color>
+    <color name="ops_dark_accent">#22D3EE</color>
+    <color name="ops_dark_accent_bg">#1A22D3EE</color>
+    <color name="ops_dark_on_accent">#06121A</color>
+    <color name="ops_dark_success">#3FB950</color>
+    <color name="ops_dark_success_bg">#1A3FB950</color>
+    <color name="ops_dark_warning">#D29922</color>
+    <color name="ops_dark_warning_bg">#1AD29922</color>
+    <color name="ops_dark_danger">#F85149</color>
+    <color name="ops_dark_danger_bg">#1EF85149</color>
+    <color name="ops_dark_on_danger">#FFFFFF</color>
+    <color name="ops_dark_info">#58A6FF</color>
+    <color name="ops_dark_info_bg">#1A58A6FF</color>
+
+    <!-- Ops Console Light Palette (WCAG AA compliant) -->
+    <color name="ops_light_bg">#F4F7FA</color>
+    <color name="ops_light_surface">#FFFFFF</color>
+    <color name="ops_light_surface_raised">#EBF0F5</color>
+    <color name="ops_light_border">#D0D7DE</color>
+    <color name="ops_light_text_primary">#111827</color>
+    <color name="ops_light_text_secondary">#4B5563</color>
+    <color name="ops_light_accent">#0E7490</color>
+    <color name="ops_light_accent_bg">#180E7490</color>
+    <color name="ops_light_on_accent">#FFFFFF</color>
+    <color name="ops_light_success">#1A7F37</color>
+    <color name="ops_light_success_bg">#181A7F37</color>
+    <color name="ops_light_warning">#9A6700</color>
+    <color name="ops_light_warning_bg">#1A9A6700</color>
+    <color name="ops_light_danger">#CF222E</color>
+    <color name="ops_light_danger_bg">#18CF222E</color>
+    <color name="ops_light_on_danger">#FFFFFF</color>
+    <color name="ops_light_info">#0969DA</color>
+    <color name="ops_light_info_bg">#180969DA</color>
+
+    <!-- Legacy cyber_* aliases preserved for backward compatibility -->
+    <color name="cyber_bg_primary">@color/ops_dark_bg</color>
+    <color name="cyber_bg_surface">@color/ops_dark_surface</color>
+    <color name="cyber_bg_elevated">@color/ops_dark_surface_raised</color>
+    <color name="cyber_border">@color/ops_dark_border</color>
+    <color name="cyber_green">@color/ops_dark_success</color>
+    <color name="cyber_green_dim">@color/ops_dark_accent</color>
+    <color name="cyber_amber">@color/ops_dark_warning</color>
+    <color name="cyber_red">@color/ops_dark_danger</color>
+    <color name="cyber_text_primary">@color/ops_dark_text_primary</color>
+    <color name="cyber_text_secondary">@color/ops_dark_text_secondary</color>
+
+    <!-- Day/Night Widget Tokens -->
+    <color name="ops_widget_bg">@color/ops_light_surface</color>
+    <color name="ops_widget_border">@color/ops_light_border</color>
+    <color name="ops_widget_text_primary">@color/ops_light_text_primary</color>
+    <color name="ops_widget_text_secondary">@color/ops_light_text_secondary</color>
+    <color name="ops_widget_accent">@color/ops_light_accent</color>
+    <color name="ops_widget_on_accent">@color/ops_light_on_accent</color>
+    <color name="ops_widget_danger">@color/ops_light_danger</color>
+    <color name="ops_widget_on_danger">@color/ops_light_on_danger</color>
+    <color name="ops_widget_success">@color/ops_light_success</color>
+    <color name="ops_widget_warning">@color/ops_light_warning</color>
 </resources>

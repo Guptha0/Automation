@@ -26,7 +26,7 @@ public class MyAccessibilityService extends AccessibilityService
     @Override
     public void onAccessibilityEvent(AccessibilityEvent accessibilityEvent)
     {
-
+        // Deliberately ignore all events and never inspect or log window/screen content.
     }
 
     @Override
@@ -46,6 +46,11 @@ public class MyAccessibilityService extends AccessibilityService
     protected void onServiceConnected()
     {
         super.onServiceConnected();
-        Miscellaneous.logEvent("i", "Accessibility service", "Service started.", 4);
+        if (!Settings.accessibilityFeatureEnabled || !HardeningMode.current().isAccessibilityAllowed())
+        {
+            Miscellaneous.logEvent("w", "Accessibility service", "Accessibility feature is OFF by default or blocked by HardeningMode.", 2);
+            return;
+        }
+        Miscellaneous.logEvent("i", "Accessibility service", "Service started (minimal screenshot mode).", 4);
     }
 }

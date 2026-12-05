@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/opsBackground"
+    android:orientation="horizontal"
+    android:paddingStart="4dp"
+    android:paddingTop="@dimen/ops_space_12"
+    android:paddingEnd="4dp"
+    android:paddingBottom="@dimen/ops_space_4">
+
+    <TextView
+        android:id="@+id/tvLogDateHeader"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:fontFamily="monospace"
+        android:textAppearance="@style/TextAppearance.Ops.Section"
+        android:textColor="?attr/opsAccent" />
+
+    <TextView
+        android:id="@+id/tvLogDateCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:textAppearance="@style/TextAppearance.Ops.MonoCode"
+        android:textColor="?attr/opsTextSecondary" />
+</LinearLayout>

@@ -30,6 +30,7 @@ import android.widget.CompoundButton;
 import android.widget.CompoundButton.OnCheckedChangeListener;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -151,6 +152,15 @@ public class ActivityManageRule extends Activity
     final static int requestCodeTriggerProximityEdit = 838;
     final static int requestCodeActionSetSystemSettingAdd = 839;
     final static int requestCodeActionSetSystemSettingEdit = 840;
+    final static int requestCodeActionAnswerPhoneCallAdd = 841;
+    final static int requestCodeActionAnswerPhoneCallEdit = 842;
+    final static int requestCodeActionSpeakerphoneAdd = 843;
+    final static int requestCodeActionSpeakerphoneEdit = 844;
+    final static int requestCodeActionLocalBridgeAdd = 845;
+    final static int requestCodeActionLocalBridgeEdit = 846;
+    final static int requestCodeActionTermuxCommandAdd = 847;
+    final static int requestCodeActionTermuxCommandEdit = 848;
+    private static final int REQ_SENSITIVE_SAVE_CONFIRM = 9420;
 
 	public static ActivityManageRule getInstance()
 	{
@@ -242,30 +252,32 @@ public class ActivityManageRule extends Activity
 			@Override
 			public void onClick(View v)
 			{
-				if(newRule)
+				String enteredName = etRuleName.getText() != null ? etRuleName.getText().toString().trim() : "";
+				if (enteredName.isEmpty())
 				{
-					Miscellaneous.logEvent("i", "Rule", "Will create a new rule.", 3);
-					loadFormValuesToVariable();
-					if(ruleToEdit.create(context))
-					{
-						ActivityPermissions.getRequiredPermissions(false);
-						finish();
-					}
-					else
-						Toast.makeText(ActivityManageRule.this, getResources().getString(R.string.errorWritingConfig), Toast.LENGTH_LONG).show();
+					etRuleName.setError("Rule name is required");
+					etRuleName.requestFocus();
+					return;
 				}
-				else
+				if (ruleToEdit.getActionSet().isEmpty())
 				{
-					Miscellaneous.logEvent("i", "Rule", "Will change an existing rule.", 3);
-					loadFormValuesToVariable();
-					if(ruleToEdit.change(context))
-					{
-						ActivityPermissions.getRequiredPermissions(false);
-						finish();
-					}
-					else
-						Toast.makeText(ActivityManageRule.this, getResources().getString(R.string.errorWritingConfig), Toast.LENGTH_LONG).show();
+					Toast.makeText(ActivityManageRule.this, "Add at least one action to save this rule.", Toast.LENGTH_LONG).show();
+					return;
 				}
+				loadFormValuesToVariable();
+				if (ruleToEdit.isRuleActive()
+						&& SensitiveActionGate.containsSensitiveAction(ruleToEdit)
+						&& HardeningMode.current().requiresBiometricForSensitiveActions())
+				{
+					Intent confirm = new Intent(ActivityManageRule.this, ActivitySensitiveConfirm.class);
+					confirm.putExtra(ActivitySensitiveConfirm.EXTRA_TITLE, "Authorize Sensitive Rule");
+					confirm.putExtra(ActivitySensitiveConfirm.EXTRA_SUMMARY,
+							"Rule '" + ruleToEdit.getName() + "' is ACTIVE and uses sensitive actions:\n"
+									+ String.join(", ", SensitiveActionGate.listSensitiveActionNames(ruleToEdit)));
+					startActivityForResult(confirm, REQ_SENSITIVE_SAVE_CONFIRM);
+					return;
+				}
+				commitSaveRule();
 			}
 		});
 		
@@ -518,6 +530,32 @@ public class ActivityManageRule extends Activity
                         actionSetSystemSettingIntent.putExtra(intentNameActionParameter2, a.getParameter2());
                         startActivityForResult(actionSetSystemSettingIntent, requestCodeActionSetSystemSettingEdit);
                         break;
+                    case answerPhoneCall:
+                        Intent actionAnswerCallIntent = new Intent(context, ActivityManageActionCallControl.class);
+                        actionAnswerCallIntent.putExtra(ActivityManageActionCallControl.EXTRA_MODE, ActivityManageActionCallControl.MODE_ANSWER);
+                        actionAnswerCallIntent.putExtra(intentNameActionParameter1, a.getParameter1());
+                        actionAnswerCallIntent.putExtra(intentNameActionParameter2, a.getParameter2());
+                        startActivityForResult(actionAnswerCallIntent, requestCodeActionAnswerPhoneCallEdit);
+                        break;
+                    case setSpeakerphone:
+                        Intent actionSpeakerphoneIntent = new Intent(context, ActivityManageActionCallControl.class);
+                        actionSpeakerphoneIntent.putExtra(ActivityManageActionCallControl.EXTRA_MODE, ActivityManageActionCallControl.MODE_SPEAKERPHONE);
+                        actionSpeakerphoneIntent.putExtra(intentNameActionParameter1, a.getParameter1());
+                        actionSpeakerphoneIntent.putExtra(intentNameActionParameter2, a.getParameter2());
+                        startActivityForResult(actionSpeakerphoneIntent, requestCodeActionSpeakerphoneEdit);
+                        break;
+                    case localBridge:
+                        Intent actionLocalBridgeIntent = new Intent(context, ActivityManageActionLocalBridge.class);
+                        actionLocalBridgeIntent.putExtra(intentNameActionParameter1, a.getParameter1());
+                        actionLocalBridgeIntent.putExtra(intentNameActionParameter2, a.getParameter2());
+                        startActivityForResult(actionLocalBridgeIntent, requestCodeActionLocalBridgeEdit);
+                        break;
+                    case termuxCommand:
+                        Intent actionTermuxIntent = new Intent(context, ActivityManageActionTermuxCommand.class);
+                        actionTermuxIntent.putExtra(intentNameActionParameter1, a.getParameter1());
+                        actionTermuxIntent.putExtra(intentNameActionParameter2, a.getParameter2());
+                        startActivityForResult(actionTermuxIntent, requestCodeActionTermuxCommandEdit);
+                        break;
 					default:
 						Miscellaneous.logEvent("w", "Edit action", "Editing of action type " + a.getAction().toString() + " not implemented, yet.", 4);
 						break;				
@@ -604,79 +642,181 @@ public class ActivityManageRule extends Activity
 		refreshActionList();
 	}
 
+	public static boolean isTriggerVisibleInPicker(Trigger_Enum t, String flavor, boolean hasReadPhoneState, boolean hasReadCalendar)
+	{
+		if (t == null)
+			return false;
+		if (t == Trigger_Enum.phoneCall && !hasReadPhoneState)
+			return false;
+		if (t == Trigger_Enum.calendarEvent && !hasReadCalendar)
+			return false;
+		if (!AutomationService.flavor_name_lite.equals(flavor))
+			return true;
+
+		switch (t)
+		{
+			case timeFrame:
+			case charging:
+			case batteryLevel:
+			case headsetPlugged:
+			case deviceOrientation:
+			case profileActive:
+			case screenState:
+			case musicPlaying:
+			case deviceStarts:
+			case serviceStarts:
+			case checkVariable:
+			case proximity:
+			case screeningSessionFinished:
+			case bridgeStatusChanged:
+			case manualOnly:
+			case phoneCall:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	public static boolean isActionVisibleInPicker(
+			Action_Enum a,
+			String flavor,
+			boolean hasCallPhone,
+			boolean hasAnswerPhoneCalls,
+			boolean hasSendSms,
+			boolean hasAccessibilityService)
+	{
+		if (a == null)
+			return false;
+		if (a == Action_Enum.startPhoneCall && !hasCallPhone)
+			return false;
+		if ((a == Action_Enum.stopPhoneCall || a == Action_Enum.answerPhoneCall) && !hasAnswerPhoneCalls)
+			return false;
+		if (a == Action_Enum.sendTextMessage && !hasSendSms)
+			return false;
+		if (a == Action_Enum.takeScreenshot && !hasAccessibilityService)
+			return false;
+
+		if (!AutomationService.flavor_name_lite.equals(flavor))
+			return true;
+
+		switch (a)
+		{
+			case waitBeforeNextAction:
+			case answerPhoneCall:
+			case stopPhoneCall:
+			case setSpeakerphone:
+			case localBridge:
+			case termuxCommand:
+			case createNotification:
+			case closeNotification:
+			case startOtherActivity:
+			case changeSoundProfile:
+			case setRingerOrDnd:
+			case setVolumeLevel:
+			case setScreenBrightness:
+			case vibrate:
+			case toggleFlashlight:
+			case speakText:
+			case modifyCallerList:
+			case writeLogEntry:
+			case toggleBridgeHelper:
+			case openUrl:
+			case copyToClipboard:
+			case playMusic:
+			case playSound:
+			case controlMediaPlayback:
+			case wakelock:
+			case setVariable:
+			case setDisplayRotation:
+			case turnScreenOnOrOff:
+				return true;
+			default:
+				return false;
+		}
+	}
+
 	private AlertDialog getTriggerTypeDialog(final Context myContext)
 	{		
 		final ArrayList<Item> items = new ArrayList<Item>();
-		
+		final ArrayList<Trigger_Enum> visibleTriggerTypes = new ArrayList<Trigger_Enum>();
+
 		CharSequence[] types = Trigger.getTriggerTypesAsArray();
 		CharSequence[] typesLong = Trigger.getTriggerTypesStringAsArray(myContext);
-		
+		boolean hasReadPhone = ActivityPermissions.isPermissionDeclaredInManifest(ActivityManageRule.this, Manifest.permission.READ_PHONE_STATE);
+		boolean hasReadCal = ActivityPermissions.isPermissionDeclaredInManifest(ActivityManageRule.this, Manifest.permission.READ_CALENDAR);
+
 		for(int i=0; i<types.length; i++)
-		{			
-			if(types[i].toString().equals(Trigger_Enum.pointOfInterest.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.compass_small));
-			else if(types[i].toString().equals(Trigger_Enum.timeFrame.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.alarm));
-			else if(types[i].toString().equals(Trigger_Enum.charging.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.power));
-			else if(types[i].toString().equals(Trigger_Enum.batteryLevel.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.battery));
-			else if(types[i].toString().equals(Trigger_Enum.usb_host_connection.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.usb));
-			else if(types[i].toString().equals(Trigger_Enum.speed.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.speed));
-			else if(types[i].toString().equals(Trigger_Enum.noiseLevel.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.ear));
-			else if(types[i].toString().equals(Trigger_Enum.wifiConnection.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.wifi));
-			else if(types[i].toString().equals(Trigger_Enum.process_started_stopped.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.startprogram));
-			else if(types[i].toString().equals(Trigger_Enum.airplaneMode.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.plane));
-			else if(types[i].toString().equals(Trigger_Enum.roaming.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.roaming));
-			else if(types[i].toString().equals(Trigger_Enum.broadcastReceived.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.megaphone));
-			else if(types[i].toString().equals(Trigger_Enum.phoneCall.toString()))
-            {
-				if(ActivityPermissions.isPermissionDeclaredInManifest(ActivityManageRule.this, Manifest.permission.SEND_SMS))
-                    items.add(new Item(typesLong[i].toString(), R.drawable.phone));
-            }
-			else if(types[i].toString().equals(Trigger_Enum.nfcTag.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.nfc));
-			else if(types[i].toString().equals(Trigger_Enum.activityDetection.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.activitydetection));
-			else if(types[i].toString().equals(Trigger_Enum.bluetoothConnection.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.bluetooth));
-			else if(types[i].toString().equals(Trigger_Enum.headsetPlugged.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.headphone));
-			else if(types[i].toString().equals(Trigger_Enum.notification.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.notification));
-			else if(types[i].toString().equals(Trigger_Enum.deviceOrientation.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.smartphone));
-			else if(types[i].toString().equals(Trigger_Enum.profileActive.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.sound));
-			else if(types[i].toString().equals(Trigger_Enum.musicPlaying.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.sound));
-			else if(types[i].toString().equals(Trigger_Enum.screenState.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.smartphone));
-			else if(types[i].toString().equals(Trigger_Enum.deviceStarts.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.alarm));
-			else if(types[i].toString().equals(Trigger_Enum.serviceStarts.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.alarm));
-			else if(types[i].toString().equals(Trigger_Enum.tethering.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.router));
-			else if(types[i].toString().equals(Trigger_Enum.subSystemState.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.subsystemstate));
-			else if(types[i].toString().equals(Trigger_Enum.checkVariable.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.variable));
-			else if(types[i].toString().equals(Trigger_Enum.calendarEvent.toString()))
-			{
-				if(ActivityPermissions.isPermissionDeclaredInManifest(ActivityManageRule.this, Manifest.permission.READ_CALENDAR))
-					items.add(new Item(typesLong[i].toString(), R.drawable.calendar));
-			}
+		{
+			Trigger_Enum currentType = Trigger_Enum.valueOf(types[i].toString());
+			if (!isTriggerVisibleInPicker(currentType, BuildConfig.FLAVOR, hasReadPhone, hasReadCal))
+				continue;
+
+			if(currentType == Trigger_Enum.pointOfInterest)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.compass_small)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.timeFrame)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.alarm)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.charging)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.power)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.batteryLevel)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.battery)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.usb_host_connection)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.usb)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.speed)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.speed)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.noiseLevel)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.ear)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.wifiConnection)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.wifi)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.process_started_stopped)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.startprogram)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.airplaneMode)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.plane)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.roaming)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.roaming)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.broadcastReceived)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.megaphone)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.phoneCall)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.phone)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.nfcTag)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.nfc)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.activityDetection)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.activitydetection)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.bluetoothConnection)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.bluetooth)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.headsetPlugged)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.headphone)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.notification)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.notification)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.deviceOrientation)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.smartphone)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.profileActive)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.sound)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.musicPlaying)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.sound)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.screenState)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.smartphone)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.deviceStarts)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.alarm)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.serviceStarts)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.alarm)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.tethering)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.router)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.subSystemState)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.subsystemstate)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.checkVariable)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.variable)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.proximity)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.smartphone)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.calendarEvent)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.calendar)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.screeningSessionFinished)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.phone)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.bridgeStatusChanged)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.triggerurl)); visibleTriggerTypes.add(currentType); }
+			else if(currentType == Trigger_Enum.manualOnly)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.startprogram)); visibleTriggerTypes.add(currentType); }
 			else
-				items.add(new Item(typesLong[i].toString(), R.drawable.placeholder));
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.placeholder)); visibleTriggerTypes.add(currentType); }
 		}
 			
 		ListAdapter adapter = new ArrayAdapter<Item>(this, android.R.layout.select_dialog_item, android.R.id.text1, items)
@@ -706,7 +846,7 @@ public class ActivityManageRule extends Activity
 				@RequiresApi(api = Build.VERSION_CODES.KITKAT)
 				public void onClick(DialogInterface dialog, int which)
 				{
-					triggerType = Trigger_Enum.values()[which];
+					triggerType = visibleTriggerTypes.get(which);
 
 					String[] booleanChoices = null;
 					if(triggerType == Trigger_Enum.pointOfInterest)
@@ -919,6 +1059,37 @@ public class ActivityManageRule extends Activity
 						newTrigger.setTriggerType(Trigger_Enum.calendarEvent);
 						Intent calendarTriggerEditor = new Intent(myContext, ActivityManageTriggerCalendar.class);
 						startActivityForResult(calendarTriggerEditor, requestCodeTriggerCalendarEventAdd);
+						return;
+					}
+					else if(triggerType == Trigger_Enum.screeningSessionFinished)
+					{
+						newTrigger.setTriggerType(Trigger_Enum.screeningSessionFinished);
+						new AlertDialog.Builder(ActivityManageRule.this)
+								.setTitle(R.string.triggerScreeningSessionFinished)
+								.setItems(new String[]{"any", "spam", "urgent", "delivery", "otp", "personal"}, (d, idx) -> {
+									String[] intents = new String[]{"any", "spam", "urgent", "delivery", "otp", "personal"};
+									newTrigger.setTriggerParameter(true);
+									newTrigger.setTriggerParameter2(intents[idx]);
+									ruleToEdit.getTriggerSet().add(newTrigger);
+									refreshTriggerList();
+								})
+								.show();
+						return;
+					}
+					else if(triggerType == Trigger_Enum.bridgeStatusChanged)
+					{
+						newTrigger.setTriggerType(Trigger_Enum.bridgeStatusChanged);
+						booleanChoices = new String[]{"Bridge Online", "Bridge Offline"};
+						getTriggerParameterDialog(context, booleanChoices).show();
+						return;
+					}
+					else if(triggerType == Trigger_Enum.manualOnly)
+					{
+						newTrigger.setTriggerType(Trigger_Enum.manualOnly);
+						newTrigger.setTriggerParameter(true);
+						newTrigger.setTriggerParameter2("manual");
+						ruleToEdit.getTriggerSet().add(newTrigger);
+						refreshTriggerList();
 						return;
 					}
 					else
@@ -1414,10 +1585,32 @@ public class ActivityManageRule extends Activity
 		return alertDialog;
 	}
 
+	private void commitSaveRule()
+	{
+		boolean ok = newRule ? ruleToEdit.create(context) : ruleToEdit.change(context);
+		if (ok)
+		{
+			SensitiveActionGate.recordApprovedRuleFingerprint(context, ruleToEdit);
+			ActivityPermissions.getRequiredPermissions(false);
+			finish();
+		}
+		else
+		{
+			Toast.makeText(ActivityManageRule.this, getResources().getString(R.string.errorWritingConfig), Toast.LENGTH_LONG).show();
+		}
+	}
+
 	@Override
 	protected void onActivityResult(int requestCode, int resultCode, Intent data)
 	{
 		super.onActivityResult(requestCode, resultCode, data);
+
+		if (requestCode == REQ_SENSITIVE_SAVE_CONFIRM)
+		{
+			if (resultCode == RESULT_OK)
+				commitSaveRule();
+			return;
+		}
 		
 		if(requestCode == requestCodeActionTriggerUrlAdd)
 		{
@@ -2241,7 +2434,6 @@ public class ActivityManageRule extends Activity
             if(resultCode == RESULT_OK)
             {
                 ruleToEdit.getActionSet().get(editIndex).setParentRule(ruleToEdit);
-//				ruleToEdit.getActionSet().get(editIndex).setParameter1(data.getBooleanExtra(intentNameActionParameter1, false));
 
                 if(data.hasExtra(intentNameActionParameter2))
                 {
@@ -2251,96 +2443,172 @@ public class ActivityManageRule extends Activity
                 this.refreshActionList();
             }
         }
+        else if(requestCode == requestCodeActionAnswerPhoneCallAdd)
+        {
+            if(resultCode == RESULT_OK)
+            {
+                newAction.setParentRule(ruleToEdit);
+                newAction.setAction(Action_Enum.answerPhoneCall);
+                newAction.setParameter1(data.getBooleanExtra(intentNameActionParameter1, true));
+                newAction.setParameter2(data.getStringExtra(intentNameActionParameter2));
+                ruleToEdit.getActionSet().add(newAction);
+                this.refreshActionList();
+            }
+        }
+        else if(requestCode == requestCodeActionAnswerPhoneCallEdit)
+        {
+            if(resultCode == RESULT_OK)
+            {
+                ruleToEdit.getActionSet().get(editIndex).setParentRule(ruleToEdit);
+                ruleToEdit.getActionSet().get(editIndex).setParameter1(data.getBooleanExtra(intentNameActionParameter1, true));
+                if(data.hasExtra(intentNameActionParameter2))
+                    ruleToEdit.getActionSet().get(editIndex).setParameter2(data.getStringExtra(intentNameActionParameter2));
+                this.refreshActionList();
+            }
+        }
+        else if(requestCode == requestCodeActionSpeakerphoneAdd)
+        {
+            if(resultCode == RESULT_OK)
+            {
+                newAction.setParentRule(ruleToEdit);
+                newAction.setAction(Action_Enum.setSpeakerphone);
+                newAction.setParameter1(data.getBooleanExtra(intentNameActionParameter1, true));
+                newAction.setParameter2(data.getStringExtra(intentNameActionParameter2));
+                ruleToEdit.getActionSet().add(newAction);
+                this.refreshActionList();
+            }
+        }
+        else if(requestCode == requestCodeActionSpeakerphoneEdit)
+        {
+            if(resultCode == RESULT_OK)
+            {
+                ruleToEdit.getActionSet().get(editIndex).setParentRule(ruleToEdit);
+                ruleToEdit.getActionSet().get(editIndex).setParameter1(data.getBooleanExtra(intentNameActionParameter1, true));
+                if(data.hasExtra(intentNameActionParameter2))
+                    ruleToEdit.getActionSet().get(editIndex).setParameter2(data.getStringExtra(intentNameActionParameter2));
+                this.refreshActionList();
+            }
+        }
+        else if(requestCode == requestCodeActionLocalBridgeAdd)
+        {
+            if(resultCode == RESULT_OK)
+            {
+                newAction.setParentRule(ruleToEdit);
+                newAction.setAction(Action_Enum.localBridge);
+                newAction.setParameter1(data.getBooleanExtra(intentNameActionParameter1, true));
+                newAction.setParameter2(data.getStringExtra(intentNameActionParameter2));
+                ruleToEdit.getActionSet().add(newAction);
+                this.refreshActionList();
+            }
+        }
+        else if(requestCode == requestCodeActionLocalBridgeEdit)
+        {
+            if(resultCode == RESULT_OK)
+            {
+                ruleToEdit.getActionSet().get(editIndex).setParentRule(ruleToEdit);
+                ruleToEdit.getActionSet().get(editIndex).setParameter1(data.getBooleanExtra(intentNameActionParameter1, true));
+                if(data.hasExtra(intentNameActionParameter2))
+                    ruleToEdit.getActionSet().get(editIndex).setParameter2(data.getStringExtra(intentNameActionParameter2));
+                this.refreshActionList();
+            }
+        }
+        else if(requestCode == requestCodeActionTermuxCommandAdd)
+        {
+            if(resultCode == RESULT_OK)
+            {
+                newAction.setParentRule(ruleToEdit);
+                newAction.setAction(Action_Enum.termuxCommand);
+                newAction.setParameter1(data.getBooleanExtra(intentNameActionParameter1, true));
+                newAction.setParameter2(data.getStringExtra(intentNameActionParameter2));
+                ruleToEdit.getActionSet().add(newAction);
+                this.refreshActionList();
+            }
+        }
+        else if(requestCode == requestCodeActionTermuxCommandEdit)
+        {
+            if(resultCode == RESULT_OK)
+            {
+                ruleToEdit.getActionSet().get(editIndex).setParentRule(ruleToEdit);
+                ruleToEdit.getActionSet().get(editIndex).setParameter1(data.getBooleanExtra(intentNameActionParameter1, true));
+                if(data.hasExtra(intentNameActionParameter2))
+                    ruleToEdit.getActionSet().get(editIndex).setParameter2(data.getStringExtra(intentNameActionParameter2));
+                this.refreshActionList();
+            }
+        }
 	}
 
 	protected AlertDialog getActionTypeDialog()
 	{
 		final ArrayList<Item> items = new ArrayList<Item>();
-		
+		final ArrayList<Action_Enum> visibleActionTypes = new ArrayList<Action_Enum>();
+
 		CharSequence[] types = Action.getActionTypesAsArray();
 		CharSequence[] typesLong = Action.getActionTypesFullNameStringAsArray(this);
-		
+		boolean hasCallPhone = ActivityPermissions.isPermissionDeclaredInManifest(ActivityManageRule.this, Manifest.permission.CALL_PHONE);
+		boolean hasAnswerCalls = ActivityPermissions.isPermissionDeclaredInManifest(ActivityManageRule.this, Manifest.permission.ANSWER_PHONE_CALLS);
+		boolean hasSendSms = ActivityPermissions.isPermissionDeclaredInManifest(ActivityManageRule.this, Manifest.permission.SEND_SMS);
+		boolean hasAccessibility = ActivityPermissions.isServiceAvailable(Miscellaneous.getAnyContext(), "MyAccessibilityService");
+
 		for(int i=0; i<types.length; i++)
-		{			
-			if(types[i].toString().equals(Action_Enum.setWifi.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.wifi));
-			else if(types[i].toString().equals(Action_Enum.setBluetooth.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.bluetooth));
-			else if(types[i].toString().equals(Action_Enum.setUsbTethering.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.router));
-			else if(types[i].toString().equals(Action_Enum.setWifiTethering.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.router));
-			else if(types[i].toString().equals(Action_Enum.setBluetoothTethering.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.router));
-			else if(types[i].toString().equals(Action_Enum.setDisplayRotation.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.displayrotation));
-			else if(types[i].toString().equals(Action_Enum.waitBeforeNextAction.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.wait));
-			else if(types[i].toString().equals(Action_Enum.setAirplaneMode.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.plane));
-			else if(types[i].toString().equals(Action_Enum.turnScreenOnOrOff.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.smartphone));
-			else if(types[i].toString().equals(Action_Enum.changeSoundProfile.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.sound));
-			else if(types[i].toString().equals(Action_Enum.triggerUrl.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.triggerurl));
-			else if(types[i].toString().equals(Action_Enum.startOtherActivity.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.startprogram));
-			else if(types[i].toString().equals(Action_Enum.setDataConnection.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.dataconnection));
-			else if(types[i].toString().equals(Action_Enum.speakText.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.talking));
-			else if(types[i].toString().equals(Action_Enum.playMusic.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.tune));
-			else if(types[i].toString().equals(Action_Enum.controlMediaPlayback.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.tune));
-			else if(types[i].toString().equals(Action_Enum.setScreenBrightness.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.brightness));
-			else if(types[i].toString().equals(Action_Enum.playSound.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.sound));
-			else if(types[i].toString().equals(Action_Enum.vibrate.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.vibrate));
-			else if(types[i].toString().equals(Action_Enum.createNotification.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.notification));
-			else if(types[i].toString().equals(Action_Enum.closeNotification.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.notification));
-			else if(types[i].toString().equals(Action_Enum.sendBroadcast.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.megaphone));
-			else if(types[i].toString().equals(Action_Enum.wakelock.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.coffee));
-			else if(types[i].toString().equals(Action_Enum.runExecutable.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.script));
-			else if(types[i].toString().equals(Action_Enum.startPhoneCall.toString()))
-			{
-				if(ActivityPermissions.isPermissionDeclaredInManifest(ActivityManageRule.this, Manifest.permission.CALL_PHONE))
-					items.add(new Item(typesLong[i].toString(), R.drawable.phone));
-			}
-			else if(types[i].toString().equals(Action_Enum.stopPhoneCall.toString()))
-			{
-				if(ActivityPermissions.isPermissionDeclaredInManifest(ActivityManageRule.this, Manifest.permission.ANSWER_PHONE_CALLS))
-					items.add(new Item(typesLong[i].toString(), R.drawable.phone));
-			}
-			else if(types[i].toString().equals(Action_Enum.sendTextMessage.toString()))
-			{
-				if(ActivityPermissions.isPermissionDeclaredInManifest(ActivityManageRule.this, Manifest.permission.SEND_SMS))
-					items.add(new Item(typesLong[i].toString(), R.drawable.message));
-			}
-			else if(types[i].toString().equals(Action_Enum.copyToClipboard.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.clipboard));
-			else if(types[i].toString().equals(Action_Enum.setVariable.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.variable));
-			else if(types[i].toString().equals(Action_Enum.setLocationService.toString()))
-				items.add(new Item(typesLong[i].toString(), R.drawable.compass_small));
-			else if(types[i].toString().equals(Action_Enum.takeScreenshot.toString()))
-			{
-				if(ActivityPermissions.isServiceAvailable(Miscellaneous.getAnyContext(), "MyAccessibilityService"))
-					items.add(new Item(typesLong[i].toString(), R.drawable.copier));
-			}
-            else if(types[i].toString().equals(Action_Enum.setSystemSetting.toString()))
-            {       items.add(new Item(typesLong[i].toString(), R.drawable.gears_small));
-            }
+		{
+			Action_Enum currentAction = Action_Enum.valueOf(types[i].toString());
+			if (!isActionVisibleInPicker(currentAction, BuildConfig.FLAVOR, hasCallPhone, hasAnswerCalls, hasSendSms, hasAccessibility))
+				continue;
+
+			if(currentAction == Action_Enum.setWifi)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.wifi)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.setBluetooth)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.bluetooth)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.setUsbTethering || currentAction == Action_Enum.setWifiTethering || currentAction == Action_Enum.setBluetoothTethering)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.router)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.setDisplayRotation)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.displayrotation)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.waitBeforeNextAction)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.wait)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.setAirplaneMode)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.plane)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.turnScreenOnOrOff)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.smartphone)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.changeSoundProfile || currentAction == Action_Enum.setRingerOrDnd || currentAction == Action_Enum.setVolumeLevel || currentAction == Action_Enum.playSound || currentAction == Action_Enum.setSpeakerphone)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.sound)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.triggerUrl || currentAction == Action_Enum.localBridge || currentAction == Action_Enum.openUrl || currentAction == Action_Enum.toggleBridgeHelper)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.triggerurl)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.startOtherActivity)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.startprogram)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.setDataConnection)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.dataconnection)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.speakText)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.talking)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.playMusic || currentAction == Action_Enum.controlMediaPlayback)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.tune)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.setScreenBrightness || currentAction == Action_Enum.toggleFlashlight)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.brightness)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.vibrate)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.vibrate)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.createNotification || currentAction == Action_Enum.closeNotification)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.notification)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.sendBroadcast)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.megaphone)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.wakelock)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.coffee)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.runExecutable || currentAction == Action_Enum.termuxCommand || currentAction == Action_Enum.writeLogEntry)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.script)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.startPhoneCall || currentAction == Action_Enum.stopPhoneCall || currentAction == Action_Enum.answerPhoneCall || currentAction == Action_Enum.modifyCallerList)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.phone)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.sendTextMessage)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.message)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.copyToClipboard)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.clipboard)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.setVariable)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.variable)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.setLocationService)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.compass_small)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.takeScreenshot)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.copier)); visibleActionTypes.add(currentAction); }
+			else if(currentAction == Action_Enum.setSystemSetting)
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.gears_small)); visibleActionTypes.add(currentAction); }
 			else
-				items.add(new Item(typesLong[i].toString(), R.drawable.placeholder));
+			{ items.add(new Item(typesLong[i].toString(), R.drawable.placeholder)); visibleActionTypes.add(currentAction); }
 		}
 
 		ListAdapter adapter = new ArrayAdapter<Item>(this, android.R.layout.select_dialog_item, android.R.id.text1, items)
@@ -2371,28 +2639,28 @@ public class ActivityManageRule extends Activity
 				{
 					newAction = new Action();
 
-					CharSequence[] actionTypes = Action.getActionTypesAsArray();
-					if(actionTypes[which].toString().equals(Action_Enum.triggerUrl.toString()))
+					Action_Enum selectedAction = visibleActionTypes.get(which);
+					if(selectedAction == Action_Enum.triggerUrl)
 					{
 						//launch other activity to enter a url and parameters;
 						newAction.setAction(Action_Enum.triggerUrl);
 						Intent editTriggerIntent = new Intent(context, ActivityManageActionTriggerUrl.class);
 						startActivityForResult(editTriggerIntent, requestCodeActionTriggerUrlAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.setWifi.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.setWifi.toString()))
 					{
 						newAction.setAction(Action_Enum.setWifi);
 						Intent editSetWifiIntent = new Intent(context, ActivityManageActionWifi.class);
 						startActivityForResult(editSetWifiIntent, requestCodeActionSetWifiAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.setBluetooth.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.setBluetooth.toString()))
 					{
 						if(!getPackageManager().hasSystemFeature(PackageManager.FEATURE_BLUETOOTH))
 							Miscellaneous.messageBox("Bluetooth", getResources().getString(R.string.deviceDoesNotHaveBluetooth), ActivityManageRule.this).show();;
 						newAction.setAction(Action_Enum.setBluetooth);
 						getActionParameter1Dialog(ActivityManageRule.this).show();
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.setUsbTethering.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.setUsbTethering.toString()))
 					{
 						newAction.setAction(Action_Enum.setUsbTethering);
 						getActionParameter1Dialog(ActivityManageRule.this).show();
@@ -2400,12 +2668,12 @@ public class ActivityManageRule extends Activity
 						if(Build.VERSION.SDK_INT > Build.VERSION_CODES.GINGERBREAD_MR1)
 							Miscellaneous.messageBox(context.getResources().getString(R.string.warning), context.getResources().getString(R.string.usbTetheringFailForAboveGingerbread), context).show();
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.setWifiTethering.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.setWifiTethering.toString()))
 					{
 						newAction.setAction(Action_Enum.setWifiTethering);
 						getActionParameter1Dialog(ActivityManageRule.this).show();
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.setBluetoothTethering.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.setBluetoothTethering.toString()))
 					{
 						newAction.setAction(Action_Enum.setBluetoothTethering);
 						getActionParameter1Dialog(ActivityManageRule.this).show();
@@ -2416,12 +2684,12 @@ public class ActivityManageRule extends Activity
 						if(Build.VERSION.SDK_INT > Build.VERSION_CODES.O)
 							Miscellaneous.messageBox(context.getResources().getString(R.string.notice), context.getResources().getString(R.string.btTetheringNotice), context).show();
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.setDisplayRotation.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.setDisplayRotation.toString()))
 					{
 						newAction.setAction(Action_Enum.setDisplayRotation);
 						getActionParameter1Dialog(ActivityManageRule.this).show();
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.changeSoundProfile.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.changeSoundProfile.toString()))
 					{
 						if(Profile.getProfileCollection().size() > 0)
 						{
@@ -2431,23 +2699,23 @@ public class ActivityManageRule extends Activity
 						else
 							Toast.makeText(context, getResources().getString(R.string.noProfilesCreateOneFirst), Toast.LENGTH_LONG).show();
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.startOtherActivity.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.startOtherActivity.toString()))
 					{
 						newAction.setAction(Action_Enum.startOtherActivity);
 						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionStartActivity.class);
 						startActivityForResult(intent, requestCodeActionStartActivityAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.waitBeforeNextAction.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.waitBeforeNextAction.toString()))
 					{
 						newAction.setAction(Action_Enum.waitBeforeNextAction);
 						getActionWaitBeforeNextActionDialog(ActivityManageRule.this).show();
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.turnScreenOnOrOff.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.turnScreenOnOrOff.toString()))
 					{
 						newAction.setAction(Action_Enum.turnScreenOnOrOff);
 						getActionParameter1Dialog(ActivityManageRule.this).show();
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.setAirplaneMode.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.setAirplaneMode.toString()))
 					{
 						newAction.setAction(Action_Enum.setAirplaneMode);
 						getActionParameter1Dialog(ActivityManageRule.this).show();
@@ -2456,13 +2724,13 @@ public class ActivityManageRule extends Activity
 							Miscellaneous.messageBox(getResources().getString(R.string.airplaneMode), getResources().getString(R.string.rootExplanation), ActivityManageRule.this).show();
 						}
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.setDataConnection.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.setDataConnection.toString()))
 					{
 						newAction.setAction(Action_Enum.setDataConnection);
 						getActionParameter1Dialog(ActivityManageRule.this).show();
 						Miscellaneous.messageBox(getResources().getString(R.string.actionDataConnection), getResources().getString(R.string.rootExplanation), ActivityManageRule.this).show();
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.speakText.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.speakText.toString()))
 					{
 						//launch other activity to enter a url and parameters;
 						newAction.setAction(Action_Enum.speakText);
@@ -2470,7 +2738,7 @@ public class ActivityManageRule extends Activity
 						Intent editTriggerIntent = new Intent(context, ActivityManageActionSpeakText.class);
 						startActivityForResult(editTriggerIntent, requestCodeActionSpeakTextAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.sendTextMessage.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.sendTextMessage.toString()))
 					{
 						if(ActivityPermissions.isPermissionDeclaredInManifest(ActivityManageRule.this, Manifest.permission.SEND_SMS))
 						{
@@ -2481,108 +2749,169 @@ public class ActivityManageRule extends Activity
 							startActivityForResult(editTriggerIntent, requestCodeActionSendTextMessageAdd);
 						}
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.playMusic.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.playMusic.toString()))
 					{
 						newAction.setAction(Action_Enum.playMusic);
 						ruleToEdit.getActionSet().add(newAction);
 						refreshActionList();
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.vibrate.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.vibrate.toString()))
 					{
 						newAction.setAction(Action_Enum.vibrate);
 						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionVibrate.class);
 						startActivityForResult(intent, requestCodeActionVibrateAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.sendBroadcast.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.sendBroadcast.toString()))
 					{
 						newAction.setAction(Action_Enum.sendBroadcast);
 						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionSendBroadcast.class);
 						startActivityForResult(intent, requestCodeActionSendBroadcastAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.runExecutable.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.runExecutable.toString()))
 					{
 						newAction.setAction(Action_Enum.runExecutable);
 						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionRunExecutable.class);
 						startActivityForResult(intent, requestCodeActionRunExecutableAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.startPhoneCall.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.startPhoneCall.toString()))
 					{
 						newAction.setAction(Action_Enum.startPhoneCall);
 						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionMakePhoneCall.class);
 						startActivityForResult(intent, requestCodeActionMakePhoneCallAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.setVariable.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.setVariable.toString()))
 					{
 						newAction.setAction(Action_Enum.setVariable);
 						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionSetVariable.class);
 						startActivityForResult(intent, requestCodeActionSetVariableAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.stopPhoneCall.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.stopPhoneCall.toString()))
 					{
 						newAction.setAction(Action_Enum.stopPhoneCall);
 						ruleToEdit.getActionSet().add(newAction);
 						refreshActionList();
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.wakelock.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.wakelock.toString()))
 					{
 						newAction.setAction(Action_Enum.wakelock);
 						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionWakeLock.class);
 						startActivityForResult(intent, requestCodeActionWakeLockAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.controlMediaPlayback.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.controlMediaPlayback.toString()))
 					{
 						newAction.setAction(Action_Enum.controlMediaPlayback);
 						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionControlMedia.class);
 						startActivityForResult(intent, requestCodeActionControlMediaAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.createNotification.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.createNotification.toString()))
 					{
 						newAction.setAction(Action_Enum.createNotification);
 						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionCreateNotification.class);
 						startActivityForResult(intent, requestCodeActionCreateNotificationAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.closeNotification.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.closeNotification.toString()))
 					{
 						newAction.setAction(Action_Enum.closeNotification);
 						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionCloseNotification.class);
 						startActivityForResult(intent, requestCodeActionCloseNotificationAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.setScreenBrightness.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.setScreenBrightness.toString()))
 					{
 						newAction.setAction(Action_Enum.setScreenBrightness);
 						Intent actionScreenBrightnessIntent = new Intent(context, ActivityManageActionBrightnessSetting.class);
 						startActivityForResult(actionScreenBrightnessIntent, requestCodeActionScreenBrightnessAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.playSound.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.playSound.toString()))
 					{
 						newAction.setAction(Action_Enum.playSound);
 						Intent actionPlaySoundIntent = new Intent(context, ActivityManageActionPlaySound.class);
 						startActivityForResult(actionPlaySoundIntent, requestCodeActionPlaySoundAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.copyToClipboard.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.copyToClipboard.toString()))
 					{
 						newAction.setAction(Action_Enum.copyToClipboard);
 						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionCopyToClipboard.class);
 						startActivityForResult(intent, requestCodeActionCopyTextToClipboardAdd);
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.takeScreenshot.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.takeScreenshot.toString()))
 					{
 						newAction.setAction(Action_Enum.takeScreenshot);
 						ruleToEdit.getActionSet().add(newAction);
 						refreshActionList();
 					}
-					else if(actionTypes[which].toString().equals(Action_Enum.setLocationService.toString()))
+					else if(selectedAction.toString().equals(Action_Enum.setLocationService.toString()))
 					{
 						newAction.setAction(Action_Enum.setLocationService);
 						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionLocationService.class);
 						startActivityForResult(intent, requestCodeActionSetLocationServiceAdd);
 					}
-                    else if(actionTypes[which].toString().equals(Action_Enum.setSystemSetting.toString()))
+					else if(selectedAction == Action_Enum.setSystemSetting)
                     {
                         newAction.setAction(Action_Enum.setSystemSetting);
                         Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionSetSystemSetting.class);
                         startActivityForResult(intent, requestCodeActionSetSystemSettingAdd);
                     }
+					else if(selectedAction == Action_Enum.answerPhoneCall)
+					{
+						newAction.setAction(Action_Enum.answerPhoneCall);
+						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionCallControl.class);
+						intent.putExtra(ActivityManageActionCallControl.EXTRA_MODE, ActivityManageActionCallControl.MODE_ANSWER);
+						startActivityForResult(intent, requestCodeActionAnswerPhoneCallAdd);
+					}
+					else if(selectedAction == Action_Enum.setSpeakerphone)
+					{
+						newAction.setAction(Action_Enum.setSpeakerphone);
+						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionCallControl.class);
+						intent.putExtra(ActivityManageActionCallControl.EXTRA_MODE, ActivityManageActionCallControl.MODE_SPEAKERPHONE);
+						startActivityForResult(intent, requestCodeActionSpeakerphoneAdd);
+					}
+					else if(selectedAction == Action_Enum.localBridge)
+					{
+						newAction.setAction(Action_Enum.localBridge);
+						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionLocalBridge.class);
+						startActivityForResult(intent, requestCodeActionLocalBridgeAdd);
+					}
+					else if(selectedAction == Action_Enum.termuxCommand)
+					{
+						newAction.setAction(Action_Enum.termuxCommand);
+						Intent intent = new Intent(ActivityManageRule.this, ActivityManageActionTermuxCommand.class);
+						startActivityForResult(intent, requestCodeActionTermuxCommandAdd);
+					}
+					else if(selectedAction == Action_Enum.toggleFlashlight)
+					{
+						newAction.setAction(Action_Enum.toggleFlashlight);
+						getActionToggleDialog("Flashlight", "Turn ON", "Turn OFF").show();
+					}
+					else if(selectedAction == Action_Enum.setRingerOrDnd)
+					{
+						newAction.setAction(Action_Enum.setRingerOrDnd);
+						getActionChoiceDialog("Ringer / Do Not Disturb", new String[]{"normal", "vibrate", "silent", "dnd_on", "dnd_off"}).show();
+					}
+					else if(selectedAction == Action_Enum.setVolumeLevel)
+					{
+						newAction.setAction(Action_Enum.setVolumeLevel);
+						getActionChoiceDialog("Volume Level", new String[]{"ring;100", "ring;50", "ring;0", "media;50", "call;80", "restore"}).show();
+					}
+					else if(selectedAction == Action_Enum.modifyCallerList)
+					{
+						newAction.setAction(Action_Enum.modifyCallerList);
+						getActionChoiceDialog("Update Caller List", new String[]{"BLOCKLIST;{caller}", "ALLOWLIST;{caller}", "UNBLOCK;{caller}"}).show();
+					}
+					else if(selectedAction == Action_Enum.toggleBridgeHelper)
+					{
+						newAction.setAction(Action_Enum.toggleBridgeHelper);
+						getActionToggleDialog("Screening Helper", "Pause Screening", "Resume Screening").show();
+					}
+					else if(selectedAction == Action_Enum.writeLogEntry)
+					{
+						newAction.setAction(Action_Enum.writeLogEntry);
+						getActionTextInputDialog("Screening Log Entry", "Enter log note (supports {caller}, {intent}, {summary})", "Rule triggered by {caller} ({intent})").show();
+					}
+					else if(selectedAction == Action_Enum.openUrl)
+					{
+						newAction.setAction(Action_Enum.openUrl);
+						getActionTextInputDialog("Open HTTPS URL", "HTTPS URL only (requires Settings opt-in)", "https://example.com").show();
+					}
 				}
 			});
 
@@ -2635,7 +2964,7 @@ public class ActivityManageRule extends Activity
 	{
 		AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(context);
 		alertDialogBuilder.setTitle(getResources().getString(R.string.whatToDoWithAction));
-		alertDialogBuilder.setItems(new String[] { getResources().getString(R.string.delete), getResources().getString(R.string.moveUp), getResources().getString(R.string.moveDown)}, new DialogInterface.OnClickListener()
+		alertDialogBuilder.setItems(new String[] { getResources().getString(R.string.delete), getResources().getString(R.string.moveUp), getResources().getString(R.string.moveDown), "Duplicate Action", "Step Policy / Cleanup / Timeout..." }, new DialogInterface.OnClickListener()
 		{			
 			@Override
 			public void onClick(DialogInterface dialog, int which)
@@ -2680,6 +3009,15 @@ public class ActivityManageRule extends Activity
 							Toast.makeText(ActivityManageRule.this, getResources().getString(R.string.cantMoveDown), Toast.LENGTH_LONG).show();
 						}
 						break;
+					case 3:
+						positionOfSelected = ruleToEdit.getActionSet().indexOf(actionToBeDeleted);
+						Action duplicated = actionToBeDeleted.copyAction();
+						ruleToEdit.getActionSet().add(Math.min(positionOfSelected + 1, ruleToEdit.getActionSet().size()), duplicated);
+						refreshActionList();
+						break;
+					case 4:
+						showActionStepPolicyDialog(actionToBeDeleted);
+						break;
 				}
 			}
 		});
@@ -2688,30 +3026,102 @@ public class ActivityManageRule extends Activity
 		return alertDialog;
 	}
 
+	private void showActionStepPolicyDialog(final Action target)
+	{
+		LinearLayout panel = new LinearLayout(this);
+		panel.setOrientation(LinearLayout.VERTICAL);
+		int pad = (int) (16 * getResources().getDisplayMetrics().density);
+		panel.setPadding(pad, pad, pad, 0);
+
+		final CheckBox cbCleanup = new CheckBox(this);
+		cbCleanup.setText("Run as guaranteed Cleanup step (finally)");
+		cbCleanup.setChecked(target.isCleanupStep());
+		panel.addView(cbCleanup);
+
+		final EditText etTimeout = new EditText(this);
+		etTimeout.setInputType(InputType.TYPE_CLASS_NUMBER);
+		etTimeout.setHint("Step timeout ms (0 = default)");
+		etTimeout.setText(target.getTimeoutMs() > 0 ? String.valueOf(target.getTimeoutMs()) : "0");
+		panel.addView(etTimeout);
+
+		final String[] policyChoices = new String[]{"CONTINUE", "STOP", "RUN_CLEANUP"};
+		final int[] selIdx = new int[]{0};
+		for (int i = 0; i < policyChoices.length; i++)
+		{
+			if (policyChoices[i].equals(target.getFailurePolicy().name()))
+				selIdx[0] = i;
+		}
+		final Button bPolicy = new Button(this);
+		bPolicy.setText("On Failure: " + policyChoices[selIdx[0]]);
+		bPolicy.setOnClickListener(v -> {
+			selIdx[0] = (selIdx[0] + 1) % policyChoices.length;
+			bPolicy.setText("On Failure: " + policyChoices[selIdx[0]]);
+		});
+		panel.addView(bPolicy);
+
+		new AlertDialog.Builder(this)
+				.setTitle("Action Execution Policy")
+				.setView(panel)
+				.setPositiveButton(android.R.string.ok, (d, w) -> {
+					target.setCleanupStep(cbCleanup.isChecked());
+					target.setFailurePolicy(ActionSequencer.FailurePolicy.fromString(policyChoices[selIdx[0]]));
+					long tMs = 0L;
+					try { tMs = Long.parseLong(etTimeout.getText().toString().trim()); }
+					catch (NumberFormatException ignored) {}
+					target.setTimeoutMs(Math.min(Math.max(0L, tMs), ActionSequencer.MAX_TOTAL_RUNTIME_MS));
+					refreshActionList();
+				})
+				.setNegativeButton(android.R.string.cancel, null)
+				.show();
+	}
+
 	private AlertDialog getActionWaitBeforeNextActionDialog(final Context myContext)
 	{
 		AlertDialog.Builder alertDialog = new AlertDialog.Builder(this);
 
 		alertDialog.setTitle(myContext.getResources().getString(R.string.waitBeforeNextAction));
-		alertDialog.setMessage(myContext.getResources().getString(R.string.waitBeforeNextActionEnterValue));
+		alertDialog.setMessage("Enter wait delay in milliseconds (100 - 300000 ms), or choose a preset:");
 
-		// Set an EditText view to get user input 
+		LinearLayout container = new LinearLayout(this);
+		container.setOrientation(LinearLayout.VERTICAL);
+		int pad = (int) (12 * getResources().getDisplayMetrics().density);
+		container.setPadding(pad, pad, pad, 0);
+
 		final EditText input = new EditText(this);
 		input.setInputType(InputType.TYPE_CLASS_NUMBER);
-		alertDialog.setView(input);
+		input.setText("5000");
+		container.addView(input);
+
+		LinearLayout presetRow = new LinearLayout(this);
+		presetRow.setOrientation(LinearLayout.HORIZONTAL);
+		final int[] presetsMs = new int[]{2000, 5000, 15000, 30000};
+		final String[] presetLabels = new String[]{"2s", "5s", "15s", "30s"};
+		for (int i = 0; i < presetsMs.length; i++)
+		{
+			final int val = presetsMs[i];
+			Button b = new Button(this);
+			b.setText(presetLabels[i]);
+			b.setOnClickListener(v -> input.setText(String.valueOf(val)));
+			presetRow.addView(b);
+		}
+		container.addView(presetRow);
+		alertDialog.setView(container);
 
 		alertDialog.setPositiveButton("Ok", new DialogInterface.OnClickListener()
 		{
 			public void onClick(DialogInterface dialog, int whichButton)
 			{
-				if(input.getText().toString().length() == 0| input.getText().toString().equals("0") | input.getText().toString().contains(",") | input.getText().toString().contains("."))
+				long ms = 0L;
+				try { ms = Long.parseLong(input.getText().toString().trim()); }
+				catch (NumberFormatException ignored) {}
+				if (ms < 100L || ms > 300000L)
 				{
-					Toast.makeText(myContext, ActivityManageRule.this.getResources().getString(R.string.enterAPositiveValidNonDecimalNumber), Toast.LENGTH_LONG).show();
+					Toast.makeText(myContext, "Enter delay between 100 and 300000 ms.", Toast.LENGTH_LONG).show();
 					getActionWaitBeforeNextActionDialog(ActivityManageRule.this).show();
 				}
 				else
 				{
-					newAction.setParameter2(input.getText().toString());
+					newAction.setParameter2(String.valueOf(ms));
 					newAction.toString();
 					ruleToEdit.getActionSet().add(newAction);
 					refreshActionList();
@@ -2723,11 +3133,54 @@ public class ActivityManageRule extends Activity
 		{
 			public void onClick(DialogInterface dialog, int whichButton)
 			{
-				// Canceled.
 			}
 		});
 
 		return alertDialog.create();
+	}
+
+	private AlertDialog getActionToggleDialog(String title, String trueLabel, String falseLabel)
+	{
+		return new AlertDialog.Builder(this)
+				.setTitle(title)
+				.setItems(new String[]{trueLabel, falseLabel}, (d, which) -> {
+					newAction.setParameter1(which == 0);
+					newAction.setParameter2("");
+					ruleToEdit.getActionSet().add(newAction);
+					refreshActionList();
+				})
+				.create();
+	}
+
+	private AlertDialog getActionChoiceDialog(String title, final String[] choices)
+	{
+		return new AlertDialog.Builder(this)
+				.setTitle(title)
+				.setItems(choices, (d, which) -> {
+					String val = choices[which];
+					newAction.setParameter1("restore".equals(val));
+					newAction.setParameter2(val);
+					ruleToEdit.getActionSet().add(newAction);
+					refreshActionList();
+				})
+				.create();
+	}
+
+	private AlertDialog getActionTextInputDialog(String title, String message, String defaultVal)
+	{
+		final EditText input = new EditText(this);
+		input.setText(defaultVal);
+		return new AlertDialog.Builder(this)
+				.setTitle(title)
+				.setMessage(message)
+				.setView(input)
+				.setPositiveButton("Ok", (d, w) -> {
+					newAction.setParameter2(input.getText().toString().trim());
+					ruleToEdit.getActionSet().add(newAction);
+					refreshActionList();
+				})
+				.setNegativeButton(getResources().getString(R.string.cancel), null)
+				.create();
 	}
 
 	private AlertDialog getActionWakeupDeviceDialog(final Context myContext)
