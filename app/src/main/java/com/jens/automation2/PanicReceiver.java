@@ -10,7 +10,7 @@ import android.content.Intent;
  */
 public class PanicReceiver extends BroadcastReceiver
 {
-	public static final String ACTION_PANIC_DISABLE = "com.jens.automation2.ACTION_PANIC_DISABLE";
+	public static final String ACTION_PANIC_DISABLE = BuildConfig.APPLICATION_ID + ".ACTION_PANIC_DISABLE";
 
 	@Override
 	public void onReceive(Context context, Intent intent)

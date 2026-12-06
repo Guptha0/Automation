@@ -109,7 +109,7 @@ jobs:
         run: |
           set -euo pipefail
           WORK_DIR="$RUNNER_TEMP/fdroid-work"
-          mkdir -p "$WORK_DIR/repo/icons" "$WORK_DIR/archive/icons" "$WORK_DIR/metadata/com.jens.automation2"
+          mkdir -p "$WORK_DIR/repo/icons" "$WORK_DIR/archive/icons" "$WORK_DIR/metadata/io.github.guptha0.automation"
 
           # Preserve existing gh-pages fdroid/repo and fdroid/archive index history when present
           if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
@@ -133,7 +133,7 @@ jobs:
           cp fastlane/metadata/android/en-US/images/icon.png "$WORK_DIR/archive/icons/repo_icon.png"
           cp app/build/outputs/apk/fdroidFlavor/release/app-fdroidFlavor-release.apk "$WORK_DIR/repo/"
           cp app/build/outputs/apk/liteFlavor/release/app-liteFlavor-release.apk "$WORK_DIR/repo/"
-          cp -r fastlane/metadata/android/* "$WORK_DIR/metadata/com.jens.automation2/"
+          cp -r fastlane/metadata/android/* "$WORK_DIR/metadata/io.github.guptha0.automation/"
 
           {
             printf 'keystore: "%s"\n' "$FDROID_KS_PATH"

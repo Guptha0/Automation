@@ -556,7 +556,7 @@ public final class ActionSequencer
 				PowerManager pm = (PowerManager) androidContext.getSystemService(Context.POWER_SERVICE);
 				if (pm != null)
 				{
-					wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "com.jens.automation2:ActionSequencer");
+					wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, BuildConfig.APPLICATION_ID + ":ActionSequencer");
 					wakeLock.acquire(effectiveMaxRuntime);
 				}
 			}

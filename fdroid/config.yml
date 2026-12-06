@@ -2,7 +2,7 @@
 # Signing keystore credentials are never stored here; CI injects them transiently in $RUNNER_TEMP.
 repo_url: "https://guptha0.github.io/Automation/fdroid/repo"
 repo_name: "Automation Official F-Droid Repo"
-repo_description: "Official self-hosted F-Droid repository for Automation (com.jens.automation2) — privacy-first automation & fail-open AI call screening (FOSS fdroidFlavor and minimal liteFlavor builds)."
+repo_description: "Official self-hosted F-Droid repository for Automation (io.github.guptha0.automation) — privacy-first automation & fail-open AI call screening (FOSS fdroidFlavor and minimal liteFlavor builds)."
 repo_icon: "icon.png"
 archive_icon: "icon.png"
 

@@ -73,7 +73,7 @@ public class BridgeWatchdogWorker extends Worker
 		return Result.success();
 	}
 
-	public static final String CHANNEL_WATCHDOG = "com.jens.automation2_watchdog";
+	public static final String CHANNEL_WATCHDOG = BuildConfig.APPLICATION_ID + "_watchdog";
 
 	private void postBridgeDownNotification(Context ctx)
 	{

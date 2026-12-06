@@ -13,12 +13,12 @@ import static org.junit.Assert.fail;
 
 /**
  * Third-party hostile-app instrumentation probe run under UID com.example.probe
- * against com.jens.automation2. Validates component export barriers, broadcast
+ * against io.github.guptha0.automation. Validates component export barriers, broadcast
  * isolation, and FileProvider path traversal rejection on a real device/emulator.
  */
 @RunWith(AndroidJUnit4.class)
 public class AttackerProbeTest {
-    private static final String TARGET_PKG = "com.jens.automation2";
+    private static final String TARGET_PKG = "io.github.guptha0.automation";
 
     private void assertStartActivityDenied(String className) {
         Context ctx = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -57,7 +57,7 @@ public class AttackerProbeTest {
     @Test
     public void testFileProviderTraversalRejected() {
         Context ctx = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        Uri traversal = Uri.parse("content://com.jens.automation2.fileprovider/../shared_prefs/com.jens.automation2_preferences.xml");
+        Uri traversal = Uri.parse("content://io.github.guptha0.automation.fileprovider/../shared_prefs/io.github.guptha0.automation_preferences.xml");
         try {
             ctx.getContentResolver().openInputStream(traversal);
             fail("Expected SecurityException reading traversed FileProvider URI");

@@ -1,0 +1,2 @@
+* Changed applicationId to io.github.guptha0.automation (versionCode 212, 2.1.2-hardened) for collision-free Official F-Droid distribution alongside upstream com.jens.automation2
+* Scoped FileShareProvider authority (${applicationId}.fileprovider), preferences, wake locks, notification channels, and internal broadcast actions per applicationId

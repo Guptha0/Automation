@@ -1,6 +1,6 @@
 # Termux AI Call Screening Bridge (Protocol v2)
 
-Reference loopback server for **Automation** (`com.jens.automation2`), written in Python 3 stdlib only (`0` external pip packages required).
+Reference loopback server for **Automation** (`io.github.guptha0.automation`), written in Python 3 stdlib only (`0` external pip packages required).
 
 ## 1. Install in Termux
 

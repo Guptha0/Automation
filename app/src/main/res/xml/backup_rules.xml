@@ -7,6 +7,6 @@
     <exclude domain="sharedpref" path="bridge_security_keystore_v2.xml" />
     <exclude domain="sharedpref" path="bridge_security_encrypted_prefs.xml" />
     <exclude domain="sharedpref" path="security_events_encrypted_v1.xml" />
-    <exclude domain="sharedpref" path="com.jens.automation2_preferences.xml" />
+    <exclude domain="sharedpref" path="io.github.guptha0.automation_preferences.xml" />
     <exclude domain="file" path="Automation_settings.xml" />
 </full-backup-content>

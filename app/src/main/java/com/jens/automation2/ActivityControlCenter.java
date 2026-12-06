@@ -30,7 +30,7 @@ public class ActivityControlCenter extends Activity
     final static int requestCodeExport = 1002;
     final static int requestCodeMoreSettings = 6000;
 
-    final static String prefsFileName = "com.jens.automation2_preferences.xml";
+    final static String prefsFileName = BuildConfig.APPLICATION_ID + "_preferences.xml";
 
     TextView tvFileStoreLocation, tvAppVersion;
     Button bVolumeTest, bMoreSettings, bSettingsSetToDefault, bSendEmailToDev, bImportConfiguration, bExportConfiguration;
@@ -363,7 +363,7 @@ public class ActivityControlCenter extends Activity
 
                 String subject = "Automation logs";
 
-                Uri uri = Uri.parse("content://com.jens.automation2/" + Settings.zipFileName);
+                Uri uri = FileShareProvider.buildUri(Settings.zipFileName);
 
                 Miscellaneous.sendEmail(ActivityControlCenter.this, "android-development@gmx.de", "Automation logs", getSystemInfo(), uri);
             }

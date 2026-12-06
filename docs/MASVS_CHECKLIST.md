@@ -1,6 +1,6 @@
-# OWASP MASVS v2 Security Checklist — Automation Call Screener (`com.jens.automation2`)
+# OWASP MASVS v2 Security Checklist — Automation (`io.github.guptha0.automation`)
 
-This checklist maps **OWASP MASVS v2** controls implemented in **Automation Call Screener** (`v2.1.0-hardened`, `minSdk 29`, `targetSdk 35`) to exact codebase implementations and verification suites.
+This checklist maps **OWASP MASVS v2** controls implemented in **Automation** (`v2.1.2-hardened`, `minSdk 29`, `targetSdk 35`) to exact codebase implementations and verification suites.
 
 > **Explicit Scope Boundary:** A device with compromised `root`, malicious Xposed/Frida kernel hooks, or compromised Android OS / vendor firmware can bypass any user-space Android sandbox or Keystore boundary and is **out of scope**. Anti-tamper checks serve as defense-in-depth telemetry alongside hardware-backed Keystore controls.
 

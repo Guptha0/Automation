@@ -1,6 +1,6 @@
 # Architecture Overview
 
-**Automation Call Screener** combines Jens Schröder's rule/trigger/action automation engine (`com.jens.automation2`) with a hardened AI Call Screening subsystem and a decoupled local Termux bridge.
+**Automation** (`io.github.guptha0.automation`) combines Jens Schröder's rule/trigger/action automation engine (forked from `com.jens.automation2`) with a hardened AI Call Screening subsystem and a decoupled local Termux bridge.
 
 ---
 

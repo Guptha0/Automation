@@ -53,7 +53,7 @@ public final class SecurityEventStore
 		void record(Severity severity, String type, String detail);
 	}
 
-	public static final String CHANNEL_SECURITY_EVENTS = "com.jens.automation2_security_events";
+	public static final String CHANNEL_SECURITY_EVENTS = BuildConfig.APPLICATION_ID + "_security_events";
 	private static final String PREFS_FILE = "security_events_encrypted_v1";
 	private static final String KEY_ENC_EVENTS = "enc_events_json";
 	private static final int MAX_EVENTS = 250;

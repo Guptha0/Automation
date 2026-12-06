@@ -1,5 +1,11 @@
 Automation — What's New
 
+Version 2.1.2-hardened (versionCode 212)
+--------------------------------------
+* Unique Fork Application ID & Side-by-Side Compatibility
+  - Switched applicationId to io.github.guptha0.automation for Official F-Droid distribution alongside upstream com.jens.automation2.
+  - Scoped FileProvider authorities, backup preferences, notification channels, wake locks, and internal broadcast actions per BuildConfig.APPLICATION_ID so both apps can coexist safely on the same device.
+
 Version 2.1.1-hardened (versionCode 211)
 --------------------------------------
 * Custom Branding & Visual Polish

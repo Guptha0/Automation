@@ -14,9 +14,9 @@ import android.widget.Toast;
  */
 public class PostCallActionReceiver extends BroadcastReceiver
 {
-	public static final String ACTION_BLOCK_NUMBER = "com.jens.automation2.POST_CALL_BLOCK";
-	public static final String ACTION_ADD_VIP = "com.jens.automation2.POST_CALL_ADD_VIP";
-	public static final String ACTION_SEND_SMS = "com.jens.automation2.POST_CALL_SEND_SMS";
+	public static final String ACTION_BLOCK_NUMBER = BuildConfig.APPLICATION_ID + ".POST_CALL_BLOCK";
+	public static final String ACTION_ADD_VIP = BuildConfig.APPLICATION_ID + ".POST_CALL_ADD_VIP";
+	public static final String ACTION_SEND_SMS = BuildConfig.APPLICATION_ID + ".POST_CALL_SEND_SMS";
 	public static final String EXTRA_PHONE = "extra_phone";
 	public static final String EXTRA_SUMMARY = "extra_summary";
 

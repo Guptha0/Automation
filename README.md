@@ -5,7 +5,7 @@
 [![CI](https://img.shields.io/badge/CI-Gradle%20%2B%20Python%203-2ea44f.svg)](.github/workflows/ci.yml)
 [![Security Posture](https://img.shields.io/badge/OWASP%20MASVS%20L2-Aligned-0A7EA4.svg)](docs/MASVS_CHECKLIST.md)
 
-**Automation** (`com.jens.automation2`) is a privacy-first, fail-open Android **AI Call Screening Controller & Rule Automation Engine** paired with a zero-dependency local **Termux Loopback Bridge** (`127.0.0.1`), designed so sensitive call data stays on your device.
+**Automation** (`io.github.guptha0.automation`) is a privacy-first, fail-open Android **AI Call Screening Controller & Rule Automation Engine** paired with a zero-dependency local **Termux Loopback Bridge** (`127.0.0.1`), designed so sensitive call data stays on your device.
 
 > **Fork Status (`GPL-3.0-or-later`):** Based on [**Automation**](https://server47.de/automation/) by **Jens Schröder** (`com.jens.automation2`). Upstream copyright notices, license terms, and core rule engine architecture remain intact. Fork extensions are Copyright (C) 2026 **C V PRAJWAL GUPTHA**.
 
@@ -30,7 +30,7 @@
 
 ```text
 ┌─────────────────────────────────────────────┐     Protocol v3 Mutual HMAC (Loopback Only)    ┌──────────────────────────────────────┐
-│      Android App (com.jens.automation2)     │ ──── 127.0.0.1:<high-port> /v3/* ───────────▶  │    Termux Bridge (call_screener/)    │
+│  Android App (io.github.guptha0.automation) │ ──── 127.0.0.1:<high-port> /v3/* ───────────▶  │    Termux Bridge (call_screener/)    │
 │                                             │ ◀─── Signed JSON transcript / intent / status  │                                      │
 │  • AutomationCallScreeningService + Engine  │                                                │  • bridge_server.py (Python stdlib)  │
 │  • ActionSequencer (Mutex + Safe Cleanup)   │     Termux RUN_COMMAND (Allowlist Root Only)   │  • handler.sh (allowlisted root)     │

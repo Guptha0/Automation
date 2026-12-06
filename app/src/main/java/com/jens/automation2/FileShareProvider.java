@@ -16,6 +16,21 @@ import java.io.IOException;
 
 public class FileShareProvider extends ContentProvider
 {
+    public static String getAuthority()
+    {
+        return BuildConfig.APPLICATION_ID + ".fileprovider";
+    }
+
+    public static String buildUriString(String fileName)
+    {
+        return "content://" + getAuthority() + "/" + fileName;
+    }
+
+    public static Uri buildUri(String fileName)
+    {
+        return Uri.parse(buildUriString(fileName));
+    }
+
     @Override
     public boolean onCreate()
     {

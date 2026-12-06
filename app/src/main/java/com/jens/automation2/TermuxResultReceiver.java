@@ -11,7 +11,7 @@ import android.os.Bundle;
  */
 public class TermuxResultReceiver extends BroadcastReceiver
 {
-	public static final String ACTION_TERMUX_RESULT = "com.jens.automation2.TERMUX_RUN_COMMAND_RESULT";
+	public static final String ACTION_TERMUX_RESULT = BuildConfig.APPLICATION_ID + ".TERMUX_RUN_COMMAND_RESULT";
 	public static final String EXTRA_RESULT_BUNDLE = "result";
 
 	@Override

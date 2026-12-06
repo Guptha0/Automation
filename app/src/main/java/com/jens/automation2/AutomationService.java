@@ -57,13 +57,13 @@ public class AutomationService extends Service implements OnInitListener
 	public static final String flavor_name_googleplay = "googlePlayFlavor";
 	public static final String flavor_name_lite = "liteFlavor";
 
-	final static String NOTIFICATION_CHANNEL_ID_SERVICE = "com.jens.automation2_service";
+	final static String NOTIFICATION_CHANNEL_ID_SERVICE = BuildConfig.APPLICATION_ID + "_service";
 	final static String NOTIFICATION_CHANNEL_NAME_SERVICE = "Service notification";
 
-	final static String NOTIFICATION_CHANNEL_ID_FUNCTIONALITY = "com.jens.automation2_functionality";
+	final static String NOTIFICATION_CHANNEL_ID_FUNCTIONALITY = BuildConfig.APPLICATION_ID + "_functionality";
 	final static String NOTIFICATION_CHANNEL_NAME_FUNCTIONALITY = "Functionality information";
 
-	final static String NOTIFICATION_CHANNEL_ID_RULES = "com.jens.automation2_rules";
+	final static String NOTIFICATION_CHANNEL_ID_RULES = BuildConfig.APPLICATION_ID + "_rules";
 	final static String NOTIFICATION_CHANNEL_NAME_RULES = "Rule notifications";
 
 	protected static Notification myNotification;

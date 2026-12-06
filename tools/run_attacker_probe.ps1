@@ -14,7 +14,7 @@ if ($Adb) {
     $Devices = (& adb devices | Select-String "\tdevice$")
     if ($Devices) {
         Write-Host "=== Connected Android Device Detected: Running Component Probe ===" -ForegroundColor Yellow
-        & adb shell am start -n com.jens.automation2/.ActivityBridgeToken 2>&1 | Out-String | Write-Host
+        & adb shell am start -n io.github.guptha0.automation/com.jens.automation2.ActivityBridgeToken 2>&1 | Out-String | Write-Host
     } else {
         Write-Host "[INFO] No attached adb device; skipping live Android instrumentation probe." -ForegroundColor Cyan
     }

@@ -391,7 +391,7 @@ public class ActivityCallScreeningLog extends Activity
 				fos.write(payload.getBytes(StandardCharsets.UTF_8));
 				fos.flush();
 			}
-			Uri uri = Uri.parse("content://" + BuildConfig.APPLICATION_ID + "/" + fileName);
+			Uri uri = FileShareProvider.buildUri(fileName);
 			Intent shareIntent = new Intent(Intent.ACTION_SEND);
 			shareIntent.setType(mimeType);
 			shareIntent.putExtra(Intent.EXTRA_STREAM, uri);

@@ -23,6 +23,6 @@ public class ExampleInstrumentedTest
     {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        assertEquals("com.jens.automation2", appContext.getPackageName());
+        assertEquals("io.github.guptha0.automation", appContext.getPackageName());
     }
 }

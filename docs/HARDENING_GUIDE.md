@@ -27,7 +27,7 @@ This guide covers choosing a flavor, configuring Hardening Modes, securing Termu
 - Store scripts strictly under `/data/data/com.termux/files/home/call_screener/*.sh` (`handler.sh`, `start_bridge.sh`).
 - Restrict permissions on `~/.call_screener_token` (`chmod 600`) and avoid printing tokens into shell history (`cat` / `history -c`).
 - Bind `bridge_server.py` strictly to `127.0.0.1` on an unprivileged high port (`> 32768`, randomized during pairing in Protocol v3).
-- When enabling `allow-external-apps = true` in `~/.termux/termux.properties`, confirm in Android **Settings -> Apps -> Termux -> Permissions** that `RUN_COMMAND` is granted only to `com.jens.automation2`.
+- When enabling `allow-external-apps = true` in `~/.termux/termux.properties`, confirm in Android **Settings -> Apps -> Termux -> Permissions** that `RUN_COMMAND` is granted only to `io.github.guptha0.automation`.
 
 ---
 

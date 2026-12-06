@@ -1,6 +1,6 @@
 # Standalone Attacker Probe (`attacker_probe/`)
 
-An isolated, third-party-app adversarial harness kept **strictly outside** all `com.jens.automation2` APK build flavors.
+An isolated, third-party-app adversarial harness kept **strictly outside** all `io.github.guptha0.automation` APK build flavors.
 
 ## What It Tests
 
@@ -16,11 +16,11 @@ An isolated, third-party-app adversarial harness kept **strictly outside** all `
      - Authentic `/v3/handshake` challenge & HKDF-separated response `X-Bridge-Signature` (`200` + signature verified)
 
 2. **`AttackerProbeTest.java` (Android Instrumentation Probe via `adb`):**
-   - Launches from a separate third-party UID (`com.example.probe`) against a device/emulator running `com.jens.automation2`:
+   - Launches from a separate third-party UID (`com.example.probe`) against a device/emulator running `io.github.guptha0.automation`:
      - Direct launch of unexported `ActivityBridgeToken`, `ActivityManageRule`, `ActivitySecurityEvents`, `ActivitySensitiveConfirm` -> expects `SecurityException`
      - Direct `startService` of `AutomationService` -> expects `SecurityException`
      - Forged implicit/explicit broadcast delivery to `BroadcastListener` -> expects silent drop / blocked
-     - `FileShareProvider` path traversal query (`content://com.jens.automation2.fileprovider/../shared_prefs/...`) -> expects `SecurityException`
+     - `FileShareProvider` path traversal query (`content://io.github.guptha0.automation.fileprovider/../shared_prefs/...`) -> expects `SecurityException`
 
 ## Usage
 

@@ -82,7 +82,7 @@ public class Phase6ActionsTest
 	@Test
 	public void externalIntentAllowlist_enforcesHardeningModes()
 	{
-		String self = "com.jens.automation2";
+		String self = "io.github.guptha0.automation";
 		assertFalse(Actions.isExternalIntentTargetAllowed(HardeningMode.PARANOID, self, self, "com.termux"));
 		assertFalse(Actions.isExternalIntentTargetAllowed(HardeningMode.HARDENED, self, "", "com.termux"));
 		assertFalse(Actions.isExternalIntentTargetAllowed(HardeningMode.HARDENED, self, "com.evil.app", "com.termux"));

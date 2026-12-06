@@ -6,11 +6,11 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.jens.automation2"
+        applicationId "io.github.guptha0.automation"
         minSdk 29
         targetSdk 35
-        versionCode 211
-        versionName "2.1.1-hardened"
+        versionCode 212
+        versionName "2.1.2-hardened"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

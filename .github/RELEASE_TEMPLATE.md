@@ -5,7 +5,7 @@
 - **`app-apkFlavor-release.apk` (Full Edition):** Adds full upstream automation rules (`SEND_SMS`, `BIND_ACCESSIBILITY_SERVICE`, `BIND_NOTIFICATION_LISTENER_SERVICE`, location/Play Services; `43` permissions total). Sideloading on Android 14/15 may require the temporary Play Protect workaround documented in [README.md](../README.md#option-b-install-full-edition-apkflavor--play-protect-workaround).
 
 ### Signing Certificate & In-Place Updates
-Every release increments `versionCode` (`+1`) with `applicationId "com.jens.automation2"` and is signed with the exact same **`my-release-key.jks`** (`alias: automation_release`). Users upgrading from an earlier matching-flavor release can tap the new APK to update directly in place without uninstalling — all rules, VIP/block lists, encrypted call logs, and Android Keystore bridge tokens remain preserved automatically.
+Every release increments `versionCode` (`+1`) with `applicationId "io.github.guptha0.automation"` and is signed with the exact same **`my-release-key.jks`** (`alias: automation_release`). Users upgrading from an earlier matching-flavor release (`v2.1.2+`) can tap the new APK to update directly in place without uninstalling — all rules, VIP/block lists, encrypted call logs, and Android Keystore bridge tokens remain preserved automatically.
 
 Verify downloaded APKs with `apksigner verify --print-certs <apk>` before installing:
 - **Signer #1 Certificate SHA-256 Digest:**

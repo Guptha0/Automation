@@ -262,7 +262,7 @@
 
         <provider
             android:name=".FileShareProvider"
-            android:authorities="com.jens.automation2"
+            android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true" />
 

@@ -27,8 +27,8 @@ import java.util.concurrent.Executors;
  */
 public final class BridgeSessionManager
 {
-	public static final String CHANNEL_SCREENING_ALERTS = "com.jens.automation2_screening_alerts";
-	public static final String CHANNEL_CALL_RESULTS = "com.jens.automation2_call_results";
+	public static final String CHANNEL_SCREENING_ALERTS = BuildConfig.APPLICATION_ID + "_screening_alerts";
+	public static final String CHANNEL_CALL_RESULTS = BuildConfig.APPLICATION_ID + "_call_results";
 	private static volatile String activeSessionId = null;
 	private static volatile String activeCallerNumber = "";
 	private static volatile long activeLogRowId = -1;

@@ -25,6 +25,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Replaced pre-release Termux bridge paths with generic `call_screener/` reference implementation (`handler.sh`, `~/.call_screener_token`) and automatic one-time rule migration + masked caller numbers in operational logs (`Trigger`, `PhoneStatusListener`).
 - Prepared `git filter-repo` history cleanup commands in internal release documentation (awaiting explicit maintainer review before any history rewrite).
 
+## [2.1.2-hardened] (`versionCode 212`)
+
+### Changed
+- **Unique Fork `applicationId` (`io.github.guptha0.automation`):** Switched `applicationId` from upstream `com.jens.automation2` to `io.github.guptha0.automation` (preserving Java/Kotlin namespace `com.jens.automation2`) for collision-free Official F-Droid distribution and side-by-side installs.
+- **Side-by-Side Isolation:** Scoped `FileShareProvider` authority (`${applicationId}.fileprovider`), default `SharedPreferences` backup exclusions, wake locks, notification channel IDs, `PackageManager` self-lookup, and internal broadcast action prefixes per `BuildConfig.APPLICATION_ID`.
+- **F-Droid Repository & Metadata Alignment:** Updated `tools/fdroid/io.github.guptha0.automation.yml` and `.github/workflows/fdroid-repo.yml` to `io.github.guptha0.automation` (`2.1.2-hardened-fdroid`, `versionCode 212`).
+
 ## [2.1.1-hardened] (`versionCode 211`)
 
 ### Added & Improved

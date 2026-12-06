@@ -105,10 +105,10 @@ public class Phase15BrandingAndUpdateTest
 		prefs.data.put("callScreeningBridgeUrl", "http://127.0.0.1:8765");
 		prefs.data.put("uiTheme", "1");
 
-		AppUpdateManager.UpdateResult first = AppUpdateManager.migratePreferences(prefs, 211, "2.1.1-hardened");
+		AppUpdateManager.UpdateResult first = AppUpdateManager.migratePreferences(prefs, 212, "2.1.2-hardened");
 		assertTrue(first.upgraded);
 		assertEquals(210, first.previousVersionCode);
-		assertEquals(211, first.currentVersionCode);
+		assertEquals(212, first.currentVersionCode);
 		assertEquals(2, first.currentSchemaVersion);
 
 		// Verify user data was NOT wiped or altered
@@ -116,10 +116,10 @@ public class Phase15BrandingAndUpdateTest
 		assertEquals("+15550009999", prefs.getString("cs_blocklist", ""));
 		assertEquals("http://127.0.0.1:8765", prefs.getString("callScreeningBridgeUrl", ""));
 		assertEquals("1", prefs.getString("uiTheme", ""));
-		assertEquals(211, prefs.getInt(AppUpdateManager.KEY_LAST_SEEN_VERSION_CODE, 0));
+		assertEquals(212, prefs.getInt(AppUpdateManager.KEY_LAST_SEEN_VERSION_CODE, 0));
 
 		// Second startup at same version is a no-op
-		AppUpdateManager.UpdateResult second = AppUpdateManager.migratePreferences(prefs, 211, "2.1.1-hardened");
+		AppUpdateManager.UpdateResult second = AppUpdateManager.migratePreferences(prefs, 212, "2.1.2-hardened");
 		assertFalse(second.upgraded);
 	}
 
@@ -145,9 +145,25 @@ public class Phase15BrandingAndUpdateTest
 		Path repoRoot = resolveRepoRoot();
 
 		String buildGradle = new String(Files.readAllBytes(appRoot.resolve("build.gradle")), StandardCharsets.UTF_8);
-		assertTrue(buildGradle.contains("applicationId \"com.jens.automation2\""));
-		assertTrue(buildGradle.contains("versionCode 211"));
-		assertTrue(buildGradle.contains("versionName \"2.1.1-hardened\""));
+		assertTrue(buildGradle.contains("namespace 'com.jens.automation2'"));
+		assertTrue(buildGradle.contains("applicationId \"io.github.guptha0.automation\""));
+		assertTrue(buildGradle.contains("versionCode 212"));
+		assertTrue(buildGradle.contains("versionName \"2.1.2-hardened\""));
+
+		String expectedAuthority = FileShareProvider.getAuthority();
+		assertEquals(BuildConfig.APPLICATION_ID + ".fileprovider", expectedAuthority);
+		assertEquals("content://" + expectedAuthority + "/test.csv", FileShareProvider.buildUriString("test.csv"));
+
+		for (String flavor : new String[]{"apkFlavor", "fdroidFlavor", "googlePlayFlavor", "liteFlavor"})
+		{
+			String manifest = new String(Files.readAllBytes(appRoot.resolve("src/" + flavor + "/AndroidManifest.xml")), StandardCharsets.UTF_8);
+			assertTrue(flavor + " must use ${applicationId}.fileprovider", manifest.contains("android:authorities=\"${applicationId}.fileprovider\""));
+		}
+
+		String backupRules = new String(Files.readAllBytes(appRoot.resolve("src/main/res/xml/backup_rules.xml")), StandardCharsets.UTF_8);
+		assertTrue(backupRules.contains("io.github.guptha0.automation_preferences.xml"));
+		assertTrue(Files.exists(repoRoot.resolve("tools/fdroid/io.github.guptha0.automation.yml")));
+		assertFalse(Files.exists(repoRoot.resolve("tools/fdroid/com.jens.automation2.yml")));
 
 		String bgXml = new String(Files.readAllBytes(appRoot.resolve("src/main/res/drawable/ic_launcher_background.xml")), StandardCharsets.UTF_8);
 		assertTrue(bgXml.contains("#0D131A"));

@@ -1,7 +1,7 @@
 # Privacy Policy — Automation Call Screener
 
 **Effective Date:** 2026-04-01  
-**Application ID:** `com.jens.automation2` (GPL-3.0-or-later fork of Jens Schröder's *Automation*)
+**Application ID:** `io.github.guptha0.automation` (GPL-3.0-or-later fork of Jens Schröder's *Automation*, `com.jens.automation2`)
 
 ---
 

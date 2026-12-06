@@ -17,8 +17,8 @@ import java.util.concurrent.Executors;
  */
 public class CallScreeningWidgetProvider extends AppWidgetProvider
 {
-	public static final String ACTION_TOGGLE = "com.jens.automation2.ACTION_TOGGLE_CALL_SCREENING";
-	public static final String ACTION_REFRESH = "com.jens.automation2.ACTION_REFRESH_CALL_SCREENING";
+	public static final String ACTION_TOGGLE = BuildConfig.APPLICATION_ID + ".ACTION_TOGGLE_CALL_SCREENING";
+	public static final String ACTION_REFRESH = BuildConfig.APPLICATION_ID + ".ACTION_REFRESH_CALL_SCREENING";
 
 	public static void broadcastRefresh(Context context)
 	{

@@ -64,7 +64,7 @@ To produce signed v2/v3/v4 APKs locally without storing secrets in git:
 
 ### Mandatory In-Place Update Rule
 Every future bug-fix or feature release **MUST**:
-1. Increment `versionCode` by `+1` in [`app/build.gradle`](../app/build.gradle) (never lower or reuse an older `versionCode`) and keep `applicationId "com.jens.automation2"` unchanged.
+1. Increment `versionCode` by `+1` in [`app/build.gradle`](../app/build.gradle) (never lower or reuse an older `versionCode`) and keep `applicationId "io.github.guptha0.automation"` unchanged (`v2.1.2+`).
 2. Sign every release build with the **exact same** maintainer keystore **`my-release-key.jks`** (`alias: automation_release`).
 
 Because `allowBackup="false"` and Keystore keys/rules stay inside app-private storage, keeping `applicationId`, a strictly increasing `versionCode`, and the same signing key lets users tap the new APK to update directly over their installed app without uninstalling or wiping rules, VIP/block lists, or bridge tokens.

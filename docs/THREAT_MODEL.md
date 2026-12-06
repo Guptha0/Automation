@@ -1,4 +1,4 @@
-# STRIDE Threat Model — Automation Call Screener (`com.jens.automation2`)
+# STRIDE Threat Model — Automation (`io.github.guptha0.automation`)
 
 This threat model analyzes assets, trust boundaries, attackers, threats (STRIDE), mitigations, and explicit out-of-scope assumptions across the Android application and its local Termux companion bridge (`call_screener/`).
 
@@ -22,7 +22,7 @@ This threat model analyzes assets, trust boundaries, attackers, threats (STRIDE)
 | **(c) Malicious Imported Rules / Configs** | Crafted JSON/XML automation rule bundle containing shell injection, remote URL exfiltration, hidden SMS auto-replies, or unsafe triggers. | **YES** |
 | **(d) Loopback Port Squatting / Impersonation** | Same-device rogue process binding `127.0.0.1:5001` before Termux starts and returning spoofed AI transcripts / "urgent" escalation responses to trick Automation into hanging up or handing off calls. | **YES** |
 | **(e) Supply Chain** | Compromised Gradle dependency, unpinned GitHub Action tag, tampered Termux pip package, or unsigned/tampered APK distribution. | **YES** |
-| **(f) Reverse Engineering** | Static/dynamic inspection of open-source APK (`com.jens.automation2`). Source code is public GPL-3.0; **obfuscation is NOT relied on as a security control.** Secrets live exclusively in hardware Keystore / user runtime config. | **YES** |
+| **(f) Reverse Engineering** | Static/dynamic inspection of open-source APK (`io.github.guptha0.automation`). Source code is public GPL-3.0; **obfuscation is NOT relied on as a security control.** Secrets live exclusively in hardware Keystore / user runtime config. | **YES** |
 | **Root / Kernel / Malicious OEM (Out of Scope)** | Compromised `root` UID, malicious Xposed/Frida kernel hooks, or compromised Android OS / hardware vendor firmware can bypass any user-space Android sandbox or Keystore boundary. | **OUT OF SCOPE** |
 
 ---
@@ -45,6 +45,6 @@ This threat model analyzes assets, trust boundaries, attackers, threats (STRIDE)
 ## 4. Residual Risks & Honest Limitations
 
 - **Root / Compromised ADB / Termux UID:** Same-UID Termux compromises or root tools can inspect loopback traffic or `~/.call_screener_token` (`chmod 600`).
-- **Termux Global `allow-external-apps = true`:** Termux uses a single global property; users **must** grant `com.termux.permission.RUN_COMMAND` **only** to `com.jens.automation2`.
+- **Termux Global `allow-external-apps = true`:** Termux uses a single global property; users **must** grant `com.termux.permission.RUN_COMMAND` **only** to `io.github.guptha0.automation`.
 - **Anti-Tamper Checks Are Defense-in-Depth Only:** Signing cert / root / debuggable checks run in user space and can be patched out on a rooted device; they are paired with Keystore hardware binding and fail-safe defaults rather than treated as standalone protection.
 - **Pre-API 30 Carrier Spoofing & API 34+ Special Permissions:** Devices below Android 11 lack STIR/SHAKEN status; sideloaded APKs on Android 13+ require manual *Allow restricted settings* unlock for Accessibility/SMS if enabled by the user.

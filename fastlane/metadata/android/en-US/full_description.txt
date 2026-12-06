@@ -1,4 +1,4 @@
-Automation (`com.jens.automation2`) is a GPL-3.0-or-later fork of Jens Schröder's Automation app, combining rule-based Android automation with a fail-open AI Call Screening controller and local Termux loopback bridge.
+Automation (`io.github.guptha0.automation`) is a GPL-3.0-or-later fork of Jens Schröder's Automation app (`com.jens.automation2`), combining rule-based Android automation with a fail-open AI Call Screening controller and local Termux loopback bridge.
 
 F-Droid (`fdroidFlavor`) builds strictly from free and open-source dependencies without proprietary Google Play libraries. Note: `googlePlayFlavor` is kept out of Play submission unless the maintainer completes Google Play policy review.
 

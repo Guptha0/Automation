@@ -29,7 +29,7 @@ public class CallScreeningLogDb extends SQLiteOpenHelper
 	private static final String TABLE_LOGS = "screening_logs";
 	private static final String TABLE_TRACES = "execution_traces";
 
-	public static final String ACTION_LOG_UPDATED = "com.jens.automation2.CALL_SCREENING_LOG_UPDATED";
+	public static final String ACTION_LOG_UPDATED = BuildConfig.APPLICATION_ID + ".CALL_SCREENING_LOG_UPDATED";
 
 	public static final String OUTCOME_ANSWERED_SCREENED = "Answered & Screened";
 	public static final String OUTCOME_SKIPPED_TOGGLE_OFF = "Skipped - Toggle OFF";
