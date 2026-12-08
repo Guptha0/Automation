@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (e.g. v2.1.2)'
+        required: true
+        default: 'v2.1.2'
 
 permissions: {}
 
@@ -14,7 +20,21 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout tag
+      - name: Determine release tag
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          if [ -z "$TAG" ] || [[ ! "$TAG" =~ ^v[0-9] ]]; then
+            echo "::error::Invalid or empty release tag '$TAG'. Expected v* (e.g. v2.1.2)."
+            exit 1
+          fi
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+
+      - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Validate Gradle Wrapper
@@ -37,13 +57,19 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::Missing required GitHub Secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Refusing to publish unsigned release APKs."
+          MISSING=""
+          [ -n "$KEYSTORE_BASE64" ] || MISSING="$MISSING KEYSTORE_BASE64"
+          [ -n "$KEYSTORE_PASSWORD" ] || MISSING="$MISSING KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || MISSING="$MISSING KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || MISSING="$MISSING KEY_PASSWORD"
+          if [ -n "$MISSING" ]; then
+            echo "::error::Missing required GitHub Secrets:$MISSING. Add all four secrets (from my-release-key.jks) under Settings -> Secrets and variables -> Actions. Refusing to publish unsigned APKs."
             exit 1
           fi
 
           KEYSTORE_TMP="$RUNNER_TEMP/ci-signing-key.jks"
-          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_TMP"
+          # Strip any stray whitespace/newlines in pasted base64 before decoding
+          printf '%s' "$KEYSTORE_BASE64" | tr -d ' \t\r\n' | base64 -d > "$KEYSTORE_TMP"
           chmod 600 "$KEYSTORE_TMP"
 
           {
@@ -53,18 +79,19 @@ jobs:
             echo "AUTOMATION_KEY_PASS=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
 
-      - name: Run unit tests & build signed release APKs (Lite + Full)
+      - name: Run unit tests & build signed release APKs (Full, Lite, F-Droid)
         run: |
           chmod +x ./gradlew
-          ./gradlew testLiteFlavorDebugUnitTest testApkFlavorDebugUnitTest assembleLiteFlavorRelease assembleApkFlavorRelease --no-daemon
+          ./gradlew testApkFlavorDebugUnitTest testLiteFlavorDebugUnitTest testFdroidFlavorDebugUnitTest assembleApkFlavorRelease assembleLiteFlavorRelease assembleFdroidFlavorRelease --no-daemon
 
       - name: Verify signed APK outputs & generate SHA256SUMS.txt
         run: |
           set -euo pipefail
-          LITE_APK="app/build/outputs/apk/liteFlavor/release/app-liteFlavor-release.apk"
           FULL_APK="app/build/outputs/apk/apkFlavor/release/app-apkFlavor-release.apk"
+          LITE_APK="app/build/outputs/apk/liteFlavor/release/app-liteFlavor-release.apk"
+          FDROID_APK="app/build/outputs/apk/fdroidFlavor/release/app-fdroidFlavor-release.apk"
 
-          for apk in "$LITE_APK" "$FULL_APK"; do
+          for apk in "$FULL_APK" "$LITE_APK" "$FDROID_APK"; do
             if [ ! -f "$apk" ]; then
               echo "::error::Expected signed APK missing at $apk (check if Gradle produced *-unsigned.apk instead)."
               find app/build/outputs/apk -type f -name '*.apk' || true
@@ -77,26 +104,39 @@ jobs:
           done
 
           APKSIGNER=$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)
-          if [ -z "$APKSIGNER" ]; then
-            echo "::error::apksigner not found under ${ANDROID_HOME}/build-tools"
+          AAPT2=$(find "${ANDROID_HOME}/build-tools" -name aapt2 | sort -V | tail -n 1)
+          if [ -z "$APKSIGNER" ] || [ -z "$AAPT2" ]; then
+            echo "::error::apksigner or aapt2 not found under ${ANDROID_HOME}/build-tools"
             exit 1
           fi
 
-          echo "=== Verifying Lite APK Signature ==="
-          "$APKSIGNER" verify --print-certs "$LITE_APK"
-          echo "=== Verifying Full APK Signature ==="
-          "$APKSIGNER" verify --print-certs "$FULL_APK"
+          for apk in "$FULL_APK" "$LITE_APK" "$FDROID_APK"; do
+            echo "=== Verifying $(basename "$apk") Signature & Metadata ==="
+            "$APKSIGNER" verify --print-certs "$apk"
+            "$AAPT2" dump badging "$apk" | grep -E "^(package:|targetSdkVersion:|application-label:)"
+          done
+
+          PKG_LINE=$("$AAPT2" dump badging "$FULL_APK" | grep "^package:")
+          APP_ID=$(echo "$PKG_LINE" | sed -n "s/.*name='\([^']*\)'.*/\1/p")
+          VER_CODE=$(echo "$PKG_LINE" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
+          VER_NAME=$(echo "$PKG_LINE" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | sed 's/-apk$//')
 
           CERT_SHA256=$("$APKSIGNER" verify --print-certs "$LITE_APK" | awk '/Signer #1 certificate SHA-256 digest:/ {print $NF}')
           echo "Signing Certificate SHA-256: $CERT_SHA256"
 
           mkdir -p dist
-          cp "$LITE_APK" dist/app-liteFlavor-release.apk
-          cp "$FULL_APK" dist/app-apkFlavor-release.apk
-          tar -czf "dist/call_screener-${GITHUB_REF_NAME}.tar.gz" call_screener/
-          (cd dist && sha256sum app-liteFlavor-release.apk app-apkFlavor-release.apk "call_screener-${GITHUB_REF_NAME}.tar.gz" > SHA256SUMS.txt)
+          cp "$FULL_APK" dist/app-apkFlavor-release-signed.apk
+          cp "$LITE_APK" dist/app-liteFlavor-release-signed.apk
+          cp "$FDROID_APK" dist/app-fdroidFlavor-release-signed.apk
+          tar -czf "dist/call_screener-${RELEASE_TAG}.tar.gz" call_screener/
+          (cd dist && sha256sum app-apkFlavor-release-signed.apk app-liteFlavor-release-signed.apk app-fdroidFlavor-release-signed.apk "call_screener-${RELEASE_TAG}.tar.gz" > SHA256SUMS.txt)
 
           {
+            echo "### Release Package Metadata"
+            echo "- **Application ID:** \`$APP_ID\`"
+            echo "- **Version:** \`$VER_NAME\` (\`versionCode $VER_CODE\`)"
+            echo "- **Release Tag:** \`$RELEASE_TAG\`"
+            echo ""
             echo "### Signing Certificate SHA-256"
             echo "\`$CERT_SHA256\`"
             echo ""
@@ -118,11 +158,16 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Automation ${{ env.RELEASE_TAG }}
+          make_latest: 'true'
+          fail_on_unmatched_files: true
           generate_release_notes: true
           body_path: dist/SIGNING_INFO.txt
           files: |
-            dist/app-liteFlavor-release.apk
-            dist/app-apkFlavor-release.apk
+            dist/app-apkFlavor-release-signed.apk
+            dist/app-liteFlavor-release-signed.apk
+            dist/app-fdroidFlavor-release-signed.apk
             dist/SHA256SUMS.txt
             dist/call_screener-*.tar.gz
             dist/sbom-cyclonedx.json
