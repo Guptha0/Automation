@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Gradle 9.x drops compatibility with AGP 8.13.x; keep Gradle 8.x updates until AGP 9 migration.
+      - dependency-name: "gradle-wrapper"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: pip
     directory: /call_screener
@@ -14,3 +18,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
+      gradle-actions:
+        patterns:
+          - "gradle/actions*"
