@@ -72,36 +72,48 @@ public class ActivityManageActionRunExecutable extends Activity
 
     void saveExecSettings()
     {
-        if(etRunExecutablePath.getText().toString() == null || etRunExecutablePath.getText().toString().length() == 0)
+        String rawExecPath = etRunExecutablePath.getText().toString();
+        if(rawExecPath == null || rawExecPath.trim().length() == 0)
         {
             Toast.makeText(ActivityManageActionRunExecutable.this, getResources().getString(R.string.selectValidExecutable), Toast.LENGTH_LONG).show();
             return;
         }
-        else
+        String rawParams = etRunExecutableParameters.getText() != null ? etRunExecutableParameters.getText().toString() : "";
+        if(SecurityPathAndExecGuard.tokenizeAndValidateArgs(rawParams) == null)
         {
-            File executableFile = new File(etRunExecutablePath.getText().toString());
-            if(!executableFile.exists())
+            Toast.makeText(ActivityManageActionRunExecutable.this, getResources().getString(R.string.fileNotExecutable), Toast.LENGTH_LONG).show();
+            return;
+        }
+        String sanitizedPath = rawExecPath.trim();
+        if(!chkRunExecAsRoot.isChecked())
+        {
+            File executableFile = SecurityPathAndExecGuard.resolveSafeExecutable(ActivityManageActionRunExecutable.this, rawExecPath);
+            if(executableFile == null || !executableFile.exists())
             {
                 Toast.makeText(ActivityManageActionRunExecutable.this, getResources().getString(R.string.fileDoesNotExist), Toast.LENGTH_LONG).show();
                 return;
             }
-            else
+            if(!executableFile.canExecute())
             {
-                if(!chkRunExecAsRoot.isChecked() && !executableFile.canExecute())
-                {
-                    Toast.makeText(ActivityManageActionRunExecutable.this, getResources().getString(R.string.fileNotExecutable), Toast.LENGTH_LONG).show();
-                    return;
-                }
+                Toast.makeText(ActivityManageActionRunExecutable.this, getResources().getString(R.string.fileNotExecutable), Toast.LENGTH_LONG).show();
+                return;
             }
+            sanitizedPath = executableFile.getPath();
+        }
+        else if(SecurityPathAndExecGuard.hasTraversalOrControlChars(rawExecPath)
+                || SecurityPathAndExecGuard.tokenizeAndValidateArgs(rawExecPath) == null)
+        {
+            Toast.makeText(ActivityManageActionRunExecutable.this, getResources().getString(R.string.fileNotExecutable), Toast.LENGTH_LONG).show();
+            return;
         }
 
         Intent returnData = new Intent();
         returnData.putExtra(ActivityManageRule.intentNameActionParameter1, chkRunExecAsRoot.isChecked());
 
-        if(etRunExecutableParameters.getText() != null && !StringUtils.isEmpty(etRunExecutableParameters.getText().toString()))
-            returnData.putExtra(ActivityManageRule.intentNameActionParameter2, etRunExecutablePath.getText().toString() + Action.actionParameter2Split + etRunExecutableParameters.getText().toString());
+        if(!StringUtils.isEmpty(rawParams))
+            returnData.putExtra(ActivityManageRule.intentNameActionParameter2, sanitizedPath + Action.actionParameter2Split + rawParams);
         else
-            returnData.putExtra(ActivityManageRule.intentNameActionParameter2, etRunExecutablePath.getText().toString());
+            returnData.putExtra(ActivityManageRule.intentNameActionParameter2, sanitizedPath);
 
         setResult(RESULT_OK, returnData);
         finish();

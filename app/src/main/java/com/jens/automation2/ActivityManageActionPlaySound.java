@@ -70,24 +70,26 @@ public class ActivityManageActionPlaySound extends Activity
 
     void savePlaySoundSettings()
     {
-        if(etSelectedSoundFile.getText().toString() == null || etSelectedSoundFile.getText().toString().length() == 0)
+        String rawPath = etSelectedSoundFile.getText().toString();
+        if(rawPath == null || rawPath.trim().length() == 0)
         {
             Toast.makeText(ActivityManageActionPlaySound.this, getResources().getString(R.string.selectSoundFile), Toast.LENGTH_LONG).show();
             return;
         }
         else
         {
-            File soundFile = new File(etSelectedSoundFile.getText().toString());
-            if(!soundFile.exists())
+            File soundFile = SecurityPathAndExecGuard.resolveSafeUserMediaFile(ActivityManageActionPlaySound.this, rawPath);
+            if(soundFile == null || !soundFile.exists())
             {
                 Toast.makeText(ActivityManageActionPlaySound.this, getResources().getString(R.string.fileDoesNotExist), Toast.LENGTH_LONG).show();
                 return;
             }
+            rawPath = soundFile.getPath();
         }
 
         Intent returnData = new Intent();
         returnData.putExtra("actionParameter1", chkPlaySoundAlwaysPlay.isChecked());
-        returnData.putExtra("actionParameter2", etSelectedSoundFile.getText().toString());
+        returnData.putExtra("actionParameter2", rawPath);
 
         setResult(RESULT_OK, returnData);
         finish();

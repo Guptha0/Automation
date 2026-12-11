@@ -100,6 +100,7 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSession;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -1608,6 +1609,13 @@ public class Miscellaneous extends Service
 	public static Element getXmlTree(String inputString) throws SAXException, IOException, ParserConfigurationException
 	{
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+		factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+		factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+		factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+		factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+		factory.setXIncludeAware(false);
+		factory.setExpandEntityReferences(false);
 		DocumentBuilder builder = factory.newDocumentBuilder();
 
 //		Create a Document from a file or stream
@@ -1891,38 +1899,77 @@ public class Miscellaneous extends Service
 
 	public static void unzip(String _zipFile, String _targetLocation)
 	{
-		int BUFFER = 2048;
-
 		try
 		{
-			FileInputStream fin = new FileInputStream(_zipFile);
-			ZipInputStream zin = new ZipInputStream(fin);
-			ZipEntry ze = null;
-			while ((ze = zin.getNextEntry()) != null)
-			{
-				//create dir if required while unzipping
-				if (ze.isDirectory())
-				{
-			//		dirChecker(ze.getName());
-				}
-				else
-				{
-					FileOutputStream fout = new FileOutputStream(_targetLocation + ze.getName());
-					for (int c = zin.read(); c != -1; c = zin.read())
-					{
-						fout.write(c);
-					}
-
-					zin.closeEntry();
-					fout.close();
-				}
-
-			}
-			zin.close();
+			unzipVerified(_zipFile, _targetLocation);
+		}
+		catch (SecurityException se)
+		{
+			throw se;
 		}
 		catch (Exception e)
 		{
-			System.out.println(e);
+			Miscellaneous.logEvent("e", "unzip", "Unzip failed: " + e.getMessage(), 2);
+		}
+	}
+
+	/**
+	 * Unpacks a ZIP archive into _targetLocation with strict canonical Zip Slip path validation
+	 * and entry/byte limits against zip bombs.
+	 */
+	public static void unzipVerified(String _zipFile, String _targetLocation) throws IOException
+	{
+		if (_zipFile == null || _zipFile.trim().isEmpty() || _targetLocation == null || _targetLocation.trim().isEmpty())
+			throw new IllegalArgumentException("Zip file and target location must be non-empty");
+
+		final int bufferSize = 4096;
+		final int maxEntries = 10_000;
+		final long maxTotalBytes = 64L * 1024L * 1024L;
+
+		File targetDir = new File(_targetLocation).getCanonicalFile();
+		if (!targetDir.exists() && !targetDir.mkdirs())
+			throw new IOException("Failed to create target directory: " + targetDir);
+
+		int entryCount = 0;
+		long totalWritten = 0L;
+		byte[] buffer = new byte[bufferSize];
+
+		try (FileInputStream fin = new FileInputStream(_zipFile);
+			 ZipInputStream zin = new ZipInputStream(fin))
+		{
+			ZipEntry ze;
+			while ((ze = zin.getNextEntry()) != null)
+			{
+				entryCount++;
+				if (entryCount > maxEntries)
+					throw new SecurityException("Zip archive exceeded max entry limit");
+
+				File destFile = SecurityPathAndExecGuard.resolveZipEntryFile(targetDir, ze.getName());
+				if (ze.isDirectory())
+				{
+					if (!destFile.exists() && !destFile.mkdirs())
+						throw new IOException("Failed to create directory: " + destFile);
+				}
+				else
+				{
+					File parent = destFile.getParentFile();
+					if (parent != null && !parent.exists() && !parent.mkdirs())
+						throw new IOException("Failed to create parent directory: " + parent);
+
+					try (FileOutputStream fout = new FileOutputStream(destFile))
+					{
+						int count;
+						while ((count = zin.read(buffer)) != -1)
+						{
+							totalWritten += count;
+							if (totalWritten > maxTotalBytes)
+								throw new SecurityException("Zip archive exceeded max unpacked size");
+							fout.write(buffer, 0, count);
+						}
+					}
+				}
+				zin.closeEntry();
+			}
 		}
 	}
 

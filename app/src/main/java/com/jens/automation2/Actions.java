@@ -58,13 +58,14 @@ import java.lang.reflect.Method;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.security.KeyStore;
+import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -246,12 +247,13 @@ public class Actions
         if ((targetPkg == null || targetPkg.isEmpty()) && broadcastIntent.getComponent() != null)
             targetPkg = broadcastIntent.getComponent().getPackageName();
         if (!isExternalIntentTargetAllowed(HardeningMode.current(),
-                context.getPackageName(), targetPkg, Settings.allowedLaunchPackages))
+                context.getPackageName(), targetPkg, Settings.allowedLaunchPackages)
+                || !SecurityPathAndExecGuard.validateAndSanitizeOutgoingIntent(context, broadcastIntent, false))
         {
             SecurityEventStore.log(context, SecurityEventStore.Severity.WARN,
                     "BROADCAST_BLOCKED",
-                    "Blocked unallowlisted or implicit broadcast: " + action);
-            Miscellaneous.logEvent("w", "sendBroadcast", "Blocked unallowlisted/implicit broadcast in " + HardeningMode.current().name(), 2);
+                    "Blocked unallowlisted or unsafe broadcast: " + action);
+            Miscellaneous.logEvent("w", "sendBroadcast", "Blocked unallowlisted/unsafe broadcast in " + HardeningMode.current().name(), 2);
             return;
         }
 
@@ -1035,10 +1037,10 @@ public class Actions
             MediaPlayer mp = new MediaPlayer();
             try
             {
-                File file = new File(soundFileLocation);
-                if (file.exists())
+                File file = SecurityPathAndExecGuard.resolveSafeUserMediaFile(Miscellaneous.getAnyContext(), soundFileLocation);
+                if (file != null && file.exists())
                 {
-                    Uri fileUri = Uri.parse(soundFileLocation);
+                    Uri fileUri = Uri.fromFile(file);
                     mp.setLooping(false);
                     mp.setDataSource(Miscellaneous.getAnyContext(), fileUri);
                     mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener()
@@ -1213,13 +1215,15 @@ public class Actions
             String resolvedPkg = externalApplicationIntent.getPackage();
             if ((resolvedPkg == null || resolvedPkg.isEmpty()) && externalApplicationIntent.getComponent() != null)
                 resolvedPkg = externalApplicationIntent.getComponent().getPackageName();
+            boolean isActivityStart = startupType.equals(ActivityManageActionStartActivity.startByActivityString);
             if (!isExternalIntentTargetAllowed(HardeningMode.current(),
-                    automationServerRef.getPackageName(), resolvedPkg, Settings.allowedLaunchPackages))
+                    automationServerRef.getPackageName(), resolvedPkg, Settings.allowedLaunchPackages)
+                    || !SecurityPathAndExecGuard.validateAndSanitizeOutgoingIntent(automationServerRef, externalApplicationIntent, isActivityStart))
             {
                 SecurityEventStore.log(automationServerRef, SecurityEventStore.Severity.WARN,
                         "LAUNCH_BLOCKED",
-                        "Blocked unallowlisted app/broadcast target: " + resolvedPkg);
-                Miscellaneous.logEvent("w", "StartOtherApp", "Blocked unallowlisted target package: " + resolvedPkg, 2);
+                        "Blocked unallowlisted or unsafe app/broadcast target: " + resolvedPkg);
+                Miscellaneous.logEvent("w", "StartOtherApp", "Blocked unallowlisted/unsafe target package: " + resolvedPkg, 2);
                 return;
             }
 
@@ -1304,20 +1308,26 @@ public class Actions
             {
                 try
                 {
-                    if (singleParam[1].equalsIgnoreCase("IntentData"))
+                    Uri parsedUri = Uri.parse(Miscellaneous.replaceVariablesInText(singleParam[2], context));
+                    String selfPkg = context != null ? context.getPackageName() : null;
+                    if (!SecurityPathAndExecGuard.isSafeExternalIntentUri(selfPkg, parsedUri))
+                    {
+                        Miscellaneous.logEvent("w", "StartOtherApp", "Blocked unsafe URI scheme/authority in intent parameter", 2);
+                    }
+                    else if (singleParam[1].equalsIgnoreCase("IntentData"))
                     {
                         Miscellaneous.logEvent("i", "StartOtherApp", "Adding parameter of type " + singleParam[0] + " with value " + singleParam[2] + " as standard data parameter.", 3);
-                        intent.setData(Uri.parse(Miscellaneous.replaceVariablesInText(singleParam[2], context)));
+                        intent.setData(parsedUri);
                     }
                     else
                     {
                         Miscellaneous.logEvent("i", "StartOtherApp", "Adding parameter of type " + singleParam[0] + " with name " + singleParam[1] + " and value " + singleParam[2], 3);
-                        intent.putExtra(singleParam[1], Uri.parse(Miscellaneous.replaceVariablesInText(singleParam[2], context)));
+                        intent.putExtra(singleParam[1], parsedUri);
                     }
                 }
                 catch (Exception e)
                 {
-                    throw new RuntimeException(e);
+                    Miscellaneous.logEvent("w", "StartOtherApp", "Failed parsing Uri intent parameter: " + e.getMessage(), 2);
                 }
             }
             else if (singleParam[0].equals("String"))
@@ -1456,7 +1466,7 @@ public class Actions
         {
             Miscellaneous.logEvent("i", "sendMmsMessage()", "Sending MMS message...", 2);
 //			Uri contentUri = Uri.fromFile(new File(fileToBeAttached));
-            String str2 = "send." + String.valueOf(Math.abs(new Random().nextLong())) + ".dat";
+            String str2 = "send." + String.valueOf(Math.abs(new SecureRandom().nextLong())) + ".dat";
             Uri contentUri = new Uri.Builder().authority(context.getPackageName() + ".MmsFileProvider").path(str2).scheme("content").build();
 
 //			Bundle a3 = C3326a.m16196a(new C8792q("enableGroupMms", true), new C8792q("maxMessageSize", Integer.valueOf(C3664a.m17428d())));
@@ -2407,24 +2417,55 @@ public class Actions
 
     public static boolean runExecutable(Context context, boolean runAsRoot, String path, String parameters)
     {
+        if (HardeningMode.current() == HardeningMode.PARANOID)
+        {
+            SecurityEventStore.log(context, SecurityEventStore.Severity.WARN,
+                    "EXEC_BLOCKED",
+                    "Blocked runExecutable in PARANOID hardening mode");
+            return false;
+        }
+
+        List<String> validatedArgs = SecurityPathAndExecGuard.tokenizeAndValidateArgs(parameters);
+        if (validatedArgs == null)
+        {
+            SecurityEventStore.log(context, SecurityEventStore.Severity.WARN,
+                    "EXEC_BLOCKED",
+                    "Blocked runExecutable parameters containing shell metacharacters");
+            return false;
+        }
+
         if (runAsRoot)
         {
+            if (SecurityPathAndExecGuard.hasTraversalOrControlChars(path)
+                    || SecurityPathAndExecGuard.tokenizeAndValidateArgs(path) == null)
+            {
+                SecurityEventStore.log(context, SecurityEventStore.Severity.WARN,
+                        "EXEC_BLOCKED",
+                        "Blocked root executable command with unsafe path/characters");
+                return false;
+            }
             if (!StringUtils.isEmpty(parameters))
-                return executeCommandViaSu(new String[]{path + " " + parameters});
+                return executeCommandViaSu(new String[]{path.trim() + " " + StringUtils.join(validatedArgs, " ")});
             else
-                return executeCommandViaSu(new String[]{path});
+                return executeCommandViaSu(new String[]{path.trim()});
         }
         else
         {
+            File executable = SecurityPathAndExecGuard.resolveSafeExecutable(context, path);
+            if (executable == null || !executable.isFile() || !executable.canExecute())
+            {
+                SecurityEventStore.log(context, SecurityEventStore.Severity.WARN,
+                        "EXEC_BLOCKED",
+                        "Blocked unallowlisted or non-executable binary path");
+                return false;
+            }
+
             Object[] result;
-
-            File executable = new File(path);
-            File workingDir = new File(executable.getParent());
-
+            File workingDir = executable.getParentFile();
             if (!StringUtils.isEmpty(parameters))
-                result = runExternalApplication(path, 0, workingDir, parameters);
+                result = runExternalApplication(executable.getPath(), 0, workingDir, parameters);
             else
-                result = runExternalApplication(path, 0, workingDir, null);
+                result = runExternalApplication(executable.getPath(), 0, workingDir, null);
 
             boolean execResult = ((int) result[0] == 0);
 
@@ -2436,27 +2477,35 @@ public class Actions
     }
 
     /**
-     * @param commandToExecute
-     * @param timeout
-     * @param params
+     * Executes an allowlisted external binary using ProcessBuilder with separated argument tokens
+     * (never passing a raw shell string to Runtime.exec).
+     *
+     * @param commandToExecute allowlisted executable path
+     * @param timeout          timeout in ms (0 = wait)
+     * @param workingDirectory working directory or null
+     * @param params           optional validated argument string
      * @return Returns an array: 0=exit code, 1=cmdline output
      */
     public static Object[] runExternalApplication(String commandToExecute, long timeout, File workingDirectory, String params)
     {
-        /*
-         * Classes stolen from https://github.com/stleary/JSON-java
-         */
-
-        String fullCommand;
-
-        if (!StringUtils.isEmpty(params))
-            fullCommand = commandToExecute + " " + params;
-        else
-            fullCommand = commandToExecute;
-
-        Miscellaneous.logEvent("i", "Running executable", "Running external application " + fullCommand, 4);
-
         Object[] returnObject = new Object[2];
+        if (HardeningMode.current() == HardeningMode.PARANOID)
+        {
+            returnObject[0] = -1;
+            returnObject[1] = "Blocked in PARANOID mode";
+            return returnObject;
+        }
+
+        File safeExecutable = SecurityPathAndExecGuard.resolveSafeExecutable(Miscellaneous.getAnyContext(), commandToExecute);
+        List<String> safeArgs = SecurityPathAndExecGuard.tokenizeAndValidateArgs(params);
+        if (safeExecutable == null || !safeExecutable.isFile() || safeArgs == null)
+        {
+            returnObject[0] = -1;
+            returnObject[1] = "Blocked invalid executable path or shell metacharacters";
+            return returnObject;
+        }
+
+        Miscellaneous.logEvent("i", "Running executable", "Running external application " + safeExecutable.getPath(), 4);
 
         StringBuilder output = new StringBuilder();
         String line = null;
@@ -2466,12 +2515,15 @@ public class Actions
 
         try
         {
-            Process process = null;
+            List<String> commandList = new ArrayList<>();
+            commandList.add(safeExecutable.getCanonicalPath());
+            commandList.addAll(safeArgs);
 
-            if (workingDirectory != null)
-                process = Runtime.getRuntime().exec(fullCommand, null, workingDirectory);
-            else
-                process = Runtime.getRuntime().exec(fullCommand);
+            ProcessBuilder pb = new ProcessBuilder(commandList);
+            if (workingDirectory != null && workingDirectory.isDirectory())
+                pb.directory(workingDirectory);
+
+            Process process = pb.start();
             stdin = process.getOutputStream();
             stderr = process.getErrorStream();
             stdout = process.getInputStream();

@@ -26,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Locale;
 
 import static com.jens.automation2.Trigger.triggerParameter2Split;
 
@@ -1345,7 +1346,7 @@ public class XmlFileInterface
             	String tag = readTag(parser, "ActionParameter2");
             	if(newAction.getAction().equals(Action_Enum.triggerUrl))	// decrypt url because of credentials
             	{
-            		if(tag.toLowerCase().contains("http"))	// not encrypted, yet
+            		if(tag.toLowerCase(Locale.US).contains("http"))	// not encrypted, yet
             			newAction.setParameter2(tag);
             		else
             		{

@@ -5,6 +5,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.Inet4Address;
+import java.net.Inet6Address;
+import java.net.InetAddress;
 import java.net.Proxy;
 import java.net.URI;
 import java.net.URL;
@@ -140,7 +143,48 @@ public final class NetGuard
 	}
 
 	/**
-	 * Opens a guarded HttpURLConnection with redirects disabled and proxy bypassed on loopback.
+	 * Rejects loopback, unspecified, site-local, link-local, multicast, CGNAT (100.64.0.0/10),
+	 * and IPv6 Unique Local Addresses (fc00::/7) to defend against DNS-rebinding SSRF.
+	 */
+	public static boolean isPublicRoutableAddress(InetAddress addr)
+	{
+		if (addr == null)
+			return false;
+		if (addr.isAnyLocalAddress()
+				|| addr.isLoopbackAddress()
+				|| addr.isLinkLocalAddress()
+				|| addr.isSiteLocalAddress()
+				|| addr.isMulticastAddress())
+		{
+			return false;
+		}
+		byte[] bytes = addr.getAddress();
+		if (addr instanceof Inet4Address && bytes.length == 4)
+		{
+			int b0 = bytes[0] & 0xFF;
+			int b1 = bytes[1] & 0xFF;
+			// 0.0.0.0/8 ("this network")
+			if (b0 == 0)
+				return false;
+			// 100.64.0.0/10 (CGNAT)
+			if (b0 == 100 && (b1 >= 64 && b1 <= 127))
+				return false;
+			// 198.18.0.0/15 (benchmarking / internal testing)
+			if (b0 == 198 && (b1 == 18 || b1 == 19))
+				return false;
+		}
+		else if (addr instanceof Inet6Address && bytes.length == 16)
+		{
+			// fc00::/7 Unique Local IPv6 Unicast
+			if ((bytes[0] & 0xFE) == 0xFC)
+				return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Opens a guarded HttpURLConnection with redirects disabled, DNS-rebinding private-IP checks
+	 * for external allowlisted HTTPS endpoints, and proxy bypassed on loopback.
 	 */
 	public static HttpURLConnection openCheckedConnection(String urlString, int connectTimeoutMs, int readTimeoutMs) throws IOException
 	{
@@ -148,14 +192,68 @@ public final class NetGuard
 		if (!d.allowed)
 			throw new SecurityException(d.reason);
 
-		URL url = new URL(urlString.trim());
 		HttpURLConnection conn;
 		if (d.loopback)
-			conn = (HttpURLConnection) url.openConnection(Proxy.NO_PROXY);
-		else if ("https".equalsIgnoreCase(url.getProtocol()))
-			conn = (HttpsURLConnection) url.openConnection();
+		{
+			try
+			{
+				URL safeLoopbackUrl = LocalBridgeAction.buildValidatedLoopbackUrl(urlString);
+				conn = (HttpURLConnection) safeLoopbackUrl.openConnection(Proxy.NO_PROXY);
+			}
+			catch (SecurityException se)
+			{
+				throw se;
+			}
+			catch (Exception e)
+			{
+				throw new SecurityException("Invalid loopback URL: " + e.getMessage());
+			}
+		}
 		else
-			throw new SecurityException("Cleartext prohibited outside loopback.");
+		{
+			try
+			{
+				URI uri = new URI(urlString.trim());
+				if (!"https".equalsIgnoreCase(uri.getScheme()))
+					throw new SecurityException("Cleartext prohibited outside loopback.");
+				String host = d.normalizedHost;
+				if (host == null || host.isEmpty())
+					throw new SecurityException("Missing allowlisted host.");
+
+				InetAddress[] resolved = InetAddress.getAllByName(host);
+				if (resolved == null || resolved.length == 0)
+					throw new SecurityException("Failed to resolve allowlisted host.");
+				for (InetAddress addr : resolved)
+				{
+					if (!isPublicRoutableAddress(addr))
+						throw new SecurityException("Blocked external HTTPS resolution to non-public address.");
+				}
+
+				int port = uri.getPort();
+				if (port != -1 && (port < 1 || port > 65535))
+					throw new SecurityException("Invalid port.");
+				String rawPath = uri.getRawPath();
+				if (rawPath == null || rawPath.isEmpty())
+					rawPath = "/";
+				String rawQuery = uri.getRawQuery();
+				String querySuffix = (rawQuery != null && !rawQuery.isEmpty()) ? ("?" + rawQuery) : "";
+				String authority = port > 0 ? (host + ":" + port) : host;
+				URL safeHttpsUrl = URI.create("https://" + authority + rawPath + querySuffix).toURL();
+				conn = (HttpsURLConnection) safeHttpsUrl.openConnection();
+			}
+			catch (SecurityException se)
+			{
+				throw se;
+			}
+			catch (IOException ioe)
+			{
+				throw ioe;
+			}
+			catch (Exception e)
+			{
+				throw new SecurityException("Invalid external HTTPS URL: " + e.getMessage());
+			}
+		}
 
 		conn.setInstanceFollowRedirects(false);
 		conn.setConnectTimeout(connectTimeoutMs > 0 ? connectTimeoutMs : DEFAULT_CONNECT_TIMEOUT_MS);

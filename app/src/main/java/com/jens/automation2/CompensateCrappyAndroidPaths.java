@@ -64,11 +64,14 @@ public class CompensateCrappyAndroidPaths
                         cursor = context.getContentResolver().query(uri, new String[]{MediaStore.MediaColumns.DISPLAY_NAME}, null, null, null);
                         if (cursor != null && cursor.moveToFirst()) {
                             String fileName = cursor.getString(0);
-                            String path = Environment.getExternalStorageDirectory().toString() + "/Download/" + fileName;
+                            File downloadDir = new File(Environment.getExternalStorageDirectory(), "Download");
+                            File safeFile = SecurityPathAndExecGuard.resolveSafeChildFile(downloadDir, fileName, "download_item");
+                            String path = safeFile.getPath();
                             if (!TextUtils.isEmpty(path)) {
                                 return path;
                             }
                         }
+                    } catch (Exception ignored) {
                     } finally {
                         if (cursor != null)
                             cursor.close();
@@ -181,8 +184,10 @@ public class CompensateCrappyAndroidPaths
      * @param filePath The absolute file path
      */
     private static boolean fileExists(String filePath) {
+        if (SecurityPathAndExecGuard.hasTraversalOrControlChars(filePath)) {
+            return false;
+        }
         File file = new File(filePath);
-
         return file.exists();
     }
 
@@ -214,95 +219,64 @@ public class CompensateCrappyAndroidPaths
         //
         // instead, for each possible path, check if file exists
         // we'll start with secondary storage as this could be our (physically) removable sd card
-        fullPath = System.getenv("SECONDARY_STORAGE") + relativePath;
-        if (fileExists(fullPath)) {
-            return fullPath;
+        String secondary = System.getenv("SECONDARY_STORAGE");
+        if (!TextUtils.isEmpty(secondary)) {
+            fullPath = secondary + relativePath;
+            if (fileExists(fullPath)) {
+                return fullPath;
+            }
         }
 
-        fullPath = System.getenv("EXTERNAL_STORAGE") + relativePath;
-        if (fileExists(fullPath)) {
-            return fullPath;
+        String external = System.getenv("EXTERNAL_STORAGE");
+        if (!TextUtils.isEmpty(external)) {
+            fullPath = external + relativePath;
+            if (fileExists(fullPath)) {
+                return fullPath;
+            }
         }
 
         return fullPath;
     }
 
-    private static String getDriveFilePath(Uri uri, Context context) {
-        Uri returnUri = uri;
-        Cursor returnCursor = context.getContentResolver().query(returnUri, null, null, null, null);
-        /*
-         * Get the column indexes of the data in the Cursor,
-         *     * move to the first row in the Cursor, get the data,
-         *     * and display it.
-         * */
-        int nameIndex = returnCursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-        int sizeIndex = returnCursor.getColumnIndex(OpenableColumns.SIZE);
-        returnCursor.moveToFirst();
-        String name = (returnCursor.getString(nameIndex));
-        String size = (Long.toString(returnCursor.getLong(sizeIndex)));
-        File file = new File(context.getCacheDir(), name);
-        try {
-            InputStream inputStream = context.getContentResolver().openInputStream(uri);
-            FileOutputStream outputStream = new FileOutputStream(file);
-            int read = 0;
-            int maxBufferSize = 1 * 1024 * 1024;
-            int bytesAvailable = inputStream.available();
-
-            //int bufferSize = 1024;
-            int bufferSize = Math.min(bytesAvailable, maxBufferSize);
-
-            final byte[] buffers = new byte[bufferSize];
-            while ((read = inputStream.read(buffers)) != -1) {
-                outputStream.write(buffers, 0, read);
+    private static String copyProviderStreamToDir(Uri uri, Context context, File destDir, String fallbackName) {
+        String name = null;
+        try (Cursor returnCursor = context.getContentResolver().query(uri, null, null, null, null)) {
+            if (returnCursor != null && returnCursor.moveToFirst()) {
+                int nameIndex = returnCursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (nameIndex >= 0) {
+                    name = returnCursor.getString(nameIndex);
+                }
             }
-            Log.e("File Size", "Size " + file.length());
-            inputStream.close();
-            outputStream.close();
-            Log.e("File Path", "Path " + file.getPath());
-            Log.e("File Size", "Size " + file.length());
         } catch (Exception e) {
-            Log.e("Exception", e.getMessage());
+            Log.e("Exception", String.valueOf(e.getMessage()));
         }
-        return file.getPath();
+
+        try {
+            File file = SecurityPathAndExecGuard.resolveSafeChildFile(destDir, name, fallbackName);
+            final int bufferSize = 65536;
+            final byte[] buffers = new byte[bufferSize];
+            try (InputStream inputStream = context.getContentResolver().openInputStream(uri);
+                 FileOutputStream outputStream = new FileOutputStream(file)) {
+                if (inputStream != null) {
+                    int read;
+                    while ((read = inputStream.read(buffers)) != -1) {
+                        outputStream.write(buffers, 0, read);
+                    }
+                }
+            }
+            return file.getPath();
+        } catch (Exception e) {
+            Log.e("Exception", String.valueOf(e.getMessage()));
+            return null;
+        }
+    }
+
+    private static String getDriveFilePath(Uri uri, Context context) {
+        return copyProviderStreamToDir(uri, context, context.getCacheDir(), "drive_import.bin");
     }
 
     private static String getMediaFilePathForN(Uri uri, Context context) {
-        Uri returnUri = uri;
-        Cursor returnCursor = context.getContentResolver().query(returnUri, null, null, null, null);
-        /*
-         * Get the column indexes of the data in the Cursor,
-         *     * move to the first row in the Cursor, get the data,
-         *     * and display it.
-         * */
-        int nameIndex = returnCursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-        int sizeIndex = returnCursor.getColumnIndex(OpenableColumns.SIZE);
-        returnCursor.moveToFirst();
-        String name = (returnCursor.getString(nameIndex));
-        String size = (Long.toString(returnCursor.getLong(sizeIndex)));
-        File file = new File(context.getFilesDir(), name);
-        try {
-            InputStream inputStream = context.getContentResolver().openInputStream(uri);
-            FileOutputStream outputStream = new FileOutputStream(file);
-            int read = 0;
-            int maxBufferSize = 1 * 1024 * 1024;
-            int bytesAvailable = inputStream.available();
-
-            //int bufferSize = 1024;
-            int bufferSize = Math.min(bytesAvailable, maxBufferSize);
-
-            final byte[] buffers = new byte[bufferSize];
-            while ((read = inputStream.read(buffers)) != -1) {
-                outputStream.write(buffers, 0, read);
-            }
-            Log.e("File Size", "Size " + file.length());
-            inputStream.close();
-            outputStream.close();
-            Log.e("File Path", "Path " + file.getPath());
-            Log.e("File Size", "Size " + file.length());
-        } catch (Exception e) {
-            Log.e("Exception", e.getMessage());
-        }
-        return file.getPath();
+        return copyProviderStreamToDir(uri, context, context.getFilesDir(), "media_import.bin");
     }
 
 

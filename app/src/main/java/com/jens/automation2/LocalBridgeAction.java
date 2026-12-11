@@ -196,6 +196,71 @@ public class LocalBridgeAction
 		return true;
 	}
 
+	/**
+	 * Parses, verifies, and reconstructs a canonical loopback-only URL using validated components,
+	 * eliminating direct host/authority taint before opening a connection.
+	 */
+	public static URL buildValidatedLoopbackUrl(String urlString) throws Exception
+	{
+		if (!isLoopbackUrl(urlString))
+			throw new SecurityException("Blocked non-loopback URL");
+
+		URI uri = new URI(urlString.trim());
+		String scheme = "https".equalsIgnoreCase(uri.getScheme()) ? "https" : "http";
+		String rawHost = uri.getHost();
+		if (rawHost == null || rawHost.isEmpty())
+			throw new SecurityException("Missing loopback host");
+		String cleanHost = rawHost;
+		if (cleanHost.startsWith("[") && cleanHost.endsWith("]") && cleanHost.length() > 2)
+			cleanHost = cleanHost.substring(1, cleanHost.length() - 1);
+		cleanHost = cleanHost.toLowerCase(Locale.US);
+
+		final String safeHost;
+		if ("localhost".equals(cleanHost))
+		{
+			safeHost = "localhost";
+		}
+		else if ("::1".equals(cleanHost) || "0:0:0:0:0:0:0:1".equals(cleanHost))
+		{
+			safeHost = "[::1]";
+		}
+		else
+		{
+			String[] octets = cleanHost.split("\\.", -1);
+			if (octets.length != 4)
+				throw new SecurityException("Invalid loopback IPv4 host");
+			int b0 = Integer.parseInt(octets[0]);
+			int b1 = Integer.parseInt(octets[1]);
+			int b2 = Integer.parseInt(octets[2]);
+			int b3 = Integer.parseInt(octets[3]);
+			if (b0 != 127 || b1 < 0 || b1 > 255 || b2 < 0 || b2 > 255 || b3 < 0 || b3 > 255)
+				throw new SecurityException("Loopback IPv4 octet out of bounds");
+			safeHost = "127." + b1 + "." + b2 + "." + b3;
+		}
+
+		int port = uri.getPort();
+		if (port != -1 && (port < 1 || port > 65535))
+			throw new SecurityException("Port out of bounds");
+
+		String rawPath = uri.getRawPath();
+		if (rawPath == null || rawPath.isEmpty())
+			rawPath = "/";
+		else if (!rawPath.startsWith("/") || containsControlOrWhitespace(rawPath))
+			throw new SecurityException("Invalid loopback URL path");
+
+		String rawQuery = uri.getRawQuery();
+		String querySuffix = "";
+		if (rawQuery != null && !rawQuery.isEmpty())
+		{
+			if (containsControlOrWhitespace(rawQuery))
+				throw new SecurityException("Invalid loopback URL query");
+			querySuffix = "?" + rawQuery;
+		}
+
+		String authority = port > 0 ? (safeHost + ":" + port) : safeHost;
+		return URI.create(scheme + "://" + authority + rawPath + querySuffix).toURL();
+	}
+
 	public static BridgeResponse executeHttp(Context context, String urlString, String method, String jsonBody)
 	{
 		BridgeResponse response = new BridgeResponse();
@@ -217,7 +282,7 @@ public class LocalBridgeAction
 					? ((jsonBody != null && !jsonBody.trim().isEmpty()) ? jsonBody : "{}").getBytes(StandardCharsets.UTF_8)
 					: new byte[0];
 
-			URL url = new URL(urlString);
+			URL url = buildValidatedLoopbackUrl(urlString);
 			URI parsedUri = url.toURI();
 			String path = parsedUri.getRawPath();
 			if (path == null || path.isEmpty())

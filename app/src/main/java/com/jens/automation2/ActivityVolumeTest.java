@@ -44,7 +44,8 @@ public class ActivityVolumeTest extends Activity
 		etReferenceValue.setText(String.valueOf(Settings.referenceValueForNoiseLevelMeasurements));
 		
 		sbReferenceValue.setMax(500);
-		sbReferenceValue.setProgress((int) Settings.referenceValueForNoiseLevelMeasurements);
+		int clampedReference = (int) Math.max(0L, Math.min(500L, Settings.referenceValueForNoiseLevelMeasurements));
+		sbReferenceValue.setProgress(clampedReference);
 		sbReferenceValue.setOnSeekBarChangeListener(new OnSeekBarChangeListener()
 		{			
 			@Override
@@ -91,7 +92,10 @@ public class ActivityVolumeTest extends Activity
 		try
 		{
 			stopVolumeMonitoring();
-			Settings.referenceValueForNoiseLevelMeasurements = Long.parseLong(etReferenceValue.getText().toString());
+			long parsedValue = Long.parseLong(etReferenceValue.getText().toString().trim());
+			if (parsedValue < 1L || parsedValue > 500L)
+				throw new IllegalArgumentException("Reference value out of range");
+			Settings.referenceValueForNoiseLevelMeasurements = parsedValue;
 			Settings.writeSettings(ActivityVolumeTest.this);
 			super.onBackPressed();
 		}
