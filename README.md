@@ -1,13 +1,16 @@
+<img src="fastlane/metadata/android/en-US/images/icon.png" width="76" align="right" alt="Automation app icon" />
+
 # Automation (AI Call Screening & Rule Engine)
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Guptha0/Automation?label=Release)](https://github.com/Guptha0/Automation/releases/latest)
 [![Android API](https://img.shields.io/badge/API-29--36%20%7C%20Target%2035-3DDC84.svg)](app/build.gradle)
-[![CI](https://img.shields.io/badge/CI-Gradle%20%2B%20Python%203-2ea44f.svg)](.github/workflows/ci.yml)
+[![CI](https://github.com/Guptha0/Automation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Guptha0/Automation/actions/workflows/ci.yml)
 [![Security Posture](https://img.shields.io/badge/OWASP%20MASVS%20L2-Aligned-0A7EA4.svg)](docs/MASVS_CHECKLIST.md)
 
 **Automation** (`io.github.guptha0.automation`) is a privacy-first, fail-open Android **AI Call Screening Controller & Rule Automation Engine** paired with a zero-dependency local **Termux Loopback Bridge** (`127.0.0.1`), designed so sensitive call data stays on your device.
 
-> **Fork Status (`GPL-3.0-or-later`):** Based on [**Automation**](https://server47.de/automation/) by **Jens Schröder** (`com.jens.automation2`). Upstream copyright notices, license terms, and core rule engine architecture remain intact. Fork extensions are Copyright (C) 2026 **C V PRAJWAL GUPTHA**.
+> **Fork Status (`GPL-3.0-or-later`):** Based on [**Automation**](https://server47.de/automation/) by **Jens Schröder** (`com.jens.automation2`). Upstream copyright notices, license terms, and core rule engine architecture remain intact. Because this fork uses its own application ID (`io.github.guptha0.automation`), it installs cleanly **side-by-side** with upstream Automation without overwriting it. Fork extensions are Copyright (C) 2026 **C V PRAJWAL GUPTHA**.
 
 ---
 
@@ -55,24 +58,27 @@ For architectural details, threat modeling, and MASVS mapping, see [docs/ARCHITE
 
 ## Installation
 
-Choose the build that matches what you need. **Most users should start with `liteFlavor`.**
+Download signed APKs from [**GitHub Releases**](https://github.com/Guptha0/Automation/releases/latest) or subscribe to our [self-hosted F-Droid repository](#f-droid-repository). **Most users should start with `liteFlavor`.**
 
-| Edition | APK Filename | Who it is for | Play Protect Behavior |
+| Edition | Release Asset Filename | Who it is for | Play Protect & Dependency Profile |
 | :--- | :--- | :--- | :--- |
-| **Lite (Recommended Default)** | `app-liteFlavor-release.apk` | Users who want **AI Call Screening, audio routing, and the local loopback bridge** with minimal Android permissions. | Installs cleanly without SMS, Accessibility, or Notification Listener permissions. |
-| **Full (`apkFlavor`)** | `app-apkFlavor-release.apk` | Advanced automation users who need full classic automation rules (SMS auto-actions, UI automation, notification triggers). | Often **hard-blocked by Google Play Protect** on Android 14/15 (especially in India) when sideloaded from a file manager because it combines SMS and Accessibility permissions. |
+| **Lite (Recommended Default)** | `app-liteFlavor-release-signed.apk` | Users who want **AI Call Screening, audio routing, and the local loopback bridge** with minimal Android permissions. | Installs cleanly without `SEND_SMS`, Accessibility, or Notification Listener permissions. |
+| **F-Droid (`fdroidFlavor`)** | `app-fdroidFlavor-release-signed.apk` | Users wanting **100% FOSS dependencies** (no proprietary Play Services SDKs) via GitHub Releases or our F-Droid repo. | Declares full automation permissions without Google Play Services blobs. |
+| **Full (`apkFlavor`)** | `app-apkFlavor-release-signed.apk` | Advanced automation users who need full classic automation rules (SMS send action, UI automation, notification triggers, Play Services fused location). | Often **hard-blocked by Google Play Protect** on Android 14/15 (especially in India) when sideloaded from a file manager because it combines SMS and Accessibility permissions. |
+
+Each GitHub Release also attaches `SHA256SUMS.txt`, the Termux bridge bundle `call_screener-<tag>.tar.gz`, and a CycloneDX SBOM (`sbom-cyclonedx.json`).
 
 ### Option A: Install Lite Edition (Recommended Default)
-1. Download `app-liteFlavor-release.apk` and `SHA256SUMS.txt` from the GitHub Release.
-2. Verify the SHA-256 checksum (see [Verify your download](#verify-your-download)).
+1. Download `app-liteFlavor-release-signed.apk` and `SHA256SUMS.txt` from the [latest GitHub Release](https://github.com/Guptha0/Automation/releases/latest).
+2. Verify the SHA-256 checksum and signing certificate (see [Verify your download](#verify-your-download)).
 3. Open the APK to install and approve **"Install unknown apps"** for your browser or file manager if prompted.
 
 ### Option B: Install Full Edition (`apkFlavor`) — Play Protect Workaround
-> **Warning — Read Before Proceeding:** Turning off Play Protect temporarily reduces your device's app-scanning protection during installation. Only use this workaround if you trust this release—**Automation** is open source under GPLv3 so anyone can inspect the code or build APKs directly from source. If you do not need SMS, Accessibility, or Notification triggers, install **`app-liteFlavor-release.apk`** instead.
+> **Warning — Read Before Proceeding:** Turning off Play Protect temporarily reduces your device's app-scanning protection during installation. Only use this workaround if you trust this release—**Automation** is open source under GPLv3 so anyone can inspect the code or build APKs directly from source. If you do not need SMS, Accessibility, or Notification triggers, install **`app-liteFlavor-release-signed.apk`** instead.
 
-1. **Download and verify first:** Download `app-apkFlavor-release.apk` and `SHA256SUMS.txt`, and confirm the SHA-256 hash matches (see [Verify your download](#verify-your-download)).
+1. **Download and verify first:** Download `app-apkFlavor-release-signed.apk` and `SHA256SUMS.txt`, and confirm the SHA-256 hash matches (see [Verify your download](#verify-your-download)).
 2. **Pause Play Protect scanning:** Open **Google Play Store** → tap your **profile icon** (top-right) → **Play Protect** → **Settings gear** → turn **OFF** **"Scan apps with Play Protect"**.
-3. **Install the APK:** Install `app-apkFlavor-release.apk` from your Downloads / file manager.
+3. **Install the APK:** Install `app-apkFlavor-release-signed.apk` from your Downloads / file manager.
 4. **Re-enable Play Protect immediately:** Return to **Play Store → Play Protect → Settings** and turn **ON** **"Scan apps with Play Protect"**.
 5. **Allow restricted settings (Android 13+):** Before Android lets you toggle Accessibility or Notification Listener, open **Settings → Apps → Automation** → tap the **⋮ menu** (top-right) → **"Allow restricted settings"**, then confirm with your PIN or biometrics.
 
@@ -81,13 +87,14 @@ Choose the build that matches what you need. **Most users should start with `lit
 - **OEM extra blockers:** **Samsung Auto Blocker** (*Settings → Security and privacy → Auto Blocker*) and **Xiaomi / HyperOS / MIUI** security scanners may apply a second block or warning prompt. Behavior is not identical across every OEM ROM or MDM-managed device.
 - **ADB fallback (USB):** If you prefer installing from a computer over ADB:
   ```bash
-  adb install app-apkFlavor-release.apk
+  adb install app-apkFlavor-release-signed.apk
   ```
 
 ### F-Droid Repository
-Add our self-hosted F-Droid repository for automatic signed updates of both `liteFlavor` and `fdroidFlavor` builds:
+Add our automated GitHub Pages F-Droid repository (built and published by [`.github/workflows/fdroid-repo.yml`](.github/workflows/fdroid-repo.yml)) for signed updates of both `fdroidFlavor` and `liteFlavor` builds:
 
 - **Repository URL:** `https://guptha0.github.io/Automation/fdroid/repo`
+- **Upstream `fdroiddata` recipe:** [`tools/fdroid/io.github.guptha0.automation.yml`](tools/fdroid/io.github.guptha0.automation.yml)
 
 **How to add it:**
 - **F-Droid:** *Settings → Repositories → `+` (Add repository)* → paste `https://guptha0.github.io/Automation/fdroid/repo` → tap **Add**, then pull down to refresh the index and install **Automation**.
@@ -119,15 +126,21 @@ Verify both the file hash (`SHA256SUMS.txt`) and the signing certificate before 
      ```
    - **Windows (PowerShell):**
      ```powershell
-     Get-FileHash .\app-liteFlavor-release.apk -Algorithm SHA256
-     Get-FileHash .\app-apkFlavor-release.apk -Algorithm SHA256
+     Get-FileHash .\app-liteFlavor-release-signed.apk -Algorithm SHA256
+     Get-FileHash .\app-fdroidFlavor-release-signed.apk -Algorithm SHA256
+     Get-FileHash .\app-apkFlavor-release-signed.apk -Algorithm SHA256
      ```
 2. **Verify Signing Certificate (`apksigner`):**
    ```bash
-   apksigner verify --print-certs app-liteFlavor-release.apk
-   apksigner verify --print-certs app-apkFlavor-release.apk
+   apksigner verify --print-certs app-liteFlavor-release-signed.apk
+   apksigner verify --print-certs app-fdroidFlavor-release-signed.apk
+   apksigner verify --print-certs app-apkFlavor-release-signed.apk
    ```
-   Confirm `Signer #1 certificate SHA-256 digest` matches the digest published in the GitHub Release notes. *(Upgrades require the same signing certificate; changing keys requires uninstalling first, which deletes app-private encrypted data because `allowBackup="false"`.)*
+   Confirm `Signer #1 certificate SHA-256 digest` matches the official release signing certificate below (and matches the digest published in the GitHub Release notes):
+   ```text
+   2065535d66375ff7ab4348ac1cb022fb00704a0e36ad0c4c9565417381cbd5f9
+   ```
+   *(All future releases increment `versionCode` under `io.github.guptha0.automation` and use this same signing key so updates install **in-place** without wiping rules, Keystore secrets, or `EncryptedSharedPreferences`. Switching signing keys requires uninstalling first, which deletes app-private encrypted data because `allowBackup="false"`.)*
 
 ---
 
@@ -179,10 +192,10 @@ See [docs/BUILDING.md](docs/BUILDING.md) for optional release keystore configura
 ## Fork Status & Roadmap
 
 - **Preserved from Upstream (`Automation`):** Complete trigger/action engine, profiles, location/Wi-Fi/Bluetooth/NFC/time/calendar triggers, rule persistence model, and multi-language base strings.
-- **Added / Hardened in This Fork:** Fail-open `RuleEngine` + `CallScreeningService`, `ActionSequencer`, Protocol v3 mutual HMAC loopback bridge (`call_screener/`), `RuleStoreCrypto` + `HybridLogCrypto`, `liteFlavor`, Hardening Modes, `LockdownManager`, `SensitiveActionGate`, System Doctor + Call Simulator, Ops Console UI, and offline About / Help / Contact Us screens.
+- **Added / Hardened in This Fork:** Fail-open `RuleEngine` + `CallScreeningService`, `ActionSequencer`, Protocol v3 mutual HMAC loopback bridge (`call_screener/`), `RuleStoreCrypto` + `HybridLogCrypto`, `liteFlavor`, Hardening Modes, `LockdownManager`, `SensitiveActionGate`, System Doctor + Call Simulator, Ops Console UI, custom adaptive launcher branding, `AppUpdateManager` in-place upgrade schema tracking, automated GitHub Releases + self-hosted GitHub Pages F-Droid repository, and offline About / Help / Contact Us screens.
 - **Planned Improvements (to remove the Play Protect workaround):**
   1. **Optional Companion APK Split:** Keep `liteFlavor` as the clean main APK and split SMS, Accessibility, and Notification Listener into an optional companion plugin authenticated with `signature` protection using the same signing certificate.
-  2. **Self-Hosted F-Droid Repository:** Publish signed `fdroidFlavor` / `liteFlavor` updates via `fdroidserver` on GitHub Pages so users get verified updates through F-Droid / Droid-ify rather than manual file downloads.
+  2. **Official F-Droid Inclusion:** Publish `fdroidFlavor` on the main F-Droid catalog using [`tools/fdroid/io.github.guptha0.automation.yml`](tools/fdroid/io.github.guptha0.automation.yml) (`io.github.guptha0.automation`).
   3. **Google Developer Verification Readiness (2026–2027):** Align with Google's sideloading verification rollout (including the `$0` 50-device Limited Distribution account and upcoming open-source / Advanced Flow options — [developer.android.com/developer-verification](https://developer.android.com/developer-verification), [support.google.com/android-developer-console/answer/16561738](https://support.google.com/android-developer-console/answer/16561738)).
   4. **Unpromised Appeal Experiment & Hardware Matrix:** Test Play Protect behavior and optional appeals ([warning-dev-guidance](https://developers.google.com/android/play-protect/warning-dev-guidance)) only after publishing stable signed releases, and validate every installation step on physical Android 14/15 devices in India.
 
@@ -191,7 +204,8 @@ See [docs/BUILDING.md](docs/BUILDING.md) for optional release keystore configura
 ## FAQ
 
 - **Does it require root?** No — Call Screening, Loopback Bridge, Biometrics, and Termux `RUN_COMMAND` run on stock unrooted Android 10–15 (`minSdk 29`).
-- **Which flavor should I pick?** Use `liteFlavor` for call screening + loopback bridge with minimal OS permissions; use `fdroidFlavor` for 100% FOSS dependencies; use `apkFlavor` for full upstream triggers + location services.
+- **Which flavor should I pick?** Use `liteFlavor` for call screening + loopback bridge with minimal OS permissions; use `fdroidFlavor` for 100% FOSS dependencies; use `apkFlavor` for full upstream triggers + Play Services fused location.
+- **Will installing this overwrite upstream Automation?** No — starting with `v2.1.2-hardened`, this fork uses `io.github.guptha0.automation`, so it installs side-by-side with `com.jens.automation2`.
 - **What happens if Termux stops?** `BridgeWatchdogWorker` alerts you and incoming calls fail **open** to ring normally.
 - **Upgrade note (`call_screener` migration):** Rules pointing to pre-release Termux bridge paths migrate once automatically on startup to `/data/data/com.termux/files/home/call_screener/handler.sh`.
 
@@ -204,5 +218,5 @@ See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for Doze, restricted-sett
 - **Upstream Author:** Jens Schröder — [**Automation**](https://server47.de/automation/) (`https://git.server47.de/jens/Automation.git`)
 - **Fork Maintainer:** **C V PRAJWAL GUPTHA** (Modifications Copyright (C) 2026 C V PRAJWAL GUPTHA)
 - **License:** [GNU General Public License v3.0 or later (`GPL-3.0-or-later`)](LICENSE) — see [NOTICE.md](NOTICE.md).
-- **Contact & Security Disclosure:** `cluieii@proton.me` (or via the in-app **About -> Contact us** flow; use subject `[Security]` for vulnerabilities, and never send tokens or private call data). Use **GitHub Private Vulnerability Reporting** / repository issues once the public repository is published.
+- **Contact & Security Disclosure:** Use [GitHub Private Vulnerability Reporting](https://github.com/Guptha0/Automation/security/advisories/new) for security issues, [GitHub Issues](https://github.com/Guptha0/Automation/issues) for bugs/questions, or email `cluieii@proton.me` (or via in-app **About -> Contact us**; use subject `[Security]` for vulnerabilities, and never send tokens or private call data).
 - **Responsible Use:** Call screening, answering, and recording consent laws vary by jurisdiction. Automated caller disclosure is **enabled by default** (`"Hello, this call is being answered by an automated assistant on behalf of the phone's owner."`). You are solely responsible for complying with applicable telecommunications and consent laws. Software is provided AS IS with no warranty.
